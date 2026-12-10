@@ -1,0 +1,14 @@
+.git
+.deps
+.prefect_deps
+.venv
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+artifacts
+data
+tests
+CS351_Project_Statement_ML_Engineering.pdf
+*.omni
+.env

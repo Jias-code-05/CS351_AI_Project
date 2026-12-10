@@ -1,0 +1,50 @@
+services:
+  api:
+    build: .
+    image: omnicompress-api:local
+    ports:
+      - "${OMNI_API_PORT:-8000}:8000"
+    environment:
+      OMNI_MAX_UPLOAD_BYTES: "${OMNI_MAX_UPLOAD_BYTES:-8388608}"
+      OMNI_MODEL_MANIFEST: "${OMNI_MODEL_MANIFEST:-}"
+      OMNI_DECODER_DIR: "${OMNI_DECODER_DIR:-/models/decoders}"
+    volumes:
+      - ./artifacts/registry:/models:ro
+    restart: unless-stopped
+  prefect:
+    profiles: ["orchestration", "training"]
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    image: omnicompress-worker:local
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    ports:
+      - "${PREFECT_PORT:-4200}:4200"
+    environment:
+      PREFECT_HOME: /prefect
+    volumes:
+      - prefect_state:/prefect
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  trainer:
+    profiles: ["training"]
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    image: omnicompress-worker:local
+    environment:
+      PREFECT_API_URL: http://prefect:4200/api
+      OMNI_DISCORD_WEBHOOK: ${OMNI_DISCORD_WEBHOOK:-}
+    volumes:
+      - ./data/raw:/data/raw:ro
+      - ./artifacts/registry:/models
+    depends_on:
+      prefect:
+        condition: service_healthy
+    restart: "no"
+volumes:
+  prefect_state:

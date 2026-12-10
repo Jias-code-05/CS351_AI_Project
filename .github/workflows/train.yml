@@ -1,0 +1,41 @@
+name: Model training
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'data/raw/**'
+      - 'ml/**'
+      - 'monitoring/**'
+      - 'pipelines/**'
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install worker dependencies
+        run: python -m pip install -e '.[mlops,dev]'
+      - name: Lint and tests
+        run: |
+          python -m ruff check app datasets features ml monitoring omnicompress pipelines scripts tests
+          python -m unittest -v tests.test_compression tests.test_data_features tests.test_learned_audio tests.test_learned_text tests.test_ml_pipeline tests.test_quality tests.test_notifications
+      - name: Verify dataset presence
+        run: test -d data/raw && test "$(find data/raw -type f | wc -l)" -ge 20
+      - name: Train and evaluate learned text and audio codecs
+        run: python scripts/train_codecs.py --input-root data/raw --output-root artifacts/registry
+      - name: Run Prefect training with quality gates
+        run: python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluated-model-${{ github.sha }}
+          path: artifacts/registry
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learned-codec-results-${{ github.sha }}
+          path: artifacts/experiments/learned_codec_experiment.json
+          if-no-files-found: error

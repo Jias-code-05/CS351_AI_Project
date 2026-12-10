@@ -1,0 +1,34 @@
+# CS351 traceability matrix
+
+Updated 2026-12-11 (Asia/Karachi). Status vocabulary follows the project brief: NOT STARTED, IN PROGRESS, IMPLEMENTED, VERIFIED, BLOCKED. VERIFIED means the cited local check ran; it does **not** imply the entire project passes. Source is the three-page official CS351 PDF plus the user's detailed project brief.
+
+| ID | Requirement | Implementation | Verification | Evidence/status | Remaining blocker |
+| --- | --- | --- | --- | --- | --- |
+| C01 | Traditional lossless codecs and raw fallback | `omnicompress/traditional.py`, `registry.py` | `tests/test_compression.py` | VERIFIED: round trips; actual PDF benchmark | Zstd optional path unregistered/unverified |
+| C02 | Versioned, bounded, integrity-checked `.omni` archives | `omnicompress/archive.py` | `tests/test_compression.py` | VERIFIED: exact bytes, tampering, truncation, size limits, v1 decode | More adversarial fuzzing and independent parser review |
+| C03 | Learned zero-order text compression | `omnicompress/learned_text.py`, `entropy.py`, `scripts/train_codecs.py` | `tests/test_learned_text.py`, `tests/test_codec_training.py` | IMPLEMENTED: trained table drives arithmetic coder; exact held-out smoke round trips | Real text corpus comparison |
+| C04 | Learned contextual text compression | `omnicompress/learned_text.py`, `scripts/train_codecs.py` | `tests/test_learned_text.py`, `tests/test_codec_training.py` | IMPLEMENTED: bigram training, backoff, deterministic decode | Real text corpus comparison |
+| C05 | Learned audio / time series compression | `omnicompress/learned_audio.py`, `scripts/train_codecs.py` | `tests/test_learned_audio.py`, `tests/test_codec_training.py` | IMPLEMENTED: trained fixed-point predictor, exact WAV smoke round trip and synthetic MAE/RMSE | Real source-separated audio evaluation |
+| C06 | Immutable decoder version/hash and old-archive compatibility | `archive.py`, `registry.py`, `scripts/train_codecs.py` | `tests/test_learned_text.py`, `tests/test_codec_training.py` | IMPLEMENTED: hashed artifacts, older model coexistence, fresh-process decode smoke | Long-term migration and approved artifact policy |
+| M01 | Classification integrated with codec selection | `ml/pipeline.py` | `tests/test_ml_pipeline.py` | IMPLEMENTED: random forest and dummy baseline smoke evaluation | Real media and quality threshold |
+| M02 | Regression of codec size/time | `ml/pipeline.py` | `tests/test_ml_pipeline.py` | IMPLEMENTED: archive-size regression and dummy baseline | Time regression and real media evaluation |
+| M03 | Dimensionality reduction | `ml/pipeline.py` | `tests/test_ml_pipeline.py` | IMPLEMENTED: training-only PCA feeds downstream models | Real media evaluation |
+| M04 | Clustering | `ml/pipeline.py` | `tests/test_ml_pipeline.py` | IMPLEMENTED: training-only KMeans feeds downstream models | Cluster quality and real media evaluation |
+| M05 | Recommendation system with valid evaluation | `ml/pipeline.py` | `tests/test_ml_pipeline.py` | IMPLEMENTED: nearest-neighbor model and held-out regret smoke check | Diverse real media, stronger preference-aware ranking |
+| M06 | Association rules integrated into ranking/explanations | `ml/pipeline.py` | `tests/test_ml_pipeline.py` | IMPLEMENTED: support/confidence rules affect recommendation scores and appear in explanations | Real media rule stability and ablation |
+| M07 | All seven tasks in one offline/online workflow | `learned_audio.py`, `ml/pipeline.py`, `pipelines/training_flow.py`, `app/main.py` | Synthetic flow and API smoke | IN PROGRESS: six tabular tasks flow through serving; audio model trained separately | Joint audio/tabular training and real held-out evaluation |
+| M08 | Source-level splits, leakage prevention and data validation | `datasets/manifest.py`, `features/extractor.py` | `tests/test_data_features.py`, `tests/test_ml_pipeline.py` | IMPLEMENTED: exact duplicate groups and fit-on-train checks | Near-duplicate detection, drift and richer schema validation |
+| M09 | Drift, performance and pre-deployment quality gates | `monitoring/quality.py`, `scripts/train_tabular.py`, `pipelines/training_flow.py`, `scripts/validate_artifact.py` | `tests/test_quality.py`, `tests/test_artifact_gate.py`, synthetic Prefect run | IMPLEMENTED: bad model, leakage and high served regret block promotion; approved artifact rechecked before deploy | Real media threshold validation and GitHub run |
+| E01 | Multiple real experiments, baselines and observations | `scripts/benchmark.py` | `artifacts/experiments/pdf_baseline.json` | IN PROGRESS: one real PDF benchmark with repeated timing | Diverse media and model experiments |
+| A01 | FastAPI JSON, numeric and file input; real inference | `app/main.py` | `tests/test_api.py` | IMPLEMENTED: HTTP smoke test with trained in-memory bundle; absent model yields 503 | Production artifact loading and deployed verification |
+| A02 | API compression, decompression and verification | `app/main.py` | `tests/test_api.py` | VERIFIED: real HTTP upload/archive/verify/download round trip; corrupt archive rejected | Larger-file streaming and persistent history |
+| P01 | Prefect ingest, validation, training, evaluation, saving/versioning | `pipelines/training_flow.py`, `ml/registry.py` | Synthetic 30-source Prefect run | IMPLEMENTED: all six tasks completed and hashed artifact saved | Real media flow run and registry approval policy |
+| P02 | Prefect retries, errors, success/failure notifications | `pipelines/training_flow.py`, `notifications.py` | Forced missing-input flow; `tests/test_notifications.py` | IMPLEMENTED: two retries and failure hook observed; success hook observed; webhook request mocked | Actual configured Discord delivery |
+| D01 | Dockerfile and container execution | `Dockerfile`, `Dockerfile.worker` | — | BLOCKED | Docker command unavailable; image builds unverified |
+| D02 | Compose supporting services and health checks | `docker-compose.yml` | — | IMPLEMENTED: API, Prefect server and trainer declared | Docker Compose execution unavailable |
+| G01 | GitHub Actions code checks, tests, data/model gates, training and image build | `.github/workflows/ci.yml`, `train.yml` | — | IMPLEMENTED: workflow definitions exist | No remote or GitHub runner evidence |
+| G02 | Actual deployment and post-deployment smoke test | `.github/workflows/deploy.yml`, `scripts/remote_deploy.sh` | — | BLOCKED | No authorized target/credentials; workflow unrun |
+| F01 | Frontend connected to real API | — | — | NOT STARTED | API and frontend |
+| R01 | Complete project report, diagrams and real results | `README.md`, `docs/archive_format.md`, `docs/architecture.md`, `docs/final_report.md` | Manual review | IN PROGRESS: report draft and real one-file baseline | Diverse experiments and full academic sections |
+
+Docker Compose is an optional bonus in the official PDF but mandatory in the user's project brief. No overall passing verdict is given.

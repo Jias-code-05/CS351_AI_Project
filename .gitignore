@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.deps/
+.prefect_deps/
+.prefect_home*/
+.smoke/
+.test-*/
+*.egg-info/
+.env
+data/raw/
+data/processed/
+artifacts/registry/
+*.omni

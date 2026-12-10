@@ -1,0 +1,251 @@
+"""HTTP API. Unavailable ML artifacts produce explicit readiness failures."""
+
+import json
+import logging
+import os
+from contextlib import asynccontextmanager
+from dataclasses import asdict
+from hashlib import sha256
+from pathlib import Path
+from time import perf_counter_ns
+from typing import Annotated
+from urllib.parse import quote
+from uuid import uuid4
+
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from features import FEATURE_NAMES, extract_features
+from omnicompress import ArchiveError, pack, unpack
+from omnicompress.archive import MAX_HEADER, MAX_OUTPUT, MAX_PAYLOAD
+from omnicompress.exceptions import CodecError
+from omnicompress.learned_audio import _wav_data_region
+from omnicompress.registry import codec_names, register_audio_model, register_text_model
+
+logger = logging.getLogger("omnicompress.api")
+MAX_UPLOAD = min(int(os.getenv("OMNI_MAX_UPLOAD_BYTES", "8388608")), MAX_PAYLOAD)
+
+
+class FeatureRequest(BaseModel):
+    schema_version: int = Field(default=1, ge=1, le=1)
+    features: list[float] = Field(min_length=len(FEATURE_NAMES), max_length=len(FEATURE_NAMES))
+    preference: str = "size"
+    top_k: int = Field(default=3, ge=1, le=4)
+
+
+def _load_bundle():
+    manifest_path = os.getenv("OMNI_MODEL_MANIFEST")
+    if not manifest_path:
+        return None, "OMNI_MODEL_MANIFEST is unset"
+    manifest = Path(manifest_path)
+    try:
+        metadata = json.loads(manifest.read_text(encoding="utf-8"))
+        artifact_name = metadata["artifact"]
+        digest = metadata["sha256"]
+        if not isinstance(artifact_name, str) or artifact_name != f"tabular-{digest}.joblib":
+            raise ValueError("invalid artifact name")
+        artifact = manifest.parent / artifact_name
+        if sha256(artifact.read_bytes()).hexdigest() != digest:
+            raise ValueError("model hash mismatch")
+        import joblib
+
+        # Joblib is executable serialization: only operator-controlled local
+        # manifests and artifacts may be configured here, never uploaded files.
+        return joblib.load(artifact), None
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return None, f"model unavailable: {exc}"
+
+
+def _load_decoders() -> list[str]:
+    root = os.getenv("OMNI_DECODER_DIR")
+    if not root:
+        return []
+    loaded = []
+    for path in sorted(Path(root).glob("*.json")):
+        artifact = path.read_bytes()
+        digest = sha256(artifact).hexdigest()
+        if path.name == f"text-{digest}.json":
+            loaded.append(register_text_model(artifact))
+        elif path.name == f"audio-{digest}.json":
+            loaded.append(register_audio_model(artifact))
+    return loaded
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    application.state.bundle, application.state.model_error = _load_bundle()
+    application.state.decoder_names = _load_decoders()
+    application.state.metrics = {"requests": 0, "errors": 0, "compression_requests": 0}
+    yield
+
+
+app = FastAPI(title="OmniCompress AI", version="0.1.0", lifespan=lifespan,
+              max_body_size=MAX_UPLOAD + 1024 * 1024)
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    request_id = str(uuid4())
+    start = perf_counter_ns()
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception("request failed", extra={"request_id": request_id})
+        raise
+    response.headers["X-Request-ID"] = request_id
+    if hasattr(request.app.state, "metrics"):
+        request.app.state.metrics["requests"] += 1
+        if response.status_code >= 400:
+            request.app.state.metrics["errors"] += 1
+    logger.info(json.dumps({"request_id": request_id, "method": request.method,
+                            "path": request.url.path, "status": response.status_code,
+                            "latency_ms": (perf_counter_ns() - start) / 1e6}))
+    return response
+
+
+def _bundle(request: Request):
+    model = request.app.state.bundle
+    if model is None:
+        raise HTTPException(503, detail=request.app.state.model_error)
+    return model
+
+
+async def _read_upload(file: UploadFile, limit: int = MAX_UPLOAD) -> bytes:
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(413, detail="uploaded file exceeds limit")
+    return data
+
+
+def _filename(file: UploadFile) -> str:
+    name = (file.filename or "file.bin").replace("\\", "/").split("/")[-1]
+    if not name or name in (".", ".."):
+        raise HTTPException(422, detail="invalid filename")
+    return name
+
+
+def _media_type(data: bytes) -> str:
+    if data.startswith(b"RIFF") and data[8:12] == b"WAVE":
+        return "audio/wav"
+    for magic, media in ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"),
+                         (b"fLaC", "audio/flac"), (b"%PDF-", "application/pdf"),
+                         (b"PK\x03\x04", "application/zip")):
+        if data.startswith(magic):
+            return media
+    try:
+        data.decode("utf-8")
+        return "text/plain"
+    except UnicodeError:
+        return "application/octet-stream"
+
+
+def _eligible(data: bytes) -> list[str]:
+    names = []
+    for name in codec_names():
+        if name.startswith("audio_"):
+            try:
+                _wav_data_region(data)
+            except CodecError:
+                continue
+        if name.startswith("text_") and _media_type(data) != "text/plain":
+            continue
+        names.append(name)
+    return names
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready(request: Request):
+    _bundle(request)
+    return {"status": "ready", "decoder_models": request.app.state.decoder_names}
+
+
+@app.post("/api/v1/analyze")
+async def analyze(request: Request, file: Annotated[UploadFile, File()]):
+    data = await _read_upload(file)
+    features = extract_features(data)
+    bundle = request.app.state.bundle
+    return {"filename": _filename(file), "size": len(data),
+            "detected_type": _media_type(data),
+            "features": dict(zip(FEATURE_NAMES, features)), "entropy": features[1],
+            "eligible_codecs": _eligible(data),
+            "prediction": bundle.predict(data) if bundle is not None else None,
+            "model_status": "ready" if bundle is not None else "unavailable"}
+
+
+@app.post("/api/v1/predict")
+def predict(request: Request, body: FeatureRequest):
+    try:
+        return _bundle(request).predict_features(tuple(body.features), body.preference, body.top_k)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/recommend")
+async def recommend(request: Request, file: Annotated[UploadFile, File()],
+                    preference: Annotated[str, Form()] = "size"):
+    data = await _read_upload(file)
+    try:
+        return _bundle(request).predict(data, preference=preference)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/compress")
+async def compress(request: Request, file: Annotated[UploadFile, File()],
+                   codec: Annotated[str, Form()] = "auto"):
+    data = await _read_upload(file)
+    name = _filename(file)
+    if codec == "auto":
+        codec = _bundle(request).predict(data)["recommended_codec"]
+    if codec not in _eligible(data):
+        raise HTTPException(422, detail="codec is unknown or ineligible for this file")
+    try:
+        archive = pack(data, filename=name, codec=codec)
+        restored, info = unpack(archive)
+        if restored != data:
+            raise ArchiveError("compression integrity check failed")
+    except ArchiveError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    request.app.state.metrics["compression_requests"] += 1
+    return Response(archive, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.omni",
+                             "X-Omni-Codec": info.codec})
+
+
+@app.post("/api/v1/decompress")
+async def decompress(file: Annotated[UploadFile, File()]):
+    archive = await _read_upload(file, MAX_PAYLOAD + MAX_HEADER + 13)
+    try:
+        data, info = unpack(archive, max_output=MAX_OUTPUT)
+    except ArchiveError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    return Response(data, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(info.filename)}",
+                             "X-Omni-SHA256": info.original_sha256})
+
+
+@app.post("/api/v1/verify")
+async def verify(file: Annotated[UploadFile, File()]):
+    archive = await _read_upload(file, MAX_PAYLOAD + MAX_HEADER + 13)
+    try:
+        _, info = unpack(archive, max_output=MAX_OUTPUT)
+    except ArchiveError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    return {"valid": True, "archive": asdict(info)}
+
+
+@app.get("/api/v1/models")
+def models(request: Request):
+    return {"tabular_model_ready": request.app.state.bundle is not None,
+            "decoder_models": request.app.state.decoder_names}
+
+
+@app.get("/api/v1/metrics")
+def metrics(request: Request):
+    return request.app.state.metrics

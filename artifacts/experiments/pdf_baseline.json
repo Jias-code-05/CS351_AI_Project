@@ -1,0 +1,62 @@
+{
+  "timestamp_utc": "2026-12-10T19:09:32.159766+00:00",
+  "python": "3.14.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 12,
+  "repetitions": 3,
+  "method": "median monotonic perf_counter_ns; codec-only timings; archive size includes header",
+  "results": [
+    {
+      "file": "CS351_Project_Statement_ML_Engineering.pdf",
+      "source_bytes": 95277,
+      "codec": "raw",
+      "selected_archive_codec": "raw",
+      "payload_bytes": 95277,
+      "archive_bytes": 95643,
+      "compression_ratio_source_over_payload": 1.0,
+      "space_savings_fraction": 0.0,
+      "median_encode_ms": 0.001,
+      "median_decode_ms": 0.0008,
+      "integrity_verified": true
+    },
+    {
+      "file": "CS351_Project_Statement_ML_Engineering.pdf",
+      "source_bytes": 95277,
+      "codec": "gzip",
+      "selected_archive_codec": "gzip",
+      "payload_bytes": 61380,
+      "archive_bytes": 61747,
+      "compression_ratio_source_over_payload": 1.5522482893450635,
+      "space_savings_fraction": 0.35577316666141884,
+      "median_encode_ms": 2.0707,
+      "median_decode_ms": 0.2604,
+      "integrity_verified": true
+    },
+    {
+      "file": "CS351_Project_Statement_ML_Engineering.pdf",
+      "source_bytes": 95277,
+      "codec": "bzip2",
+      "selected_archive_codec": "bzip2",
+      "payload_bytes": 60925,
+      "archive_bytes": 61293,
+      "compression_ratio_source_over_payload": 1.5638407878539187,
+      "space_savings_fraction": 0.36054871584957543,
+      "median_encode_ms": 7.9628,
+      "median_decode_ms": 3.1134,
+      "integrity_verified": true
+    },
+    {
+      "file": "CS351_Project_Statement_ML_Engineering.pdf",
+      "source_bytes": 95277,
+      "codec": "lzma",
+      "selected_archive_codec": "lzma",
+      "payload_bytes": 59360,
+      "archive_bytes": 59727,
+      "compression_ratio_source_over_payload": 1.6050707547169811,
+      "space_savings_fraction": 0.376974505914334,
+      "median_encode_ms": 13.4702,
+      "median_decode_ms": 3.1564,
+      "integrity_verified": true
+    }
+  ]
+}
