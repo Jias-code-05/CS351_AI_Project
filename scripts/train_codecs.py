@@ -4,7 +4,6 @@ import argparse
 import json
 import sys
 from collections import deque
-from hashlib import sha256
 from math import sqrt
 from pathlib import Path
 
@@ -12,26 +11,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from datasets.manifest import inventory, split_sources
 from omnicompress import pack, unpack
+from omnicompress.decoder_store import publish_candidate
 from omnicompress.learned_audio import AudioModel, _samples
 from omnicompress.learned_text import TextModel
-from omnicompress.registry import register_audio_model, register_text_model
 
 TEXT_SUFFIXES = {".txt", ".md", ".json", ".xml", ".csv"}
 
 
 def _save_artifact(model, kind: str, output: Path) -> tuple[str, Path]:
     artifact = model.serialize()
-    digest = sha256(artifact).hexdigest()
-    path = output / "decoders" / f"{kind}-{digest}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists():
-        if path.read_bytes() != artifact:
-            raise ValueError("decoder artifact hash collision or mutation")
-    else:
-        with path.open("xb") as stream:
-            stream.write(artifact)
-    codec = register_text_model(artifact) if kind == "text" else register_audio_model(artifact)
-    return codec, path
+    return publish_candidate(output / "decoders", kind, artifact)
 
 
 def _forecast_errors(model: AudioModel, samples: tuple[int, ...]) -> tuple[float, float]:

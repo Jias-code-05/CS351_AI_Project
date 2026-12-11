@@ -2,6 +2,16 @@
 
 Audit updated 2026-12-11 (Asia/Karachi). **Verdict: NOT PASSING.** This is an in-progress build from an initially empty workspace, not a completed CS351 submission. Requirements are traced individually in [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md). The official three-page PDF is the primary academic source; the user's master brief adds stronger compression and product requirements.
 
+## Phase 2 implementation evidence (2026-12-11)
+
+- Acquired 71 **real** files with `python scripts/acquire_pilot.py --output-root data/raw`: 11 Canterbury compression files and 60 OpenSLR YESNO WAV recordings. Local files are ignored by Git; their URLs and SHA-256 values are in `data/raw/source_families.json`. YESNO has **one speaker**; Canterbury redistribution terms were not established, so neither source diversity nor licensing is sufficient for a final corpus claim.
+- `python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2` completed the integrated Prefect flow with 18 codec-training, 18 optimizer-training, 18 validation and 17 final-test files. Decoder candidates were frozen before 53 source files were benchmarked across eligible traditional and learned codecs. The current approved manifest is `artifacts/registry/tabular-aadb8e70d3d34512473e2122bbfb13820d14ea577cf2b9584e8d9a67309dedd8.json`; the raw CSV is `artifacts/experiments/integrated-benchmarks-aadb8e70d3d34512.csv`.
+- Validation accuracy was 0.833 versus a 0.778 majority baseline; recommendation mean archive-size regret was 0.014. Size, encode-time and decode-time MAE were 5,882 bytes, 6.22 ms and 10.73 ms versus per-codec median baselines of 10,145 bytes, 8.56 ms and 18.35 ms. Final held-out test metrics are in the local manifest; they were not used for gating. The audio predictor's held-out sample MAE was 128.38 versus 264.20 for persistence, on 719,680 samples from the same speaker.
+- The first integrated run used an overly weak **global** median timing baseline and approved an RF timing model that lost to a per-codec median. That artifact (`72e20ec0...`) is superseded by policy version 3 and rejected by the API if configured as the model manifest. The corrected run uses gradient boosting and passed the stronger per-codec validation gates. This correction is a substantive quality-gate fix, not evidence of cross-speaker generalization.
+- `python scripts/validate_artifact.py artifacts/registry` accepted the current manifest, source partitions, decoder approvals and hashes. Two separate Python processes exercised real text and WAV HTTP upload, recommendation, selected learned-codec compression, archive verification, decompression and byte-exact restoration. `python -m unittest discover -s tests -q` passed 36 tests; Ruff and compileall passed.
+- `scripts/recheck_integrated.py` rebuilt benchmark cases from the saved real CSV, verified source hashes/splits and recomputed validation metrics before atomically applying policy v3. The real pilot's KS drift check found no flagged features. A controlled five-feature shift, inferior encoding-time regressor and corrupted decoder each failed the gate in `tests/test_integrated_quality.py`. The benchmark was not repeated.
+- Remaining high-priority gaps: image/video data and experiments, speaker-independent audio sources, stronger text evaluation, frontend, Docker/Compose execution, GitHub Actions runs, actual deployment and webhook delivery. The project therefore remains **NOT PASSING**.
+
 ## Verified evidence
 
 - `$env:PYTHONPATH = '.deps;.'; python -m unittest discover -s tests -q`: 29 tests passed on Python 3.14.4. Coverage includes archive corruption, learned-codec training and fresh-process decoding, data splits, model gates and FastAPI HTTP round trips.
@@ -21,85 +31,85 @@ The statuses below use the requested audit vocabulary. `PARTIAL` includes code t
 | Official requirement (PDF page) | Verdict | Evidence and remaining work |
 | --- | --- | --- |
 | State one selected domain in report introduction (1) | PARTIAL | Entertainment & Media appears in README and report draft; introduction is unfinished. |
-| Classification in one workflow (1) | PARTIAL | Trained, evaluated and served in synthetic smoke flow; no real-media experiment. |
-| Regression in one workflow (1) | PARTIAL | Archive-size model trained and served; speed uses neighbor timing, no real-media experiment. |
-| Dimensionality reduction in one workflow (1) | PARTIAL | PCA fitted on train sources and fed downstream; real-media evaluation absent. |
-| Recommendation in one workflow (1) | PARTIAL | Similarity, size/time ranking and held-out regret implemented; real-media validity absent. |
-| Time series in one workflow (1) | PARTIAL | Trained audio predictor drives WAV residuals; not yet joined to Prefect/tabular flow. |
-| Clustering in one workflow (1) | PARTIAL | KMeans feeds downstream models; real-media quality assessment absent. |
-| Association in one workflow (1) | PARTIAL | Support/confidence rules affect ranking; real-media rule stability absent. |
-| Train and serve a model with FastAPI (2) | PARTIAL | Synthetic trained bundle served in HTTP and saved-artifact smoke checks; no approved real-media artifact. |
+| Classification in one workflow (1) | PARTIAL | Real-data integrated classifier served; pilot has 17 test files, mostly one speaker's WAV, with weak macro-F1 evidence. |
+| Regression in one workflow (1) | PARTIAL | Three trained targets serve measured size and timing estimates; validation beats per-codec medians, but one-speaker timing is narrow. |
+| Dimensionality reduction in one workflow (1) | PARTIAL | Training-only PCA feeds real-data classifier, regressors, neighbors and clustering; ablation absent. |
+| Recommendation in one workflow (1) | PARTIAL | Learned codecs are eligible measured candidates; real pilot regret measured, but ablations and broader media absent. |
+| Time series in one workflow (1) | PARTIAL | Trained WAV predictor is trained within Prefect and its compressed outcomes enter the optimizer; one-speaker generalization remains unverified. |
+| Clustering in one workflow (1) | PARTIAL | KMeans membership feeds real-data downstream models; stability and ablation absent. |
+| Association in one workflow (1) | PARTIAL | Data-mined support/confidence/lift rules affect ranking; rule stability and ablation absent. |
+| Train and serve a model with FastAPI (2) | PASS | Hash-checked approved real pilot bundle served recommendations; real learned text/WAV archives restored across separate processes. |
 | JSON input (2) | PASS | Numeric JSON prediction request returned 200 in TestClient. |
 | File uploads (2) | PASS | Real multipart upload/compress/decompress/verify test passed. |
 | Numeric features (2) | PASS | Feature schema and 12-value inference path tested. |
 | Efficient model loading, logging, maintainable structure (2) | PARTIAL | Startup loading/hash check and request logging exist; load tests and operational review remain. |
 | CI code checks and unit/ML tests (2) | BLOCKED | Workflow defined; no GitHub remote or runner result. Local tests and Ruff pass. |
-| CI data validation and training trigger (2) | BLOCKED | Training workflow and gates defined; GitHub execution and real dataset absent. |
+| CI data validation and training trigger (2) | BLOCKED | Workflow now acquires real pilot data and runs integrated training; no GitHub runner execution. |
 | CI image build and deployment pipeline (2) | BLOCKED | Build/deploy workflows defined; Docker, remote and authorized target absent. |
-| Prefect ingestion, feature engineering, training, evaluation, saving/versioning (2) | PARTIAL | Completed locally on generated smoke sources; real-media run absent. |
+| Prefect ingestion, feature engineering, training, evaluation, saving/versioning (2) | PASS | Integrated Prefect run completed on 71 real files with validation-gated immutable model and decoder artifacts. |
 | Prefect error handling and retries (2) | PASS | Missing-input failure produced two retries, failed run and hook in local flow. |
 | Prefect success/failure notifications (2) | PARTIAL | Both hooks invoked; Discord request mocked; actual delivery unconfigured. |
-| ML data integrity testing (2) | PARTIAL | Schema, hash, source grouping and invalid-value checks exist; real dataset absent. |
-| ML drift testing (2) | PARTIAL | KS drift gate implemented; only generated smoke data evaluated. |
-| ML performance validation before deployment (2) | PARTIAL | Baseline and served-regret gates, plus deployment artifact recheck; no GitHub run. |
+| ML data integrity testing (2) | PARTIAL | Real pilot hash, family and exact/approximate text grouping checks pass; image/audio near-duplicate and speaker leakage controls incomplete. |
+| ML drift testing (2) | PARTIAL | Real pilot KS train/validation gate and controlled shifted-feature failure verified; broader source diversity needed. |
+| ML performance validation before deployment (2) | PARTIAL | Real validation gate compares majority and per-codec size/time medians; artifact recheck passes locally, but no CI deployment gate execution. |
 | Dockerfile and optimized image (2) | BLOCKED | Two Dockerfiles exist; Docker build unavailable locally. |
 | Run all services in containers (2) | BLOCKED | Compose defines services; Docker unavailable locally. |
-| Multiple ML experiments and logged metrics (3) | FAIL | Only one real PDF codec benchmark; model evaluation uses generated smoke sources. |
-| Baseline vs improved comparison (3) | PARTIAL | Code compares dummy models and codecs; no held-out real-media comparison. |
+| Multiple ML experiments and logged metrics (3) | PARTIAL | Real integrated CSV and validation/test metrics exist; required E01-E14 suite incomplete. |
+| Baseline vs improved comparison (3) | PARTIAL | Real pilot compares persistence/trained audio and majority/per-codec-median tabular baselines; ablations absent. |
 | Observations on best model, data quality, fit, CI speed, Prefect reliability (3) | FAIL | Report draft lacks measurements for these claims. |
 | Required source repository files (3) | PARTIAL | Git and source files exist; no remote or verified CI/deployment run. |
 | Project report and required diagrams (3) | PARTIAL | Draft and architecture diagrams exist; many academic sections and results remain. |
 
 Docker Compose is optional in the official PDF but required by the user's master brief. Learned text/audio codecs, byte-exact reconstruction and model compatibility are also master-brief requirements; their implementation is described in the findings below.
 
-### A-01 — Container and delivery execution are unverified (Critical; BLOCKED)
+### A-01 ? Container and delivery execution are unverified (Critical; BLOCKED)
 
 **Affected files:** `Dockerfile`, `Dockerfile.worker`, `docker-compose.yml`, `.github/workflows/*`, `scripts/remote_deploy.sh`.
 
-**Evidence/reproduction:** Prefect 3.9.7 completed a synthetic flow and a retry/failure run. Docker is absent from `PATH`; no image or Compose service has run. GitHub workflows are local definitions only. No remote, protected environment, host or deployment credentials were supplied. The Python 3.11 launcher entry has no executable; local work used 3.14.4.
+**Evidence/reproduction:** The integrated Prefect run completed on 71 real sources. `docker --version` is unavailable on this host; no image or Compose service has run. No Git remote, protected environment, host or deployment credentials were supplied. The workflows are local definitions only.
 
-**Fix:** Run Docker builds and Compose on a host with Docker, push the repository, observe green CI/training runs, configure the protected deployment environment and target, and dispatch the deploy workflow. Verify a reachable running service and webhook delivery. Image publication alone is insufficient.
+**Fix:** Run both Docker builds and Compose on a Docker host, push to an authorized GitHub repository, observe CI/training jobs, then deploy and smoke-test a reachable service. Image publishing alone does not satisfy deployment.
 
-### A-02 — Seven-task system is not fully integrated or academically evaluated (Critical; PARTIAL)
+### A-02 ? Real pilot does not establish broad seven-task validity (Critical; PARTIAL)
 
-**Affected files:** `ml/pipeline.py`, `omnicompress/learned_audio.py`, `scripts/train_tabular.py`, expected dataset and report files.
+**Affected files:** `ml/integrated.py`, `pipelines/integrated_flow.py`, `data/raw/source_families.json`, `docs/final_report.md`.
 
-**Evidence/reproduction:** `python -m unittest discover -s tests -v` exercises six tabular tasks on generated files and trained audio forecasting on generated WAV. The tabular flow and saved-model API inference completed on generated sources, but learned audio is trained separately. No diverse real media corpus or held-out media experiment has been run. Association rules affect ranking but lack real-data ablation. Regression predicts archive size; speed uses measured neighbor timings. Recommendation regret is computed only in a synthetic smoke run.
+**Evidence/reproduction:** `python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2` trains learned text/audio codecs on `codec_train`, benchmarks them on independent optimizer/validation/test sources, and uses outcomes in the same classifier, three regressors, PCA, KMeans, rules and recommender. The pilot has only four `.txt` files, 60 WAV recordings from one speaker, 11 Canterbury files and no independent images or video. PCA/clustering/rule/recommender ablations are absent.
 
-**Fix:** Acquire source-attributed real media, train and evaluate with family-level splits, integrate audio forecasting and all six tabular tasks in one approved workflow, compare recommendation ablations, and calibrate quality thresholds against held-out real sources.
+**Fix:** Acquire independent speakers, books, images and videos with provenance and usage terms. Re-run the integrated workflow, ablations and held-out comparisons. Do not tune against final test.
 
-### A-03 — Leakage controls are incomplete (High; PARTIAL)
+### A-03 ? Media family leakage controls remain incomplete (High; PARTIAL)
 
-**Affected files:** `datasets/manifest.py`, `ml/pipeline.py`.
+**Affected files:** `datasets/manifest.py`, `scripts/acquire_pilot.py`.
 
-**Evidence/reproduction:** `tests/test_data_features.py` verifies exact duplicates share a split; `tests/test_ml_pipeline.py` verifies overlap is rejected and preprocessing fits on training sources. Near-duplicate or derivation-family grouping is absent. A text document and edited copy can cross splits.
+**Evidence/reproduction:** `tests/test_phase2_foundations.py` verifies explicit families, exact hashes and approximate text matching. The matcher cannot detect every edited copy. Image variants, video excerpts and shared speakers are not automatically grouped. YESNO test files are recording-held-out from the same speaker.
 
-**Fix:** Add provenance group IDs and near-duplicate detection appropriate to each media type before partitioning; audit all derived windows and codec measurements against source IDs.
+**Fix:** Add media-specific perceptual duplicate checks and speaker-aware family grouping when multiple speakers are available. Audit every derived transformation before partitioning.
 
-### A-04 — Learned codec artifacts need approval and retention policy (High; PARTIAL)
+### A-04 ? Decoder registry needs an operational backup policy (Medium; PARTIAL)
 
-**Affected files:** `omnicompress/registry.py`, `omnicompress/archive.py`, `scripts/train_codecs.py`, `app/main.py`.
+**Affected files:** `omnicompress/decoder_store.py`, `scripts/manage_decoders.py`, `app/main.py`.
 
-**Evidence/reproduction:** Learned archive headers contain model IDs, versions and SHA-256; the decoder checks identity. `tests/test_codec_training.py` writes hashed decoder files and decodes an old text archive in a fresh process after explicit registration. The API can load local decoder files by hash, but no approval, retention or revocation policy exists. No real-media decoder artifact was trained.
+**Evidence/reproduction:** `tests/test_phase2_foundations.py` publishes model A, archives bytes, publishes B, retires A to decode-only, and decodes A in a fresh process. Corruption fails discovery. Real text and WAV HTTP archives also restored exactly after process restart. Candidate/approved/decode-only states are persisted; backup/restore and multi-year retention are untested.
 
-**Fix:** Add an explicit approved-decoder manifest and retention policy, verify loaded hashes, preserve old decoders, and test missing/corrupt artifacts across process restarts.
+**Fix:** Specify a retention period, back up registry and artifacts together, and exercise recovery from backup.
 
-### A-05 — Compression coverage and security need further validation (High; PARTIAL)
+### A-05 ? Archive scope and adversarial validation remain bounded (High; PARTIAL)
 
 **Affected files:** `omnicompress/traditional.py`, `archive.py`, `learned_text.py`, `learned_audio.py`.
 
-**Evidence/reproduction:** Local tests establish byte-exact behavior on selected files and generated WAV, including fresh-process text decode. Diverse real-media round trips and corruption fuzzing have not been run. The optional Zstandard class is not registered or verified. The archive caps payload at 32 MiB and output at 64 MiB; larger files are unsupported. Unkeyed SHA-256 detects corruption, not authenticity. Audio specialization is limited to mono 16-bit PCM RIFF/WAV; the API marks unsupported audio ineligible for that codec.
+**Evidence/reproduction:** Zstandard 0.25.0 is registered and round-tripped at four levels; truncation/trailing streams were rejected. Real text and WAV archives were byte-exact across process restarts. The archive caps payload at 32 MiB and output at 64 MiB. Fuzzing, large generic streaming and independent image/video cases remain absent. SHA-256 checks corruption but does not authenticate the sender.
 
-**Fix:** Test diverse real file types and adversarial archives; add streaming/resource controls for larger files; register and verify Zstandard if retained; review file-type eligibility and fallback behavior.
+**Fix:** Add bounded streaming for large generic files, adversarial fuzzing and independent media verification. Retain explicit specialized-codec limits.
 
-### A-06 — Experimentation and report are incomplete (High; FAIL)
+### A-06 ? Experimentation and academic report remain incomplete (High; FAIL)
 
-**Affected files:** `artifacts/experiments/pdf_baseline.json`, `docs/final_report.md` and missing real-media experiment records.
+**Affected files:** `artifacts/experiments/`, `docs/final_report.md`.
 
-**Evidence/reproduction:** Only one real input file was available. The benchmark script records actual codec measurements, but model and learned-codec results use generated smoke data. The report draft labels these limits; it lacks measurements for overfitting, deployment speed and Prefect reliability on a real workload.
+**Evidence/reproduction:** The real 71-file pilot and raw integrated CSV are retained. The final report still lacks the E01?E14 suite, model ablations, overfit analysis, deployment speed and external Prefect reliability results. The real audio pilot uses one speaker; the learned text experiment has only one held-out `.txt` document.
 
-**Fix:** Run the required named experiments on distinct train/test sources; preserve raw result files, parameters, seeds and environment; compare baselines; then write the report and diagrams from observed results.
+**Fix:** Complete the named experiments with independent source families and report actual observations, failures, hardware and software versions. Finish the official report sections and matching diagrams.
 
 ## Verification limits
 
-Git is initialized locally, but no remote, GitHub Actions run, image publication or deployment can be verified. Docker is unavailable locally. FastAPI and Prefect are installed in separate ignored workspace-local dependency directories and have passed their respective smoke checks. These limits do not turn incomplete academic work into a passing result.
+Git is local with no remote. Docker, GitHub Actions, actual deployment and Discord webhook delivery were not executed. Python 3.14.4 was used; the stale 3.11 launcher points to a missing executable. These limits prevent a passing academic verdict.

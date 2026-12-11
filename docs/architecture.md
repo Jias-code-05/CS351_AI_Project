@@ -1,39 +1,42 @@
 # Implemented architecture and verification state
 
-Selected domain: **Entertainment & Media**. The Python package is a modular monolith. The following components exist in source; only the codec, archive, API smoke and ML smoke paths have been executed locally.
+Selected domain: **Entertainment & Media**. The Python package is a modular monolith. A 71-file real-data pilot exercised the integrated Prefect training and local FastAPI serving path; deployment remains unverified.
 
 ```mermaid
 flowchart LR
     Upload[File upload] --> API[FastAPI]
     API --> Features[Byte features]
     Features --> Bundle[Tabular model bundle]
-    Bundle --> Rank[Preference ranking]
+    Bundle --> Rank[Eligible-codec preference ranking]
     Rank --> Codec[Codec registry]
     Codec --> Archive[Versioned .omni archive]
     Archive --> Verify[Bounded decode and SHA-256 check]
 ```
 
-The online model bundle is loaded only from an operator-configured local manifest whose artifact hash is checked. Without it, `/ready`, `/predict`, `/recommend` and automatic compression report unavailability; manual compression and decompression still work. Learned decoder artifacts must be registered by full hash. The API has no persistent history database yet.
+The online model bundle is loaded only from an operator-configured approved manifest whose artifact hash and gate version are checked. Learned decoders are discovered from the persistent manifest and verified by full hash. Candidate models are never offered for encoding; decode-only models remain for older archives. Without an approved bundle, `/ready`, `/predict`, `/recommend` and automatic compression report unavailability; manual standard-codec compression and decompression still work. The API has no persistent history database yet.
 
 ```mermaid
 flowchart LR
-    Sources[Source inventory] --> Split[Content-group split]
-    Split --> Bench[Codec benchmark and feature extraction]
+    Sources[Real source inventory and provenance] --> Split[Four source-family partitions]
+    Split --> CodecTrain[Learned text and audio time-series training]
+    CodecTrain --> Candidates[Immutable decoder candidates]
+    Candidates --> Bench[Eligible codec benchmark and byte verification]
+    Split --> Bench
     Bench --> PCA[PCA]
     PCA --> Cluster[KMeans]
     Cluster --> Classifier[Codec classifier]
-    Cluster --> Regression[Archive-size regressor]
+    Cluster --> Regression[Size, encode-time and decode-time regressors]
     PCA --> Neighbors[Similarity recommender]
     Bench --> Rules[Association rules]
     Classifier --> Rank[Codec ranking]
     Regression --> Rank
     Neighbors --> Rank
     Rules --> Rank
-    Bench --> Gates[Performance and drift gates]
-    Gates --> Registry[Hashed artifact registry]
+    Bench --> Gates[Validation performance and integrity gates]
+    Gates --> Registry[Approved model and retained decoder registry]
 ```
 
-The source split keeps exact byte duplicates together; near-duplicate family grouping remains unfinished. Audio time-series prediction is part of a separate trained WAV codec and has not yet been joined to this offline trainer. A Prefect flow wraps ingestion through registry saving, with retries on I/O tasks and configured Discord hooks. It completed on generated smoke sources, and a forced missing-input run demonstrated retries and the failure hook. A real-media flow run is pending.
+The split groups explicit source families, exact byte duplicates and approximate text matches. The audio time-series predictor is trained on codec-only sources; its measured archive outcomes are candidate labels for downstream models. Prefect wraps the real flow with retries on I/O tasks and Discord hooks. The real pilot completed; an earlier missing-input run demonstrated retries and failure hook. Actual Discord delivery is unconfigured. Integrated drift testing, perceptual duplicate checks and broader media remain unfinished.
 
 ```mermaid
 flowchart LR

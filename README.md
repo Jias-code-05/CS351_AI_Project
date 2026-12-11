@@ -1,46 +1,37 @@
 # OmniCompress AI
 
-**Domain:** Entertainment & Media. **Course:** CS351 Artificial Intelligence, GIKI. This CPU-first project is being built as a lossless multimedia archival and ML engineering system. The current implementation is a verified compression foundation, **not a complete CS351 submission**. See [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md) for remaining work.
+**CS351 domain:** Entertainment & Media. This is a CPU-first lossless archive and ML engineering project. A real 71-file pilot has run locally, but the project is **not yet a complete academic submission**. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md).
 
-## Current functionality
+## What currently works
 
-- Byte-exact `.omni` archives with raw, gzip, bzip2 and LZMA payloads, SHA-256 corruption checks, bounded decoding and safe filename validation.
-- Trained zero-order and bigram text probability models with deterministic arithmetic coding.
-- Trained fixed-point autoregressive and persistence audio predictors for supported mono 16-bit PCM RIFF/WAV. The original WAV container bytes are preserved.
-- Versioned learned decoder identities tied to artifact SHA-256. The decoder artifact must be registered locally before decoding an old archive.
-- Real local-file codec benchmarking with median timings and integrity checks.
-- FastAPI health/readiness, analysis, numeric prediction, recommendation, compression, decompression, verification, model and metrics routes. Manual compression works before a tabular model is configured; model inference returns a clear 503 until an approved artifact is supplied.
+- Versioned `.omni` archives with raw, gzip, bzip2, LZMA and optional Zstandard. Archives are bounded, SHA-256 checked and byte-exact; v1 and v2 decoding tests pass. Zstandard 0.25.0 was tested at levels 1, 3, 9 and 19.
+- Trained zero-order and bigram arithmetic text codecs and a trained fixed-point autoregressive mono 16-bit PCM WAV codec. Learned decoder artifacts have immutable hash identities, persistent candidate/approved/decode-only states and fresh-process recovery tests.
+- Deterministic four-way source-family partitioning. The integrated Prefect flow trains learned codecs first, benchmarks eligible traditional and learned codecs, then trains PCA, KMeans, classification, three regression targets, data-mined association rules and a similarity-based recommender. Validation-only quality gates precede publication.
+- FastAPI file upload, analysis, JSON numeric inference, recommendation, manual/automatic compression, verification, decompression, model and metric routes. Saved real-data model inference and separate-process text/WAV HTTP archive recovery passed locally.
+- A bounded real-data pilot acquisition script downloaded 11 Canterbury compression files and 60 OpenSLR YESNO WAV files. The data and model artifacts are ignored by Git. YESNO has **one speaker**; its held-out recordings do not measure cross-speaker generalization. Canterbury redistribution terms have not been established.
 
-Zstandard is an optional codec implementation but is not currently registered or verified. Some files expand, especially already-compressed files; payload-level raw fallback does not guarantee a smaller complete archive.
+## Reproducible local setup
 
-## Run on Windows PowerShell
+The tested local interpreter is Python 3.14.4. The Python 3.11 launcher entry on this machine points to a missing executable. API and Prefect environments are separate because the tested Prefect 3.9.7 requires FastAPI below 0.166 while the API uses 0.167.0. Exact versions are in `requirements-api.lock.txt` and `requirements-worker.lock.txt`.
 
-Use a working Python 3.11 or later installation. This workspace was locally tested with Python 3.14.
+Windows PowerShell:
 
 ```powershell
-python -m pip install -e '.[api,dev]'
-python -m unittest discover -s tests -v
-python scripts/benchmark.py CS351_Project_Statement_ML_Engineering.pdf --output artifacts/experiments/pdf_baseline.json
-python scripts/train_tabular.py --input-root data/raw
-python scripts/train_codecs.py --input-root data/raw
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+.\scripts\setup.ps1 -Python python
+.\.venv-api\Scripts\python.exe -m unittest discover -s tests -q
+.\.venv-api\Scripts\python.exe scripts/acquire_pilot.py --output-root data/raw
+.\.venv-worker\Scripts\python.exe -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2
+.\.venv-api\Scripts\python.exe scripts/validate_artifact.py artifacts/registry
 ```
 
-## Run on Linux
+On Linux, run `bash scripts/setup.sh`, then use `.venv-api/bin/python` and `.venv-worker/bin/python` for the equivalent commands. The setup script installs pinned dependencies from PyPI; the first run downloads packages. On this managed Windows sandbox, `ensurepip` required elevated filesystem access even with a workspace-local temporary directory.
 
-```bash
-python3 -m pip install -e '.[api,dev]'
-python3 -m unittest discover -s tests -v
-python3 scripts/benchmark.py CS351_Project_Statement_ML_Engineering.pdf --output artifacts/experiments/pdf_baseline.json
-python3 scripts/train_tabular.py --input-root data/raw
-python3 scripts/train_codecs.py --input-root data/raw
-python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+To serve the current approved local model, set `OMNI_MODEL_MANIFEST` to `artifacts/registry/<manifest named in artifacts/registry/current.json>` and `OMNI_DECODER_DIR` to `artifacts/registry/decoders`, then run `.venv-api/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`. If a model is missing or fails its hash/gate check, inference returns 503. Manual standard-codec compression remains available.
 
-The tabular trainer requires at least 20 distinct content sources in `data/raw`; the checked-in PDF alone is insufficient for credible ML evaluation. Learned codec training additionally requires two distinct text and two supported WAV sources. Preprocessing fits only on training sources; failed quality gates stop artifact publication. Set `OMNI_MODEL_MANIFEST` to a trusted local `tabular-<hash>.json` generated by training before starting the API for model predictions. Model artifacts use joblib and must only be loaded from trusted local training output. API documentation is at `/docs`. See [archive specification](docs/archive_format.md). Prefect, Docker, CI/CD and deployment are configured but remain unverified; the fully evaluated seven-task workflow, dashboard and complete final report remain to be built. No deployment or academic completion is claimed.
+To inspect or change decoder state, use `python scripts/manage_decoders.py list --decoder-dir artifacts/registry/decoders` or `approve`/`retire` with the full artifact SHA-256. Retirement keeps the decoder available for older archives. Never load uploaded Python/joblib objects.
 
-## Container and workflow configuration
+## Current pilot evidence
 
-`Dockerfile` builds the API. `Dockerfile.worker` builds a separate Prefect environment because Prefect 3.9.7 and the tested API require incompatible FastAPI versions. Docker Compose defines API, Prefect server and an opt-in trainer: `docker compose --profile training run --rm trainer`. This configuration has not been run locally because Docker is unavailable. The production GitHub workflow requires a protected `production` environment, an SSH deployment host, an approved model manifest on that host and GHCR access. It has not been dispatched.
+`python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2` completed on 2026-12-11 (Asia/Karachi). It used 18 codec-training, 18 optimizer-training, 18 validation and 17 test files, and benchmarked 53 post-codec-training files. The current local manifest is `artifacts/registry/tabular-aadb8e70d3d34512473e2122bbfb13820d14ea577cf2b9584e8d9a67309dedd8.json`; raw measurements are in `artifacts/experiments/integrated-benchmarks-aadb8e70d3d34512.csv`. Validation accuracy was 0.833 versus a 0.778 majority baseline. The trained audio predictor's test MAE was 128.38 versus 264.20 for persistence on same-speaker recordings. The manifest contains all measured regression and recommendation results.
 
-For local Prefect runs, install `.[mlops]` in a separate Python environment and run `python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry`. A successful smoke run and a forced retry/failure run were observed with generated data; actual Discord delivery requires `OMNI_DISCORD_WEBHOOK`. The production workflow requires a successful training artifact from the same commit, deployment SSH credentials, `/srv/omni/models` on the host, Docker access and a TLS reverse proxy for public use. No target has been configured or deployed from this workspace.
+The test suite passed 36 tests and Ruff/compileall passed after this milestone. Docker is not available on this machine. Docker/Compose, GitHub Actions, remote deployment and actual Discord delivery remain unverified. The Streamlit frontend and final report are incomplete. No overall academic PASS is claimed.

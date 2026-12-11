@@ -13,7 +13,8 @@ start_container() {
   docker run -d --name omni-api --restart unless-stopped \
     --publish "127.0.0.1:${port}:8000" \
     --mount type=bind,src=/srv/omni/models,dst=/models,readonly \
-    -e "OMNI_MODEL_MANIFEST=$manifest" "$1"
+    -e "OMNI_MODEL_MANIFEST=$manifest" \
+    -e "OMNI_DECODER_DIR=/models/decoders" "$1"
 }
 
 docker pull "$image"

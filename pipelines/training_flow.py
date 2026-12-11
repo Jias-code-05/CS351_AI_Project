@@ -9,6 +9,7 @@ from ml.pipeline import benchmark_sources, train_and_evaluate
 from ml.registry import save_bundle
 from monitoring.quality import enforce_gates
 
+from .integrated_flow import training_flow
 from .notifications import on_failure, on_success
 
 
@@ -46,9 +47,9 @@ def persist_approved(bundle, sources, metrics, drift, output_root: str, seed: st
     return str(save_bundle(bundle, sources, metrics, drift, Path(output_root), seed))
 
 
-@flow(name="omnicompress-training", on_completion=[on_success], on_failure=[on_failure])
-def training_flow(input_root: str, output_root: str = "artifacts/registry",
-                  seed: str = "omni-v1") -> str:
+@flow(name="omnicompress-legacy-six-task-training", on_completion=[on_success], on_failure=[on_failure])
+def legacy_training_flow(input_root: str, output_root: str = "artifacts/registry",
+                         seed: str = "omni-v1") -> str:
     sources = validate(ingest(input_root, seed))
     rows = engineer_and_benchmark(sources)
     bundle, metrics = train_and_score(rows)
@@ -62,5 +63,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-root", required=True)
     parser.add_argument("--output-root", default="artifacts/registry")
+    parser.add_argument("--repetitions", type=int, default=2)
     arguments = parser.parse_args()
-    print(training_flow(arguments.input_root, arguments.output_root))
+    print(training_flow(arguments.input_root, arguments.output_root,
+                        repetitions=arguments.repetitions))

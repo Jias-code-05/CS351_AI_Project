@@ -2,12 +2,22 @@
 
 from .base import BaseCompressor
 from .exceptions import CodecError
-from .traditional import Bzip2Compressor, GzipCompressor, LzmaCompressor, RawCompressor
+from .traditional import (
+    Bzip2Compressor,
+    GzipCompressor,
+    LzmaCompressor,
+    RawCompressor,
+    ZstdCompressor,
+)
 
 _CODECS: dict[str, BaseCompressor] = {
     codec.name: codec
     for codec in (RawCompressor(), GzipCompressor(), Bzip2Compressor(), LzmaCompressor())
 }
+try:
+    _CODECS["zstd"] = ZstdCompressor()
+except CodecError:
+    pass  # Optional dependency is absent; never advertise an unusable codec.
 
 
 def register(codec: BaseCompressor) -> None:

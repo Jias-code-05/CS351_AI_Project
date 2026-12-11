@@ -2,6 +2,7 @@
 
 import bz2
 import gzip
+import io
 import lzma
 import zlib
 
@@ -107,10 +108,18 @@ class ZstdCompressor(BaseCompressor):
 
     def decompress(self, data: bytes, max_output: int) -> bytes:
         try:
-            with self.zstd.ZstdDecompressor().stream_reader(data) as reader:
+            with self.zstd.ZstdDecompressor().stream_reader(io.BytesIO(data)) as reader:
                 output = reader.read(max_output + 1)
-                if len(output) > max_output or reader.read(1):
+                if len(output) > max_output:
                     raise CodecError("decompressed output exceeds limit")
-                return output
+                if reader.read(1):
+                    raise CodecError("decompressed output exceeds limit")
+            # stream_reader can return partial output for a truncated final frame.
+            # A second pass confirms full frame completion and rejects trailing data.
+            decoder = self.zstd.ZstdDecompressor().decompressobj()
+            checked = decoder.decompress(data)
+            if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail or checked != output:
+                raise CodecError("incomplete or trailing zstd stream")
+            return output
         except self.zstd.ZstdError as exc:
             raise CodecError("invalid zstd stream") from exc

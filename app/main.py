@@ -19,9 +19,10 @@ from pydantic import BaseModel, Field
 from features import FEATURE_NAMES, extract_features
 from omnicompress import ArchiveError, pack, unpack
 from omnicompress.archive import MAX_HEADER, MAX_OUTPUT, MAX_PAYLOAD
+from omnicompress.decoder_store import discover
 from omnicompress.exceptions import CodecError
 from omnicompress.learned_audio import _wav_data_region
-from omnicompress.registry import codec_names, register_audio_model, register_text_model
+from omnicompress.registry import codec_names
 
 logger = logging.getLogger("omnicompress.api")
 MAX_UPLOAD = min(int(os.getenv("OMNI_MAX_UPLOAD_BYTES", "8388608")), MAX_PAYLOAD)
@@ -41,6 +42,9 @@ def _load_bundle():
     manifest = Path(manifest_path)
     try:
         metadata = json.loads(manifest.read_text(encoding="utf-8"))
+        if "validation_metrics" in metadata and (metadata.get("gate", {}).get("status") != "passed"
+                                                 or metadata["gate"].get("policy_version") != 3):
+            raise ValueError("integrated model lacks current quality approval")
         artifact_name = metadata["artifact"]
         digest = metadata["sha256"]
         if not isinstance(artifact_name, str) or artifact_name != f"tabular-{digest}.joblib":
@@ -57,25 +61,22 @@ def _load_bundle():
         return None, f"model unavailable: {exc}"
 
 
-def _load_decoders() -> list[str]:
+def _load_decoders() -> tuple[list[str], list[str]]:
     root = os.getenv("OMNI_DECODER_DIR")
     if not root:
-        return []
-    loaded = []
-    for path in sorted(Path(root).glob("*.json")):
-        artifact = path.read_bytes()
-        digest = sha256(artifact).hexdigest()
-        if path.name == f"text-{digest}.json":
-            loaded.append(register_text_model(artifact))
-        elif path.name == f"audio-{digest}.json":
-            loaded.append(register_audio_model(artifact))
-    return loaded
+        return [], []
+    return discover(Path(root))
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
+    application.state.encoder_names, application.state.decoder_names = _load_decoders()
     application.state.bundle, application.state.model_error = _load_bundle()
-    application.state.decoder_names = _load_decoders()
+    if application.state.bundle is not None and hasattr(application.state.bundle, "learned"):
+        required = {item["codec"] for item in application.state.bundle.learned.values()}
+        if not required.issubset(application.state.encoder_names):
+            application.state.bundle = None
+            application.state.model_error = "approved decoder artifacts are missing"
     application.state.metrics = {"requests": 0, "errors": 0, "compression_requests": 0}
     yield
 
@@ -140,9 +141,12 @@ def _media_type(data: bytes) -> str:
         return "application/octet-stream"
 
 
-def _eligible(data: bytes) -> list[str]:
+def _eligible(data: bytes, approved_learned: list[str] | None = None) -> list[str]:
     names = []
     for name in codec_names():
+        if (name.startswith(("audio_", "text_")) and approved_learned is not None
+                and name not in approved_learned):
+            continue
         if name.startswith("audio_"):
             try:
                 _wav_data_region(data)
@@ -173,7 +177,7 @@ async def analyze(request: Request, file: Annotated[UploadFile, File()]):
     return {"filename": _filename(file), "size": len(data),
             "detected_type": _media_type(data),
             "features": dict(zip(FEATURE_NAMES, features)), "entropy": features[1],
-            "eligible_codecs": _eligible(data),
+            "eligible_codecs": _eligible(data, request.app.state.encoder_names),
             "prediction": bundle.predict(data) if bundle is not None else None,
             "model_status": "ready" if bundle is not None else "unavailable"}
 
@@ -201,12 +205,13 @@ async def compress(request: Request, file: Annotated[UploadFile, File()],
                    codec: Annotated[str, Form()] = "auto"):
     data = await _read_upload(file)
     name = _filename(file)
+    automatic = codec == "auto"
     if codec == "auto":
         codec = _bundle(request).predict(data)["recommended_codec"]
-    if codec not in _eligible(data):
+    if codec not in _eligible(data, request.app.state.encoder_names):
         raise HTTPException(422, detail="codec is unknown or ineligible for this file")
     try:
-        archive = pack(data, filename=name, codec=codec)
+        archive = pack(data, filename=name, codec=codec, raw_fallback=automatic)
         restored, info = unpack(archive)
         if restored != data:
             raise ArchiveError("compression integrity check failed")
@@ -243,7 +248,8 @@ async def verify(file: Annotated[UploadFile, File()]):
 @app.get("/api/v1/models")
 def models(request: Request):
     return {"tabular_model_ready": request.app.state.bundle is not None,
-            "decoder_models": request.app.state.decoder_names}
+            "approved_encoders": request.app.state.encoder_names,
+            "retained_decoders": request.app.state.decoder_names}
 
 
 @app.get("/api/v1/metrics")

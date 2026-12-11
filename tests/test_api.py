@@ -51,6 +51,15 @@ class ApiTests(unittest.TestCase):
         malformed = self.client.post("/api/v1/predict", json={"features": [1.0]})
         self.assertEqual(malformed.status_code, 422)
 
+    def test_unapproved_learned_codec_cannot_be_selected(self):
+        from omnicompress.learned_text import TextModel
+        from omnicompress.registry import register_text_model
+
+        codec = register_text_model(TextModel.train([b"eligible text" * 10], "zero").serialize())
+        response = self.client.post("/api/v1/compress", data={"codec": codec},
+                                    files={"file": ("note.txt", b"eligible text" * 10)})
+        self.assertEqual(response.status_code, 422)
+
     def test_numeric_prediction_uses_trained_bundle(self):
         from datasets.manifest import inventory, split_sources
         from ml.pipeline import benchmark_sources, train_and_evaluate

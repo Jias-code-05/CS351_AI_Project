@@ -8,19 +8,29 @@
 
 ## Abstract and problem
 
-The project aims to store media assets losslessly while selecting codecs using measured compression behavior. Different files favor different codecs; an archive may also be larger than its source. The current implementation provides a versioned archive, conventional codecs, trained text and WAV codec paths, a tabular recommendation pipeline, and an API. The project has not yet demonstrated the complete MLOps system on diverse real data.
+The project aims to store media assets losslessly while selecting codecs using measured compression behavior. Different files favor different codecs; an archive may also be larger than its source. The current implementation provides a versioned archive, conventional and learned codecs, an integrated seven-task real-data pilot, Prefect quality gating and an API. The pilot is not yet a diverse multimedia evaluation.
 
 ## Methodology and system architecture
 
-The implemented module and flow diagrams are in [architecture.md](architecture.md). The byte-exact archive format is specified in [archive_format.md](archive_format.md). Source files are inventoried and grouped by full-content SHA-256 before train/test partitioning. Features are computed from file bytes, codec targets from actual compression runs, and preprocessing is fitted on training sources. Exact-duplicate grouping is insufficient for edited copies and derivative media; family-level grouping remains necessary.
+The implemented module and flow diagrams are in [architecture.md](architecture.md), but need updating to show the integrated flow. The byte-exact archive format is specified in [archive_format.md](archive_format.md). Sources are assigned deterministic codec-training, optimizer-training, validation and final-test partitions using declared family IDs, exact hashes and approximate normalized text matching. Decoder models are frozen before downstream compression labels are measured. Preprocessing and optimizer models fit only on optimizer-training sources. Approximate text matching does not cover every derivative; perceptual image/video and speaker-level grouping remain unfinished.
 
 ## Compression methods
 
-Raw, gzip, bzip2 and LZMA are registered baseline codecs. The text v1 model estimates a smoothed zero-order byte distribution; text v2 conditions each byte on the previous byte with backoff. Both feed deterministic integer arithmetic coding. The WAV path validates mono 16-bit PCM, predicts each sample from reconstructed history using a trained fixed-point autoregressive model, and reversibly encodes residuals. Non-audio chunks and trailing bytes are preserved. The learned models have passed generated-data round-trip tests, but real held-out text and audio results are pending.
+Raw, gzip, bzip2, LZMA and Zstandard are registered baseline codecs when the Zstandard dependency is installed. The text zero-order model estimates a smoothed byte distribution; the bigram model conditions each byte on the previous byte with backoff. Both feed deterministic integer arithmetic coding. The WAV path validates mono 16-bit PCM, predicts each sample from reconstructed history using a trained fixed-point autoregressive model, and reversibly encodes residuals. Non-audio chunks and trailing bytes are preserved. Real pilot text and WAV archives were recovered byte-for-byte across API process restarts.
 
-## Six tabular tasks and time series
+## Seven integrated tasks and real pilot
 
-PCA, KMeans clustering, random-forest classification, random-forest archive-size regression, nearest-neighbor recommendations, and support/confidence association rules are connected in `ml/pipeline.py`. The audio autoregressive predictor is the time-series component. The tabular test uses generated smoke files and reports metrics only inside the test; no academic performance claims follow from those values. The classifier and regression baselines are most-frequent and mean predictions. Nearest-neighbor regret compares its codec choice to the actual best archive size on held-out sources. A model gate rejects missing/invalid metrics, significant baseline regressions, high recommendation regret, leakage and excessive distribution drift.
+The integrated Prefect flow trained text and audio codecs on 18 codec-training files, benchmarked eligible codecs on 53 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 18 optimizer-training files. It gated the model on 18 validation files before reporting 17 final-test files. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A first RF timing model failed a stronger per-codec median comparison; policy version 3 uses that fairer baseline and blocks inferior models.
+
+| Pilot metric | Validation | Final test | Baseline (validation) |
+| --- | ---: | ---: | ---: |
+| Classification accuracy | 0.833 | 1.000 | Majority 0.778 |
+| Size MAE (bytes) | 5,882 | See manifest | Per-codec median 10,145 |
+| Encoding-time MAE (ms) | 6.22 | See manifest | Per-codec median 8.56 |
+| Decoding-time MAE (ms) | 10.73 | See manifest | Per-codec median 18.35 |
+| Recommendation mean size regret | 0.014 | 0.000 | — |
+
+The real source is 11 Canterbury compression files and 60 OpenSLR YESNO recordings. YESNO has one speaker, making these recording-held-out results unsuitable for cross-speaker claims. Only one `.txt` document fell in the held-out text partition. The trained audio predictor's final-test sample MAE was 128.38 versus 264.20 for persistence on 719,680 samples; both use the same speaker. Raw records are in `artifacts/experiments/integrated-benchmarks-aadb8e70d3d34512.csv`, and full metrics are in the ignored local approved manifest. Dataset acquisition URLs and checksums are in `data/raw/source_families.json`; Canterbury redistribution terms remain unconfirmed.
 
 ## Measured baseline experiment
 
@@ -37,7 +47,7 @@ LZMA gave the smallest archive on this single PDF. This does not establish that 
 
 ## Engineering and limitations
 
-FastAPI smoke tests exercise upload, analysis, numeric prediction with a trained smoke bundle, archive download, verification and exact restoration. Missing approved model artifacts produce explicit 503 responses. A Prefect flow completed on generated sources; a forced missing-input run demonstrated two retries and a failure hook. Docker Compose and GitHub Actions definitions have been written, but container build, CI runs, actual deployment and webhook delivery have not been verified. The API lacks persistent history and authentication. Output is bounded to 64 MiB and payload to 32 MiB; larger files are not supported. SHA-256 checks detect corruption, not authenticity.
+FastAPI requests with the approved real pilot bundle exercised upload, analysis, recommendation, learned text/WAV archive download, verification and exact restoration in separate processes. Missing or policy-incompatible artifacts produce explicit readiness failures. Prefect completed the real integrated run; an earlier forced missing-input run demonstrated two retries and a failure hook. Docker Compose and GitHub Actions definitions have been written, but container builds, CI runs, actual deployment and webhook delivery have not been verified. The API lacks persistent history and authentication. Output is bounded to 64 MiB and payload to 32 MiB; larger files are unsupported. SHA-256 checks detect corruption, not authenticity.
 
 ## Outstanding work before submission
 

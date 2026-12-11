@@ -2,6 +2,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .venv/
+.venv-api/
+.venv-worker/
+.setup-tmp/
 .deps/
 .prefect_deps/
 .prefect_home*/

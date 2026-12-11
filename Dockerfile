@@ -2,14 +2,14 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /srv/omni
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md requirements-api.lock.txt ./
 COPY app app
 COPY datasets datasets
 COPY features features
 COPY ml ml
 COPY monitoring monitoring
 COPY omnicompress omnicompress
-RUN python -m pip install --no-cache-dir '.[api]' \
+RUN python -m pip install --no-cache-dir -r requirements-api.lock.txt \
     && useradd --create-home --uid 10001 omni \
     && chown -R omni:omni /srv/omni
 USER omni

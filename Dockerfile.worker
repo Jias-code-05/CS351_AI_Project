@@ -2,14 +2,14 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PREFECT_HOME=/prefect
 WORKDIR /srv/omni
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md requirements-worker.lock.txt ./
 COPY datasets datasets
 COPY features features
 COPY ml ml
 COPY monitoring monitoring
 COPY omnicompress omnicompress
 COPY pipelines pipelines
-RUN python -m pip install --no-cache-dir '.[mlops]' \
+RUN python -m pip install --no-cache-dir -r requirements-worker.lock.txt \
     && useradd --create-home --uid 10001 omni \
     && mkdir -p /prefect /models \
     && chown -R omni:omni /srv/omni /prefect /models
