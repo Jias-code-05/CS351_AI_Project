@@ -35,7 +35,8 @@ def _download(url: str) -> bytes:
 
 def acquire(root: Path) -> dict:
     root.mkdir(parents=True, exist_ok=True)
-    records: dict[str, dict] = {}
+    manifest = root / "source_families.json"
+    records: dict[str, dict] = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
     for name, url in (("canterbury", CANTERBURY_URL), ("yesno", YESNO_URL)):
         blob = _download(url)
         if name == "canterbury":
@@ -83,7 +84,6 @@ def acquire(root: Path) -> dict:
                 "conversion_history": [],
                 "speaker_id": "one-shared-speaker" if name == "yesno" else None,
             }
-    manifest = root / "source_families.json"
     manifest.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return {"files": len(records), "canterbury": sum(k.startswith("canterbury/") for k in records),
             "yesno": sum(k.startswith("yesno/") for k in records)}

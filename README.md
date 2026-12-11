@@ -1,6 +1,6 @@
 # OmniCompress AI
 
-**CS351 domain:** Entertainment & Media. This is a CPU-first lossless archive and ML engineering project. A real 71-file pilot has run locally, but the project is **not yet a complete academic submission**. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md).
+**CS351 domain:** Entertainment & Media. This is a CPU-first lossless archive and ML engineering project. A real 106-file image-inclusive pilot has run locally, but the project is **not yet a complete academic submission**. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md).
 
 ## What currently works
 
@@ -8,7 +8,7 @@
 - Trained zero-order and bigram arithmetic text codecs and a trained fixed-point autoregressive mono 16-bit PCM WAV codec. Learned decoder artifacts have immutable hash identities, persistent candidate/approved/decode-only states and fresh-process recovery tests.
 - Deterministic four-way source-family partitioning. The integrated Prefect flow trains learned codecs first, benchmarks eligible traditional and learned codecs, then trains PCA, KMeans, classification, three regression targets, data-mined association rules and a similarity-based recommender. Validation-only quality gates precede publication.
 - FastAPI file upload, analysis, JSON numeric inference, recommendation, manual/automatic compression, verification, decompression, model and metric routes. Saved real-data model inference and separate-process text/WAV HTTP archive recovery passed locally.
-- A bounded real-data pilot acquisition script downloaded 11 Canterbury compression files and 60 OpenSLR YESNO WAV files. The data and model artifacts are ignored by Git. YESNO has **one speaker**; its held-out recordings do not measure cross-speaker generalization. Canterbury redistribution terms have not been established.
+- Bounded real-data scripts acquired 11 Canterbury compression files, 60 OpenSLR YESNO WAV files, 25 GB82 photos and 10 GB82-SC screenshots. Image source revisions, CC0 license evidence, URLs and hashes are recorded in the ignored provenance manifest. YESNO has **one speaker**; its held-out recordings do not measure cross-speaker generalization. Canterbury redistribution terms have not been established. No video has been acquired.
 
 ## Reproducible local setup
 
@@ -20,6 +20,7 @@ Windows PowerShell:
 .\scripts\setup.ps1 -Python python
 .\.venv-api\Scripts\python.exe -m unittest discover -s tests -q
 .\.venv-api\Scripts\python.exe scripts/acquire_pilot.py --output-root data/raw
+.\.venv-api\Scripts\python.exe scripts/acquire_images.py --output-root data/raw --cache .datasets-cache/codec-corpus
 .\.venv-worker\Scripts\python.exe -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2
 .\.venv-api\Scripts\python.exe scripts/validate_artifact.py artifacts/registry
 ```
@@ -32,6 +33,6 @@ To inspect or change decoder state, use `python scripts/manage_decoders.py list 
 
 ## Current pilot evidence
 
-`python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2` completed on 2026-12-11 (Asia/Karachi). It used 18 codec-training, 18 optimizer-training, 18 validation and 17 test files, and benchmarked 53 post-codec-training files. The current local manifest is `artifacts/registry/tabular-aadb8e70d3d34512473e2122bbfb13820d14ea577cf2b9584e8d9a67309dedd8.json`; raw measurements are in `artifacts/experiments/integrated-benchmarks-aadb8e70d3d34512.csv`. Validation accuracy was 0.833 versus a 0.778 majority baseline. The trained audio predictor's test MAE was 128.38 versus 264.20 for persistence on same-speaker recordings. The manifest contains all measured regression and recommendation results.
+`python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2` completed on 2026-12-11 (Asia/Karachi). It used 26 codec-training, 28 optimizer-training, 26 validation and 26 test files, and benchmarked 80 post-codec-training files, including 27 images. The current local manifest is `artifacts/registry/tabular-bf7ab8a88f58de1e8d9539fad693b3e5d6dd57827a64df75529a5486eeeed56a.json`; raw measurements are in `artifacts/experiments/integrated-benchmarks-bf7ab8a88f58de1e.csv`. Validation accuracy was 0.654 versus a 0.538 majority baseline and macro-F1 was only 0.331. Size MAE was 31,008 versus 83,602 bytes; encode MAE 20.117 versus 22.562 ms; decode MAE 30.989 versus 30.567 ms. The trained audio predictor's test MAE was 128.38 versus 264.20 for persistence on same-speaker recordings. The manifest contains full measured regression and recommendation results.
 
 The test suite passed 36 tests and Ruff/compileall passed after this milestone. Docker is not available on this machine. Docker/Compose, GitHub Actions, remote deployment and actual Discord delivery remain unverified. The Streamlit frontend and final report are incomplete. No overall academic PASS is claimed.

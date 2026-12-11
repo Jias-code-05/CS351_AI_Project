@@ -5,6 +5,7 @@ __pycache__/
 .venv-api/
 .venv-worker/
 .setup-tmp/
+.datasets-cache/
 .deps/
 .prefect_deps/
 .prefect_home*/

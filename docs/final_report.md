@@ -20,17 +20,18 @@ Raw, gzip, bzip2, LZMA and Zstandard are registered baseline codecs when the Zst
 
 ## Seven integrated tasks and real pilot
 
-The integrated Prefect flow trained text and audio codecs on 18 codec-training files, benchmarked eligible codecs on 53 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 18 optimizer-training files. It gated the model on 18 validation files before reporting 17 final-test files. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A first RF timing model failed a stronger per-codec median comparison; policy version 3 uses that fairer baseline and blocks inferior models.
+The integrated Prefect flow trained text and audio codecs on 26 codec-training files, benchmarked eligible codecs on 80 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 28 optimizer-training files. It gated the model on 26 validation files before reporting 26 final-test files. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A first RF timing model failed a stronger per-codec median comparison; policy version 3 uses that fairer baseline and blocks inferior models.
 
 | Pilot metric | Validation | Final test | Baseline (validation) |
 | --- | ---: | ---: | ---: |
-| Classification accuracy | 0.833 | 1.000 | Majority 0.778 |
-| Size MAE (bytes) | 5,882 | See manifest | Per-codec median 10,145 |
-| Encoding-time MAE (ms) | 6.22 | See manifest | Per-codec median 8.56 |
-| Decoding-time MAE (ms) | 10.73 | See manifest | Per-codec median 18.35 |
-| Recommendation mean size regret | 0.014 | 0.000 | — |
+| Classification accuracy | 0.654 | 0.885 | Majority 0.538 |
+| Classification macro-F1 | 0.331 | 0.687 | - |
+| Size MAE (bytes) | 31,008 | 37,629 | Per-codec median 83,602 |
+| Encoding-time MAE (ms) | 20.117 | 38.517 | Per-codec median 22.562 |
+| Decoding-time MAE (ms) | 30.989 | 80.373 | Per-codec median 30.567 |
+| Recommendation mean size regret | 0.0616 | 0.1423 | — |
 
-The real source is 11 Canterbury compression files and 60 OpenSLR YESNO recordings. YESNO has one speaker, making these recording-held-out results unsuitable for cross-speaker claims. Only one `.txt` document fell in the held-out text partition. The trained audio predictor's final-test sample MAE was 128.38 versus 264.20 for persistence on 719,680 samples; both use the same speaker. Raw records are in `artifacts/experiments/integrated-benchmarks-aadb8e70d3d34512.csv`, and full metrics are in the ignored local approved manifest. Dataset acquisition URLs and checksums are in `data/raw/source_families.json`; Canterbury redistribution terms remain unconfirmed.
+The real source is 11 Canterbury compression files, 60 OpenSLR YESNO recordings, 25 GB82 photos and 10 GB82-SC screenshots. The image subsets have local CC0 1.0 license files and a pinned source revision. YESNO has one speaker, making these recording-held-out results unsuitable for cross-speaker claims. Text is sparse and no video is included. The trained audio predictor's final-test sample MAE was 128.38 versus 264.20 for persistence on 719,680 samples; both use the same speaker. Raw records are in `artifacts/experiments/integrated-benchmarks-bf7ab8a88f58de1e.csv`, and full metrics are in the ignored local approved manifest. Dataset acquisition URLs and checksums are in `data/raw/source_families.json`; Canterbury redistribution terms remain unconfirmed. Validation decoding-time MAE is slightly worse than its baseline and macro-F1 is weak, despite the configured gate passing.
 
 ## Measured baseline experiment
 
