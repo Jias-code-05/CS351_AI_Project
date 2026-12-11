@@ -83,10 +83,13 @@ def _eligible(data: bytes, learned: dict[str, dict]) -> tuple[str, ...]:
     return tuple(names)
 
 
-def benchmark(sources: list[Source], learned: dict[str, dict], repetitions: int = 2) -> list[Case]:
+def benchmark(sources: list[Source], learned: dict[str, dict], repetitions: int = 2,
+              cached: dict[tuple[str, str, str, str], tuple[int, float, float]] | None = None) -> list[Case]:
     if not 1 <= repetitions <= 5:
         raise ValueError("invalid benchmark repetitions")
     cases = []
+    cached = cached or {}
+    model_hashes = {item["codec"]: item["sha256"] for item in learned.values()}
     for source in sources:
         if source.split == "codec_train":
             continue
@@ -95,6 +98,10 @@ def benchmark(sources: list[Source], learned: dict[str, dict], repetitions: int 
             raise ValueError(f"source changed after inventory: {source.source_id}")
         results = {}
         for codec in _eligible(data, learned):
+            cache_key = (source.source_id, source.sha256, codec, model_hashes.get(codec, ""))
+            if cache_key in cached:
+                results[codec] = cached[cache_key]
+                continue
             runs = []
             for _ in range(repetitions):
                 start = perf_counter_ns()
@@ -132,6 +139,7 @@ class IntegratedBundle:
     train_pcs: np.ndarray
     entropy_cut: float
     rules: tuple[dict, ...]
+    regressor_schema_version: int = 1
 
     def _base(self, raw: tuple[float, ...]) -> tuple[np.ndarray, int, np.ndarray]:
         if len(raw) != len(FEATURE_NAMES) or not np.isfinite(raw).all():
@@ -141,9 +149,16 @@ class IntegratedBundle:
         base = np.hstack((pcs[0], np.eye(self.clusters.n_clusters)[cluster]))
         return pcs, cluster, base
 
-    def _reg_row(self, base: np.ndarray, codec: str) -> np.ndarray:
+    def _reg_row(self, base: np.ndarray, codec: str, log_size: float) -> np.ndarray:
         onehot = np.zeros(len(self.codecs))
         onehot[self.codecs.index(codec)] = 1
+        version = self.__dict__.get("regressor_schema_version")
+        if version is None:
+            # Bundles saved before this field existed may use either layout.
+            width = self.regressors["size"].n_features_in_
+            version = 2 if width == len(base) + len(self.codecs) + 1 else 1
+        if version >= 2:
+            return np.hstack((base, log_size, onehot)).reshape(1, -1)
         return np.hstack((base, onehot)).reshape(1, -1)
 
     def predict(self, data: bytes, preference: str = "size", top_k: int = 3) -> dict:
@@ -165,7 +180,7 @@ class IntegratedBundle:
         predictions = {}
         scores = {}
         for codec in eligible:
-            vector = self._reg_row(base, codec)
+            vector = self._reg_row(base, codec, raw[0])
             size = max(1.0, float(self.regressors["size"].predict(vector)[0]))
             encode = max(0.001, float(self.regressors["encode"].predict(vector)[0]))
             decode = max(0.001, float(self.regressors["decode"].predict(vector)[0]))
@@ -214,7 +229,7 @@ def fit(cases: list[Case], learned: dict[str, dict]) -> IntegratedBundle:
         for codec, outcome in case.outcomes.items():
             onehot = np.zeros(len(codecs))
             onehot[codecs.index(codec)] = 1
-            matrix.append(np.hstack((vector, onehot)))
+            matrix.append(np.hstack((vector, case.features[0], onehot)))
             for key, value in zip(targets, outcome):
                 targets[key].append(value)
     regressors = {key: GradientBoostingRegressor(n_estimators=100, max_depth=2,
@@ -235,7 +250,7 @@ def fit(cases: list[Case], learned: dict[str, dict]) -> IntegratedBundle:
                           "confidence": confidence, "lift": confidence / (counts[codec] / len(train))})
     return IntegratedBundle(1, codecs, learned, scaler, pca, clusters, classifier, regressors,
                             NearestNeighbors(n_neighbors=min(5, len(train))).fit(pcs), train, pcs,
-                            entropy_cut, tuple(rules))
+                            entropy_cut, tuple(rules), 2)
 
 
 def evaluate(bundle: IntegratedBundle, cases: list[Case], split: str) -> dict:

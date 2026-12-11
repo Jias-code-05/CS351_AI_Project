@@ -129,6 +129,11 @@ def _filename(file: UploadFile) -> str:
 def _media_type(data: bytes) -> str:
     if data.startswith(b"RIFF") and data[8:12] == b"WAVE":
         return "audio/wav"
+    if len(data) >= 12 and data[4:8] == b"ftyp" and data[8:12] in {
+            b"isom", b"iso2", b"mp41", b"mp42", b"avc1"}:
+        return "video/mp4"
+    if data.startswith(b"OggS") and b"\x80theora" in data[:512]:
+        return "video/ogg"
     for magic, media in ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"),
                          (b"fLaC", "audio/flac"), (b"%PDF-", "application/pdf"),
                          (b"PK\x03\x04", "application/zip")):

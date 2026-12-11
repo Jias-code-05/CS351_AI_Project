@@ -42,6 +42,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(restored.status_code, 200)
         self.assertEqual(restored.content, data)
 
+    def test_video_signatures_are_recognized(self):
+        from app.main import _media_type
+
+        self.assertEqual(_media_type(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 16), "video/mp4")
+        self.assertEqual(_media_type(b"OggS" + b"\x00" * 25 + b"\x80theora"), "video/ogg")
+
     def test_invalid_archive_and_missing_model_are_explicit(self):
         response = self.client.post("/api/v1/decompress", files={"file": ("bad.omni", b"invalid")})
         self.assertEqual(response.status_code, 422)
