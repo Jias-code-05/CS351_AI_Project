@@ -20,18 +20,18 @@ Raw, gzip, bzip2, LZMA and Zstandard are registered baseline codecs when the Zst
 
 ## Seven integrated tasks and real pilot
 
-The latest integrated Prefect flow trained text and audio codecs on 27 codec-training files, benchmarked eligible codecs on 81 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 27 optimizer-training files. It gated the model on 26 validation files before reporting 28 final-test files. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A first 108-source model failed the size-regression gate; the revised regressor receives original log-size directly and passed. The previous model input layout remains supported for saved bundles. Benchmark rows are cached before gating and reused only when source and decoder hashes match.
+The latest integrated Prefect flow trained text and audio codecs on 31 codec-training files, benchmarked eligible codecs on 93 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 31 optimizer-training files. It gated the model on 30 validation files before reporting 32 final-test files. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A previous 108-source model failed the size-regression gate; the revised regressor receives original log-size directly and passed. The previous model input layout remains supported for saved bundles. Benchmark rows are cached before gating and reused only when source and decoder hashes match.
 
 | Pilot metric | Validation | Final test | Baseline (validation) |
 | --- | ---: | ---: | ---: |
-| Classification accuracy | 0.962 | 0.821 | Majority 0.538 |
-| Classification macro-F1 | 0.793 | 0.676 | - |
-| Size MAE (bytes) | 68,293 | 27,959 | Per-codec median 85,459 |
-| Encoding-time MAE (ms) | 21.033 | 38.247 | Per-codec median 21.059 |
-| Decoding-time MAE (ms) | 17.086 | 74.089 | Per-codec median 28.089 |
-| Recommendation mean size regret | 0.0425 | 0.0637 | — |
+| Classification accuracy | 0.933 | 0.875 | Majority 0.467 |
+| Classification macro-F1 | 0.747 | 0.688 | - |
+| Size MAE (bytes) | 38,442 | 62,629 | Per-codec median 106,402 |
+| Encoding-time MAE (ms) | 92.100 | 162.155 | Per-codec median 117.241 |
+| Decoding-time MAE (ms) | 205.961 | 315.522 | Per-codec median 228.611 |
+| Recommendation mean size regret | 0.00934 | 0.000357 | — |
 
-The real source is 11 Canterbury compression files, 60 OpenSLR YESNO recordings, 25 GB82 photos, 10 GB82-SC screenshots and two Blender open-movie trailers. The image subsets have local CC0 1.0 license files and a pinned source revision. Official Blender CC BY 3.0 attribution pages and pinned video hashes are recorded. YESNO has one speaker, making these recording-held-out results unsuitable for cross-speaker claims. Text is sparse. One trailer entered codec training and one optimizer training; **no video was held out for validation or final test**. The trained audio predictor's final-test sample MAE was 128.38 versus 264.20 for persistence on 719,680 samples; both use the same speaker. Raw records are in `artifacts/experiments/integrated-benchmarks-f1487bb4015b3eb4.csv`, and full metrics are in the ignored local approved manifest. Dataset acquisition URLs and checksums are in `data/raw/source_families.json`; Canterbury redistribution terms remain unconfirmed. The current validation size MAE improves only moderately over its per-codec median baseline; a prior 108-source candidate failed that gate.
+The real source is 11 Canterbury compression files, 60 OpenSLR YESNO recordings, 25 GB82 photos, 10 GB82-SC screenshots, two Blender open-movie trailers and 16 Standard Ebooks classic books. The image subsets have local CC0 1.0 license files and a pinned source revision. Official Blender CC BY 3.0 attribution pages and pinned video hashes are recorded. Book Git revisions, per-book license references and XHTML-to-text transformations are also recorded. YESNO has one speaker, making these recording-held-out results unsuitable for cross-speaker claims. There are 20 `.txt` files, five per partition. One trailer entered codec training and one optimizer training; **no video was held out for validation or final test**. The trained audio predictor's final-test sample MAE was 128.38 versus 264.20 for persistence on 719,680 samples; both use the same speaker. Raw records are in `artifacts/experiments/integrated-benchmarks-9087caa853640f70.csv`, and full metrics are in the ignored local approved manifest. Dataset acquisition URLs and checksums are in `data/raw/source_families.json`; Canterbury redistribution terms remain unconfirmed. Bzip2 gave the smallest archive on all 11 benchmarked new books; the trained bigram codec compressed but was larger than gzip on a held-out Oscar Wilde book (191,994 versus 161,844 bytes).
 
 ## Measured baseline experiment
 
