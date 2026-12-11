@@ -125,6 +125,13 @@ def partition_sources(sources: list[Source], *, seed: str = "omni-four-v1") -> l
     assignments = {}
     for category, cohort in grouped.items():
         ranked = sorted(cohort, key=lambda key: sha256((seed + category + key).encode()).digest())
+        if category == "audio":
+            # Keep the largest speaker cohort in codec training so one speaker
+            # cannot dominate validation or final test by recording count.
+            sizes = {group: sum(group_for[source.source_id] == group for source in sources)
+                     for group in cohort}
+            largest = max(ranked, key=lambda group: sizes[group])
+            ranked = [largest, *(group for group in ranked if group != largest)]
         for index, group in enumerate(ranked):
             assignments[group] = labels[index % 4]
     return [Source(source.source_id, source.path, source.sha256, source.size,

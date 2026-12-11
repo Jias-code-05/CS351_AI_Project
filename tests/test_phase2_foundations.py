@@ -5,7 +5,7 @@ import sys
 import unittest
 from hashlib import sha256
 
-from datasets.manifest import inventory, partition_sources, split_sources
+from datasets.manifest import Source, inventory, partition_sources, split_sources
 from omnicompress import ArchiveError, pack, unpack
 from omnicompress.decoder_store import discover, publish_candidate, set_state
 from omnicompress.exceptions import CodecError
@@ -80,6 +80,23 @@ class Phase2Foundations(unittest.TestCase):
             self.assertEqual(len({row.split for row in four}), 4)
             self.assertEqual({row.split for row in four if row.source_id in ("a.txt", "b.txt", "c.txt")},
                              {next(row.split for row in four if row.source_id == "a.txt")})
+
+    def test_largest_audio_speaker_is_codec_training_only(self):
+        sources = []
+        for speaker, count in (("yesno", 60), ("a", 10), ("b", 10), ("c", 10),
+                               ("d", 10), ("e", 10), ("f", 10)):
+            for index in range(count):
+                name = f"{speaker}-{index}.wav"
+                sources.append(Source(name, name, sha256(name.encode()).hexdigest(), 100,
+                                      family_id=f"speaker:{speaker}"))
+        parted = partition_sources(sources)
+        by_family = {}
+        for source in parted:
+            by_family.setdefault(source.family_id, set()).add(source.split)
+        self.assertEqual(by_family["speaker:yesno"], {"codec_train"})
+        self.assertTrue(all(len(labels) == 1 for labels in by_family.values()))
+        self.assertTrue(any(labels == {"test"} for family, labels in by_family.items()
+                            if family != "speaker:yesno"))
 
 
 if __name__ == "__main__":

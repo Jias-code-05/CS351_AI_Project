@@ -74,7 +74,7 @@ def acquire(root: Path) -> dict:
                 raise ValueError(f"existing pilot file differs: {relative}")
             path.write_bytes(data)
             records[relative] = {
-                "family_id": f"{name}:{basename}",
+                "family_id": "yesno:one-shared-speaker" if name == "yesno" else f"{name}:{basename}",
                 "dataset": "Canterbury Corpus" if name == "canterbury" else "OpenSLR SLR1 YESNO",
                 "origin_url": url,
                 "license": ("research benchmark; redistribution terms not established"
