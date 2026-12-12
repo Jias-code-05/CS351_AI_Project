@@ -1,5 +1,9 @@
 # OmniCompress AI session handover
 
+## E06-E10 checkpoint, 2026-12-12
+
+After commit `bce25de` (E01-E05), uncommitted `scripts/run_ablations.py` and `scripts/run_recommendation_experiments.py` produced actual E06-E10 JSON/SVG files in `artifacts/experiments/report/103a41e4db0f85d7/`. The frozen approved manifest and 629-row CSV are unchanged. PCA-only validation classification was weaker (0.444) than original or combined features (0.528). Cluster membership did not improve validation accuracy and one cluster contains one optimizer source. A controlled five-feature shift failed the real promotion gate. Validation size regret was 0.166 for fixed Zstd, 0.0451 for classifier-only and 0.0472 for full hybrid. The single association rule changed zero top choices when removed. E06-E10 are still partial due small dataset and already observed final test. Ruff, JavaScript syntax and current API smoke passed after dashboard integration. Next: rerun full tests, commit this checkpoint, then work on E12-E14 and infrastructure. Overall NOT PASSING.
+
 ## Newest experiment checkpoint, 2026-12-12
 
 Local commit `3947305` records the verified 186-source model and same-origin frontend milestone. Subsequent uncommitted work fingerprints future benchmark cache reuse by codec/benchmark source hashes, archive version, repetitions and runtime/hardware description; old CSV rows are not eligible for silent cross-context training reuse. `scripts/run_experiments.py` generated E01-E03 JSON and four real SVGs from the preserved 629-row CSV after checking all source hashes and decoder identities. `scripts/run_model_comparisons.py` generated E04-E05 JSON, row-level regression predictions and four further SVGs. Results reside under `artifacts/experiments/report/103a41e4db0f85d7/`. No compression benchmarks or decoder training were repeated. The approved champion remains `103a41e4...`.

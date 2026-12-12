@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="25" font-family="sans-serif">Optimizer sources in PCA space by KMeans cluster</text>
+<circle cx="88.48" cy="554.37" r="5" fill="#32845a"/>
+<circle cx="87.34" cy="554.70" r="5" fill="#32845a"/>
+<circle cx="79.92" cy="553.24" r="5" fill="#32845a"/>
+<circle cx="91.98" cy="554.21" r="5" fill="#32845a"/>
+<circle cx="36.52" cy="555.00" r="5" fill="#32845a"/>
+<circle cx="35.00" cy="530.67" r="5" fill="#32845a"/>
+<circle cx="46.66" cy="35.00" r="5" fill="#b54b40"/>
+<circle cx="537.50" cy="502.22" r="5" fill="#286aa5"/>
+<circle cx="541.06" cy="449.06" r="5" fill="#286aa5"/>
+<circle cx="553.43" cy="483.78" r="5" fill="#286aa5"/>
+<circle cx="544.57" cy="423.35" r="5" fill="#286aa5"/>
+<circle cx="545.22" cy="491.62" r="5" fill="#286aa5"/>
+<circle cx="555.00" cy="446.35" r="5" fill="#286aa5"/>
+<circle cx="548.61" cy="476.93" r="5" fill="#286aa5"/>
+<circle cx="539.19" cy="421.94" r="5" fill="#286aa5"/>
+<circle cx="549.53" cy="483.63" r="5" fill="#286aa5"/>
+<circle cx="550.20" cy="446.57" r="5" fill="#286aa5"/>
+<circle cx="543.41" cy="482.37" r="5" fill="#286aa5"/>
+<circle cx="532.87" cy="435.77" r="5" fill="#286aa5"/>
+<circle cx="546.36" cy="473.24" r="5" fill="#286aa5"/>
+<circle cx="544.52" cy="421.85" r="5" fill="#286aa5"/>
+<circle cx="553.12" cy="482.62" r="5" fill="#286aa5"/>
+<circle cx="536.61" cy="448.77" r="5" fill="#286aa5"/>
+<circle cx="547.78" cy="482.90" r="5" fill="#286aa5"/>
+<circle cx="554.08" cy="441.74" r="5" fill="#286aa5"/>
+<circle cx="554.35" cy="482.25" r="5" fill="#286aa5"/>
+<circle cx="531.64" cy="438.57" r="5" fill="#286aa5"/>
+<circle cx="491.69" cy="531.99" r="5" fill="#286aa5"/>
+<circle cx="481.30" cy="533.12" r="5" fill="#286aa5"/>
+<circle cx="485.22" cy="531.98" r="5" fill="#286aa5"/>
+<circle cx="477.80" cy="534.93" r="5" fill="#286aa5"/>
+<circle cx="487.54" cy="531.34" r="5" fill="#286aa5"/>
+<circle cx="473.63" cy="532.98" r="5" fill="#286aa5"/>
+<circle cx="480.86" cy="503.76" r="5" fill="#286aa5"/>
+<circle cx="471.59" cy="526.39" r="5" fill="#286aa5"/>
+<circle cx="484.17" cy="519.73" r="5" fill="#286aa5"/>
+<circle cx="481.03" cy="528.62" r="5" fill="#286aa5"/>
+</svg>

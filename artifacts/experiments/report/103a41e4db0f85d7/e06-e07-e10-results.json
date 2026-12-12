@@ -1,0 +1,443 @@
+{
+  "E06": {
+    "combined": {
+      "classifier_fit_ms": 134.6151000034297,
+      "feature_count": 15,
+      "size_regressor_fit_ms": 150.68750000500586,
+      "test": {
+        "classification_accuracy": 0.5769230769230769,
+        "classification_macro_f1": 0.5721500721500722,
+        "classification_mean_size_regret": 0.007859733476169408,
+        "classifier_inference_ms_per_file": 0.21193846175894857,
+        "regressor_inference_ms_per_codec_row": 0.04906562498945277,
+        "size_regression_mae": 55537.1485625,
+        "sources": 26
+      },
+      "validation": {
+        "classification_accuracy": 0.5277777777777778,
+        "classification_macro_f1": 0.5482683982683982,
+        "classification_mean_size_regret": 0.04514479188281664,
+        "classifier_inference_ms_per_file": 0.154777777627007,
+        "regressor_inference_ms_per_codec_row": 0.035599999983819075,
+        "size_regression_mae": 102813.99939655172,
+        "sources": 36
+      }
+    },
+    "original": {
+      "classifier_fit_ms": 135.38659999903757,
+      "feature_count": 12,
+      "size_regressor_fit_ms": 144.4842999917455,
+      "test": {
+        "classification_accuracy": 0.5384615384615384,
+        "classification_macro_f1": 0.48412698412698413,
+        "classification_mean_size_regret": 0.01187097653491731,
+        "classifier_inference_ms_per_file": 0.21299230754196358,
+        "regressor_inference_ms_per_codec_row": 0.0496249999741849,
+        "size_regression_mae": 65042.555562500005,
+        "sources": 26
+      },
+      "validation": {
+        "classification_accuracy": 0.5277777777777778,
+        "classification_macro_f1": 0.5352813852813852,
+        "classification_mean_size_regret": 0.05494547002101811,
+        "classifier_inference_ms_per_file": 0.15331388890950215,
+        "regressor_inference_ms_per_codec_row": 0.03560387932370288,
+        "size_regression_mae": 108455.33961206896,
+        "sources": 36
+      }
+    },
+    "pca": {
+      "classifier_fit_ms": 134.3546999996761,
+      "feature_count": 3,
+      "size_regressor_fit_ms": 118.53370000608265,
+      "test": {
+        "classification_accuracy": 0.38461538461538464,
+        "classification_macro_f1": 0.3409090909090909,
+        "classification_mean_size_regret": 0.009302821801053471,
+        "classifier_inference_ms_per_file": 0.20951153811228534,
+        "regressor_inference_ms_per_codec_row": 0.05229437501839129,
+        "size_regression_mae": 58579.470875,
+        "sources": 26
+      },
+      "validation": {
+        "classification_accuracy": 0.4444444444444444,
+        "classification_macro_f1": 0.33983649201040506,
+        "classification_mean_size_regret": 0.054500259249259386,
+        "classifier_inference_ms_per_file": 0.15149999995224384,
+        "regressor_inference_ms_per_codec_row": 0.035813793084375434,
+        "size_regression_mae": 102539.1302586207,
+        "sources": 36
+      }
+    }
+  },
+  "E07": {
+    "cluster_quality": {
+      "adjusted_rand_seed_42_vs_43": 1.0,
+      "cluster_counts": {
+        "0": 30,
+        "1": 1,
+        "2": 6
+      },
+      "davies_bouldin": 0.3065465483081245,
+      "silhouette": 0.726886165166319
+    },
+    "distances": {
+      "classifier_fit_ms": 142.28349999757484,
+      "feature_count": 18,
+      "size_regressor_fit_ms": 160.6160999945132,
+      "test": {
+        "classification_accuracy": 0.5384615384615384,
+        "classification_macro_f1": 0.48333333333333334,
+        "classification_mean_size_regret": 0.009846879006264148,
+        "classifier_inference_ms_per_file": 0.2092576922642855,
+        "regressor_inference_ms_per_codec_row": 0.050103749981644796,
+        "size_regression_mae": 56595.7895625,
+        "sources": 26
+      },
+      "validation": {
+        "classification_accuracy": 0.5,
+        "classification_macro_f1": 0.5059508124725516,
+        "classification_mean_size_regret": 0.04741217515456672,
+        "classifier_inference_ms_per_file": 0.15165833368276557,
+        "regressor_inference_ms_per_codec_row": 0.036708620710073615,
+        "size_regression_mae": 104288.62422413794,
+        "sources": 36
+      }
+    },
+    "membership": {
+      "classifier_fit_ms": 154.02470000844914,
+      "feature_count": 18,
+      "size_regressor_fit_ms": 162.67330000118818,
+      "test": {
+        "classification_accuracy": 0.5384615384615384,
+        "classification_macro_f1": 0.511904761904762,
+        "classification_mean_size_regret": 0.010334954886438917,
+        "classifier_inference_ms_per_file": 0.21654230770834076,
+        "regressor_inference_ms_per_codec_row": 0.05035562508055591,
+        "size_regression_mae": 55923.558375,
+        "sources": 26
+      },
+      "validation": {
+        "classification_accuracy": 0.5277777777777778,
+        "classification_macro_f1": 0.54004329004329,
+        "classification_mean_size_regret": 0.051871157266122556,
+        "classifier_inference_ms_per_file": 0.1544666665722616,
+        "regressor_inference_ms_per_codec_row": 0.03680603449224848,
+        "size_regression_mae": 103495.18198275862,
+        "sources": 36
+      }
+    },
+    "no_cluster": {
+      "classifier_fit_ms": 134.0148000017507,
+      "feature_count": 15,
+      "size_regressor_fit_ms": 154.02180000091903,
+      "test": {
+        "classification_accuracy": 0.5769230769230769,
+        "classification_macro_f1": 0.5721500721500722,
+        "classification_mean_size_regret": 0.007859733476169408,
+        "classifier_inference_ms_per_file": 0.23416153831371608,
+        "regressor_inference_ms_per_codec_row": 0.050924375045724446,
+        "size_regression_mae": 55537.1485625,
+        "sources": 26
+      },
+      "validation": {
+        "classification_accuracy": 0.5277777777777778,
+        "classification_macro_f1": 0.5482683982683982,
+        "classification_mean_size_regret": 0.04514479188281664,
+        "classifier_inference_ms_per_file": 0.1524472221111258,
+        "regressor_inference_ms_per_codec_row": 0.03636206891879455,
+        "size_regression_mae": 102813.99939655172,
+        "sources": 36
+      }
+    }
+  },
+  "E10": {
+    "controlled_five_feature_shift": {
+      "comparison_sources": 36,
+      "features": [
+        {
+          "bh_fdr_0_01": true,
+          "feature": "log2_size",
+          "ks_statistic": 1.0,
+          "pvalue": 2.290779442098555e-21,
+          "raw_p_below_0_01": true
+        },
+        {
+          "bh_fdr_0_01": true,
+          "feature": "entropy",
+          "ks_statistic": 1.0,
+          "pvalue": 2.290779442098555e-21,
+          "raw_p_below_0_01": true
+        },
+        {
+          "bh_fdr_0_01": true,
+          "feature": "unique_byte_fraction",
+          "ks_statistic": 1.0,
+          "pvalue": 2.290779442098555e-21,
+          "raw_p_below_0_01": true
+        },
+        {
+          "bh_fdr_0_01": true,
+          "feature": "printable_fraction",
+          "ks_statistic": 1.0,
+          "pvalue": 2.290779442098555e-21,
+          "raw_p_below_0_01": true
+        },
+        {
+          "bh_fdr_0_01": true,
+          "feature": "zero_fraction",
+          "ks_statistic": 1.0,
+          "pvalue": 2.290779442098555e-21,
+          "raw_p_below_0_01": true
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "ascii_letter_fraction",
+          "ks_statistic": 0.2785285285285285,
+          "pvalue": 0.09802812953410983,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "mean_byte",
+          "ks_statistic": 0.33708708708708707,
+          "pvalue": 0.026095926693892418,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "std_byte",
+          "ks_statistic": 0.2852852852852854,
+          "pvalue": 0.0844785146870052,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "adjacent_equal_fraction",
+          "ks_statistic": 0.2695195195195195,
+          "pvalue": 0.09924690484323992,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "run_fraction",
+          "ks_statistic": 0.26951951951951947,
+          "pvalue": 0.09924690484323992,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "high_bit_fraction",
+          "ks_statistic": 0.28378378378378377,
+          "pvalue": 0.0890402753046355,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "newline_fraction",
+          "ks_statistic": 0.17717717717717718,
+          "pvalue": 0.5384113635217527,
+          "raw_p_below_0_01": false
+        }
+      ],
+      "multiple_testing": "Benjamini-Hochberg FDR 0.01, analysis only; gate uses raw p<0.01",
+      "reference_sources": 37
+    },
+    "controlled_shift_blocked_publication": true,
+    "historical_first_186_source_candidate": "failed five-feature drift; pre-gate CSV preserved",
+    "production_gate": {
+      "comparison_sources": 36,
+      "drifted_features": [],
+      "reference_sources": 37,
+      "status": "evaluated"
+    },
+    "real_test_comparison_diagnostic_only": {
+      "comparison_sources": 26,
+      "features": [
+        {
+          "bh_fdr_0_01": false,
+          "feature": "log2_size",
+          "ks_statistic": 0.2588357588357588,
+          "pvalue": 0.21073706086880872,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "entropy",
+          "ks_statistic": 0.35239085239085244,
+          "pvalue": 0.03340004650807735,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "unique_byte_fraction",
+          "ks_statistic": 0.06964656964656965,
+          "pvalue": 0.9999729656504587,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "printable_fraction",
+          "ks_statistic": 0.36694386694386694,
+          "pvalue": 0.023399493951051058,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "zero_fraction",
+          "ks_statistic": 0.420997920997921,
+          "pvalue": 0.005786515053795813,
+          "raw_p_below_0_01": true
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "ascii_letter_fraction",
+          "ks_statistic": 0.2588357588357588,
+          "pvalue": 0.21073706086880872,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "mean_byte",
+          "ks_statistic": 0.11330561330561328,
+          "pvalue": 0.9705732575989044,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "std_byte",
+          "ks_statistic": 0.33991683991683985,
+          "pvalue": 0.0436485567710027,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "adjacent_equal_fraction",
+          "ks_statistic": 0.26507276507276506,
+          "pvalue": 0.1866465134093076,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "run_fraction",
+          "ks_statistic": 0.2650727650727651,
+          "pvalue": 0.1866465134093076,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "high_bit_fraction",
+          "ks_statistic": 0.12266112266112267,
+          "pvalue": 0.9463959783684007,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "newline_fraction",
+          "ks_statistic": 0.3222453222453222,
+          "pvalue": 0.06338351360893468,
+          "raw_p_below_0_01": false
+        }
+      ],
+      "multiple_testing": "Benjamini-Hochberg FDR 0.01, analysis only; gate uses raw p<0.01",
+      "reference_sources": 37
+    },
+    "unshifted": {
+      "comparison_sources": 36,
+      "features": [
+        {
+          "bh_fdr_0_01": false,
+          "feature": "log2_size",
+          "ks_statistic": 0.2552552552552552,
+          "pvalue": 0.15909196009756618,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "entropy",
+          "ks_statistic": 0.34459459459459457,
+          "pvalue": 0.017698401929435812,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "unique_byte_fraction",
+          "ks_statistic": 0.31156156156156156,
+          "pvalue": 0.04784599693776208,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "printable_fraction",
+          "ks_statistic": 0.25825825825825827,
+          "pvalue": 0.14563252903470655,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "zero_fraction",
+          "ks_statistic": 0.31006006006006015,
+          "pvalue": 0.050241946210178016,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "ascii_letter_fraction",
+          "ks_statistic": 0.2785285285285285,
+          "pvalue": 0.09802812953410983,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "mean_byte",
+          "ks_statistic": 0.33708708708708707,
+          "pvalue": 0.026095926693892418,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "std_byte",
+          "ks_statistic": 0.2852852852852854,
+          "pvalue": 0.0844785146870052,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "adjacent_equal_fraction",
+          "ks_statistic": 0.2695195195195195,
+          "pvalue": 0.09924690484323992,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "run_fraction",
+          "ks_statistic": 0.26951951951951947,
+          "pvalue": 0.09924690484323992,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "high_bit_fraction",
+          "ks_statistic": 0.28378378378378377,
+          "pvalue": 0.0890402753046355,
+          "raw_p_below_0_01": false
+        },
+        {
+          "bh_fdr_0_01": false,
+          "feature": "newline_fraction",
+          "ks_statistic": 0.17717717717717718,
+          "pvalue": 0.5384113635217527,
+          "raw_p_below_0_01": false
+        }
+      ],
+      "multiple_testing": "Benjamini-Hochberg FDR 0.01, analysis only; gate uses raw p<0.01",
+      "reference_sources": 37
+    }
+  },
+  "limitations": [
+    "Ablations are exploratory after test observation.",
+    "KS tests treat related features as separate tests.",
+    "Elapsed training times depend on local load."
+  ],
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e"
+}

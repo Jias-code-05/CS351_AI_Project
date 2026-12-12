@@ -291,6 +291,13 @@ def experiments(request: Request):
         candidate = json.loads(comparisons_path.read_text(encoding="utf-8"))
         if candidate.get("model_sha256") == metadata["sha256"]:
             published = {**(published or {}), "E04": candidate["E04"], "E05": candidate["E05"]}
+    for filename, ids in (("e06-e07-e10-results.json", ("E06", "E07", "E10")),
+                          ("e08-e09-results.json", ("E08", "E09"))):
+        path = report_path.with_name(filename)
+        if path.is_file():
+            candidate = json.loads(path.read_text(encoding="utf-8"))
+            if candidate.get("model_sha256") == metadata["sha256"]:
+                published = {**(published or {}), **{key: candidate[key] for key in ids}}
     return {"model_sha256": metadata["sha256"],
             "source_partitions": metadata["source_partitions"],
             "validation_metrics": metadata["validation_metrics"],
@@ -306,7 +313,9 @@ def experiments(request: Request):
 def experiment_plot(request: Request, name: str):
     if name not in {"e01-archive-ratio.svg", "e02-text-ratio.svg", "e03-audio-forecast.svg",
                     "e03-audio-signal.svg", "e04-classifier-accuracy.svg", "e04-confusion.svg",
-                    "e05-size-mae.svg", "e05-size-scatter.svg"}:
+                    "e05-size-mae.svg", "e05-size-scatter.svg", "e06-pca-ablation.svg",
+                    "e07-cluster-ablation.svg", "e07-clusters.svg", "e08-size-regret.svg",
+                    "e09-rule-ablation.svg", "e10-drift.svg"}:
         raise HTTPException(404, detail="unknown experiment plot")
     _bundle(request)
     metadata = request.app.state.manifest_metadata

@@ -33,7 +33,8 @@ def _cases(rows: list[dict], data_root: Path) -> list[Case]:
         grouped[row["source_id"]][row["codec"]] = (
             row["archive_bytes"], row["encode_ms"], row["decode_ms"])
         details[row["source_id"]] = row
-    return [Case(name, details[name]["family_id"], "", details[name]["split"],
+    return [Case(name, details[name]["family_id"], details[name]["sha256"],
+                 details[name]["split"],
                  extract_features((data_root / name).read_bytes()), outcomes)
             for name, outcomes in sorted(grouped.items())]
 

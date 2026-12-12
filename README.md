@@ -35,7 +35,8 @@ To serve the current approved local model, set `OMNI_MODEL_MANIFEST` to `artifac
 
 Open `http://127.0.0.1:8000/ui` for the frontend. Run `.venv-api/Scripts/python.exe -m scripts.smoke_current_api` to check the approved local model and complete HTTP archive workflow without repeating training or benchmarks.
 
-To regenerate measured E01-E05 reports from the existing 629-row CSV, run `.venv-api/Scripts/python.exe -m scripts.run_experiments` and `.venv-api/Scripts/python.exe -m scripts.run_model_comparisons`. They check source and model provenance, write JSON/CSV summaries and SVG figures under `artifacts/experiments/report/103a41e4db0f85d7/`, and do not retrain or recompress. The `/ui` experiment view serves these reports when present. The E06-E14 suite and external infrastructure evidence remain unfinished.
+To regenerate measured E01-E05 reports from the existing 629-row CSV, run `.venv-api/Scripts/python.exe -m scripts.run_experiments` and `.venv-api/Scripts/python.exe -m scripts.run_model_comparisons`. They check source and model provenance, write JSON/CSV summaries and SVG figures under `artifacts/experiments/report/103a41e4db0f85d7/`, and do not retrain or recompress. The `/ui` experiment view serves these reports when present.
+Run `.venv-api/Scripts/python.exe -m scripts.run_ablations` and `.venv-api/Scripts/python.exe -m scripts.run_recommendation_experiments` for E06-E10 exploratory ablations and measured ranking comparisons. The UI serves their JSON and SVGs too. E11-E14 and external infrastructure evidence remain unfinished.
 
 To inspect or change decoder state, use `python scripts/manage_decoders.py list --decoder-dir artifacts/registry/decoders` or `approve`/`retire` with the full artifact SHA-256. Retirement keeps the decoder available for older archives. Never load uploaded Python/joblib objects.
 

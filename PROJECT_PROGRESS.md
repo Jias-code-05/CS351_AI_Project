@@ -1,5 +1,11 @@
 # Project progress
 
+## E06-E10 ablations and drift/recommendation evidence, 2026-12-12
+
+Executed `.venv-api/Scripts/python.exe -m scripts.run_ablations`. It wrote `artifacts/experiments/report/103a41e4db0f85d7/e06-e07-e10-results.json` and four SVGs using only optimizer-trained preprocessing, saved source-verified outcomes and frozen model artifacts. Validation PCA-only classification accuracy 0.444 versus 0.528 for original features; cluster membership matched no-cluster accuracy 0.528; distance features scored 0.500. One KMeans cluster held one optimizer source despite silhouette 0.727. The unshifted KS comparison flagged zero features; a controlled five-feature shift flagged five even with BH correction and the actual promotion gate rejected it.
+
+Executed `.venv-api/Scripts/python.exe -m scripts.run_recommendation_experiments`. It wrote `e08-e09-results.json` and two SVGs for six ranking baselines/full hybrid over four objectives on measured eligible codecs. Validation size regret: fixed Zstd 0.166, global median 0.0814, nearest neighbor 0.0578, regression-only 0.0551, classifier-only 0.0451, full hybrid 0.0472. One learned rule covered 12 held-out files and was correct on 11 but changed no top recommendations when removed. No model was promoted from these exploratory ablations. `.venv-api/Scripts/ruff.exe check .`, Node syntax check and `.venv-api/Scripts/python.exe -m scripts.smoke_current_api` passed; the current UI serves E01-E10 measured reports/plots. Next: E12-E14 and infrastructure blockers. Academic verdict NOT PASSING.
+
 ## E01-E05 evidence and cache provenance, 2026-12-12
 
 `pipelines/integrated_flow.py` now fingerprints archive/codec and benchmark implementation files, archive version, repetitions, Python/runtime platform, CPU description and Zstandard version. Previously approved CSV rows without this context are excluded from future training-flow reuse. Historical rows remain valid for analysis with their recorded environment. No full benchmark was rerun.
