@@ -10,7 +10,7 @@
 
 The approved local model is `103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e`. It used 186 real sources partitioned 87/37/36/26 across codec training, optimizer training, validation and final test. The 629-row measured CSV is `artifacts/experiments/integrated-benchmarks-103a41e4db0f85d7.csv`. Validation accuracy/macro-F1 were 0.528/0.548; final-test accuracy/macro-F1 were 0.577/0.554. Validation size MAE was 100,954 versus 184,248 bytes for the per-codec median, with mean size regret 0.0472; final-test size regret was 0.00714. The learned audio forecast scored MAE 546.24 against persistence 700.94 on the unseen Jackson speaker's 41,947 samples. The model passed engineering quality policy v4, including 0.50 validation accuracy and macro-F1 floors. Those floors were chosen after seeing validation results, and the final-test set was inspected during development. These figures therefore require cautious interpretation, not a claim of a pristine independent scientific test.
 
-The same-origin `/ui` frontend serves API-backed analysis, recommendation, compression, download, archive verification and restoration, plus approved-artifact metrics, PCA variance, cluster counts and rules. A current-model TestClient smoke restored a held-out 852,395-byte WebM clip exactly; 42 tests, Ruff and Node JavaScript syntax passed. Interactive browser automation is still open. Docker, GitHub Actions, actual deployment and webhook delivery have no execution evidence. The E01-E14 experiment suite and this report remain incomplete. **Overall academic verdict: NOT PASSING.**
+The same-origin `/ui` frontend serves API-backed analysis, recommendation, compression, download, archive verification and restoration, plus approved-artifact metrics, PCA variance, cluster counts and rules. A current-model HTTP smoke restored a held-out 852,395-byte WebM clip exactly; 42 tests, Ruff and Node JavaScript syntax passed. Interactive browser automation is still open. E01-E10 and E12-E14 have local evidence; E11, Docker, GitHub Actions, actual deployment and webhook delivery have no execution evidence. This report remains incomplete. **Overall academic verdict: NOT PASSING.**
 
 The older 184-source numbers below describe a historical model and must not be read as current results.
 
@@ -20,13 +20,13 @@ The older 184-source numbers below describe a historical model and must not be r
 
 | Medium | Post-codec-training files | Independent source families | Median gzip complete-archive/source ratio |
 | --- | ---: | ---: | ---: |
-| Text | 15 | 15 | 0.373 |
+| Text | 17 | 17 | 0.373 |
 | Audio | 50 | 5 | 0.825 |
 | Images | 26 | 24 | 1.001 |
 | Video | 3 | 3 | 0.994 |
-| Mixed binary | 5 | 5 | 0.337 |
+| Mixed binary | 3 | 3 | 0.337 |
 
-E02: On all 15 measured text sources, bzip2's median complete-archive ratio was 0.279, versus 0.440 for the learned bigram and 0.577 for learned zero-order. Bzip2 was the smallest archive for **all 11 independent new books**. Measured model cross-entropy was 3.616 bits/byte for bigram and 4.634 for zero-order over these 15 sources; the corresponding immutable decoder files were 61,761 and 847 bytes. These cross-entropies describe model probabilities, while archive ratios include the arithmetic stream and archive overhead.
+E02: On all 17 measured text sources (including a C file and manpage), bzip2's median complete-archive ratio was 0.280, versus 0.441 for the learned bigram and 0.578 for learned zero-order. Bzip2 was the smallest archive for **all 11 independent new books**. Measured model cross-entropy was 3.620 bits/byte for bigram and 4.637 for zero-order over these 17 sources; the corresponding immutable decoder files were 61,761 and 847 bytes. These cross-entropies describe model probabilities, while archive ratios include the arithmetic stream and archive overhead. Three remaining Canterbury files are grouped as mixed binary because their byte encoding is not UTF-8 or their format is ambiguous.
 
 E03: On the ten held-out Jackson speaker WAVs (one source family), persistence MAE/RMSE was 700.94/1320.16 PCM units; the trained predictor scored 546.24/1010.96 over 41,947 samples. Residual discrete entropy fell from 11.443 to 11.216 bits/sample. The learned audio archive was smallest on 9/10 files. Recording count must not be mistaken for ten independent speakers. This is a narrow result for short spoken digits.
 
@@ -46,13 +46,43 @@ The actual unshifted optimizer-versus-validation KS test flagged zero of 12 feat
 
 `python -m scripts.run_recommendation_experiments` generated [E08/E09 metrics](../artifacts/experiments/report/103a41e4db0f85d7/e08-e09-results.json) and size-regret/rule-ablation charts. It ranked only measured eligible codecs, with ascending codec-name tie breaks, for size, encoding speed, decoding speed and a balanced normalized objective. NDCG@3 uses best measured objective cost divided by each codec's cost as gain. Recall@3 and top-three hit rate coincide because there is one best eligible codec per file. On validation for size, fixed Zstandard had mean objective regret 0.166, global median 0.0814, nearest neighbor 0.0578, regression-only 0.0551, classifier-only 0.0451 and the full hybrid 0.0472. The classification-only ranking narrowly beat the hybrid on this one metric. The one mined rule (`cluster_2` → `bzip2`) covered 12 held-out files and was correct on 11, but removing it changed **zero** top recommendations and did not improve size regret. The rule currently contributes explanation rather than measurable ranking benefit. Local ranking timings are included but simple baselines reuse precomputed feature context, so their overhead is not directly comparable to full hybrid execution.
 
+## E12-E14 operational experiments
+
+`python -m scripts.run_prefect_reliability` ran three actual Prefect flows after warming its temporary local server. Under the same controlled one-time transient task failure, the no-retry flow failed after one attempt (0.524 s) and the two-retry flow completed after two attempts (0.442 s). A separate deterministic validation failure prevented a downstream publication marker. Local success/failure hooks recorded all three states. The elapsed values describe this tiny local scenario, not an intrinsic speed improvement from retries. [E12 raw result](../artifacts/experiments/report/103a41e4db0f85d7/e12-prefect-reliability.json) and [attempt chart](../artifacts/experiments/report/103a41e4db0f85d7/e12-retry-attempts.svg) are saved. Discord delivery remains **unverified** because no `OMNI_DISCORD_WEBHOOK` is configured.
+
+`python -m scripts.run_decoder_recovery` copied and hash-checked the 11-file decoder registry, restored it to an isolated directory, moved historical text/audio codecs to decode-only status in that copy, and recovered v1 gzip, v2 gzip, old learned text and old learned audio archives in a new Python process. A corrupted historical archive was rejected. The live registry was unchanged. [E13 result](../artifacts/experiments/report/103a41e4db0f85d7/e13-decoder-recovery.json) and the [backup/recovery procedure](decoder_recovery.md) describe the drill. This verifies recovery mechanics locally, not off-machine durability.
+
+`python -m scripts.run_latency` started a real one-worker Uvicorn process on loopback and made five sequential HTTP workflow requests for one held-out text, audio, image, video and mixed-binary file each. All uploads, recommendations, compressions, verifications and restorations succeeded byte-for-byte. Standalone joblib model loading took 2,098 ms, while process launch to `/ready` took 4,040 ms. Median complete HTTP workflow times were 604.6 ms for text, 84.4 for audio, 306.9 for image, 496.3 for video and 64.3 for the mixed-binary sample. Sequential aggregate compression throughput was 4.46 MB/s under this workload. [E14 raw result](../artifacts/experiments/report/103a41e4db0f85d7/e14-service-latency.json), [recommendation chart](../artifacts/experiments/report/103a41e4db0f85d7/e14-recommend-latency.svg) and [compression chart](../artifacts/experiments/report/103a41e4db0f85d7/e14-compress-latency.svg) are saved. Five repeats are too few for a stable tail-latency estimate, and loopback sequential throughput does not establish production scale.
+
 ## Abstract and problem
 
 The project aims to store media assets losslessly while selecting codecs using measured compression behavior. Different files favor different codecs; an archive may also be larger than its source. The current implementation provides a versioned archive, conventional and learned codecs, an integrated seven-task real-data pilot, Prefect quality gating and an API. The pilot is not yet a diverse multimedia evaluation.
 
 ## Methodology and system architecture
 
-The implemented module and flow diagrams are in [architecture.md](architecture.md), but need updating to show the integrated flow. The byte-exact archive format is specified in [archive_format.md](archive_format.md). Sources are assigned deterministic codec-training, optimizer-training, validation and final-test partitions using declared family IDs, exact hashes and approximate normalized text matching. Decoder models are frozen before downstream compression labels are measured. Preprocessing and optimizer models fit only on optimizer-training sources. Approximate text matching does not cover every derivative; perceptual image/video and speaker-level grouping remain unfinished.
+The implemented online, integrated offline and codec diagrams are in [architecture.md](architecture.md). The byte-exact archive format is specified in [archive_format.md](archive_format.md). Sources are assigned deterministic codec-training, optimizer-training, validation and final-test partitions using declared family IDs, exact hashes and approximate normalized text matching. Decoder models are frozen before downstream compression labels are measured. Preprocessing and optimizer models fit only on optimizer-training sources. YESNO and FSDD recordings are grouped by speaker. Approximate text matching does not cover every derivative; perceptual image/video duplicate screening remains unfinished.
+
+```mermaid
+flowchart LR
+    Source[Licensed source acquisition] --> Hash[Provenance and SHA-256 checks]
+    Hash --> Split[Family-disjoint four-way split]
+    Split --> Codec[Learned text and audio decoder training]
+    Codec --> Bench[Verified codec benchmark cache]
+    Split --> Bench
+    Bench --> Optimizer[PCA, clusters, classifier, three regressors, neighbors and rules]
+    Optimizer --> Gate[Validation integrity, drift and performance gates]
+    Gate --> Registry[Immutable model and decoder registry]
+    Registry --> API[FastAPI and /ui]
+    API --> Archive[Bounded byte-exact .omni archive]
+```
+
+## Containerization, CI/CD and Prefect orchestration
+
+`Dockerfile` packages the FastAPI service and its same-origin frontend; `Dockerfile.worker` packages the Prefect training flow. Both target Python 3.14 to match the locally measured artifact runtime and pinned top-level dependencies. Compose defines API, Prefect server and trainer, with separate model/experiment mounts and a Prefect state volume. The trainer's output root is `/artifacts/registry`, allowing its pre-gate cache to be written under `/artifacts/experiments`. The API mounts approved models read-only. The available machine has no Docker command, so image build, container startup and Compose health are **unverified**.
+
+`ci.yml` defines lint, unit/ML tests, a real PDF archive benchmark and image builds. `train.yml` reacquires the pinned multimedia corpus on a fresh runner, validates source provenance and leakage, executes the Prefect flow, enforces its validation gate and uploads the approved registry and experiment artifacts. `deploy.yml` requires a specified successful training run for the exact commit, revalidates the downloaded artifact, checks model readiness inside a matching container, publishes an immutable image, transfers image/model/decoder/report files to an authorized host, starts the service and verifies a real archive round trip; rollback retains the previous model manifest. These definitions have been parsed and the remote script passed Bash syntax checking, but **none has run on GitHub** because this repository has no remote or deployment target. Image publication alone is not counted as deployment. [ML testing equivalence and limits](ml_testing.md) document the custom framework used in these gates.
+
+Prefect's integrated flow performs ingestion, source validation, learned decoder training, benchmark/feature work, optimizer training, evaluation and immutable publication after gate approval. Ingest and benchmark tasks have retries; success/failure hooks call a configured Discord webhook. The actual 186-source local flow and controlled retry experiment succeeded as recorded above. No external Prefect worker deployment or Discord delivery has been verified.
 
 ## Compression methods
 
@@ -90,6 +120,10 @@ LZMA gave the smallest archive on this single PDF. This does not establish that 
 
 FastAPI requests with the approved real pilot bundle exercised upload, analysis, recommendation, learned text/WAV archive download, verification and exact restoration in separate processes. Missing or policy-incompatible artifacts produce explicit readiness failures. Prefect completed the real integrated run; an earlier forced missing-input run demonstrated two retries and a failure hook. Docker Compose and GitHub Actions definitions have been written, but container builds, CI runs, actual deployment and webhook delivery have not been verified. The API lacks persistent history and authentication. Output is bounded to 64 MiB and payload to 32 MiB; larger files are unsupported. SHA-256 checks detect corruption, not authenticity.
 
+## Literature and method context
+
+Breiman's [Random Forests (2001)](https://doi.org/10.1023/A:1010933404324) motivates the tree ensemble used for codec classification; the project's validation ablations show whether its extra PCA and cluster inputs help this particular task. Lloyd's [least-squares quantization work (1982)](https://doi.org/10.1109/TIT.1982.1056489) is a foundation for centroid-based partitioning; here KMeans is an explanatory feature, with the singleton-cluster limitation disclosed above. [Pearson's closest-fit planes (1901)](https://doi.org/10.1080/14786440109462720) motivate PCA; the E06 result does not show a classification gain. [Rissanen and Langdon's arithmetic coding paper (1979)](https://www.bitsavers.org/pdf/ibm/IBM_Journal_of_Research_and_Development/232/ibmrd2302G.pdf) provides the entropy-coding context for the learned byte probability models. These sources explain methods, not project performance; measured project comparisons are reported in E01-E10.
+
 ## Outstanding work before submission
 
-Acquire and document a diverse, source-attributed media dataset; evaluate all seven tasks on held-out sources; compare learned text and audio models with baselines; test overfitting, drift, retries, notifications and old-model decoding in fresh processes; run Docker and CI; deploy to an authorized target and measure post-deployment behavior. Add literature review with verified citations, full methodology diagrams, deployment speed and reliability measurements, student details, conclusions and future work. No result should be filled in until it has been measured.
+Run Docker and Compose, execute GitHub Actions on an authorized remote, deploy to an authorized target, verify Discord delivery, and measure real post-deployment behavior. Perform interactive browser testing. Add student names and registration numbers. E11 remains blocked by absent runner and host; no result should be filled in until measured.

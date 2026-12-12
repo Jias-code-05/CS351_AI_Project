@@ -3,11 +3,14 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'data/raw/**'
+      - 'datasets/**'
+      - 'features/**'
       - 'ml/**'
+      - 'omnicompress/**'
       - 'monitoring/**'
       - 'pipelines/**'
-      - 'scripts/**'
+      - 'scripts/acquire_*.py'
+      - 'scripts/validate_corpus.py'
 permissions:
   contents: read
 jobs:
@@ -17,19 +20,32 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.14'
       - name: Install worker dependencies
         run: python -m pip install -r requirements-worker.lock.txt ruff==0.17.7
       - name: Lint and tests
         run: |
           python -m ruff check app datasets features ml monitoring omnicompress pipelines scripts tests
           python -m unittest -v tests.test_compression tests.test_data_features tests.test_learned_audio tests.test_learned_text tests.test_ml_pipeline tests.test_quality tests.test_notifications tests.test_phase2_foundations tests.test_integrated_pipeline tests.test_integrated_quality
-      - name: Acquire bounded real pilot data
-        run: python scripts/acquire_pilot.py --output-root data/raw
+      - name: Acquire pinned real multimedia corpus
+        run: |
+          python scripts/acquire_pilot.py --output-root data/raw
+          python scripts/acquire_images.py --output-root data/raw --cache .datasets-cache/codec-corpus
+          python scripts/acquire_videos.py --output-root data/raw
+          python scripts/acquire_books.py --output-root data/raw --cache .datasets-cache/standardebooks
+          python scripts/acquire_audio.py --output-root data/raw
+      - name: Validate source provenance and leakage boundaries
+        run: python -m scripts.validate_corpus --root data/raw
       - name: Run integrated Prefect training with quality gates
-        run: python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry
+        run: python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2
       - name: Validate approved artifact
         run: python scripts/validate_artifact.py artifacts/registry
+      - name: Generate measured experiment reports
+        run: |
+          python -m scripts.run_experiments
+          python -m scripts.run_model_comparisons
+          python -m scripts.run_ablations
+          python -m scripts.run_recommendation_experiments
       - uses: actions/upload-artifact@v4
         with:
           name: evaluated-model-${{ github.sha }}
@@ -37,6 +53,8 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: real-pilot-experiments-${{ github.sha }}
-          path: artifacts/experiments/integrated-benchmarks-*.csv
+          name: multimedia-experiments-${{ github.sha }}
+          path: |
+            artifacts/experiments/integrated-benchmarks-*.csv
+            artifacts/experiments/report/**
           if-no-files-found: error

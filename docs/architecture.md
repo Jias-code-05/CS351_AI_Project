@@ -1,10 +1,11 @@
 # Implemented architecture and verification state
 
-Selected domain: **Entertainment & Media**. The Python package is a modular monolith. A 71-file real-data pilot exercised the integrated Prefect training and local FastAPI serving path; deployment remains unverified.
+Selected domain: **Entertainment & Media**. The Python package is a modular monolith. A 186-file real-media run exercised the integrated Prefect training and local FastAPI serving path; deployment remains unverified.
 
 ```mermaid
 flowchart LR
-    Upload[File upload] --> API[FastAPI]
+    UI[Same-origin /ui] --> API[FastAPI]
+    Upload[File upload or JSON features] --> API
     API --> Features[Byte features]
     Features --> Bundle[Tabular model bundle]
     Bundle --> Rank[Eligible-codec preference ranking]
@@ -22,9 +23,11 @@ flowchart LR
     CodecTrain --> Candidates[Immutable decoder candidates]
     Candidates --> Bench[Eligible codec benchmark and byte verification]
     Split --> Bench
-    Bench --> PCA[PCA]
+    Bench --> Raw[Scaled file features]
+    Raw --> PCA[PCA]
     PCA --> Cluster[KMeans]
-    Cluster --> Classifier[Codec classifier]
+    Raw --> Classifier[Codec classifier]
+    Cluster --> Classifier
     Cluster --> Regression[Size, encode-time and decode-time regressors]
     PCA --> Neighbors[Similarity recommender]
     Bench --> Rules[Association rules]
@@ -36,7 +39,7 @@ flowchart LR
     Gates --> Registry[Approved model and retained decoder registry]
 ```
 
-The split groups explicit source families, exact byte duplicates and approximate text matches. The audio time-series predictor is trained on codec-only sources; its measured archive outcomes are candidate labels for downstream models. Prefect wraps the real flow with retries on I/O tasks and Discord hooks. The real pilot completed; an earlier missing-input run demonstrated retries and failure hook. Actual Discord delivery is unconfigured. Integrated drift testing, perceptual duplicate checks and broader media remain unfinished.
+The split groups explicit source families, exact byte duplicates and approximate text matches; YESNO and FSDD recordings are speaker grouped, and four distinct film families occupy all partitions. The audio time-series predictor is trained on codec-only sources; its measured archive outcomes are candidate labels for downstream models. Prefect wraps the real flow with retries on I/O tasks and Discord hooks. A controlled no-retry/retry experiment and local state hooks completed. Actual Discord delivery is unconfigured. Integrated KS drift testing runs before approval; perceptual duplicate checks and broader media remain unfinished.
 
 ```mermaid
 flowchart LR

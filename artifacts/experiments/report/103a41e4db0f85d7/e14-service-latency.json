@@ -1,0 +1,335 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "transport": "loopback TCP HTTP",
+    "uvicorn_workers": 1
+  },
+  "experiment": "E14",
+  "limitations": [
+    "Five repeats per file; empirical p90 is unstable.",
+    "Sequential local measurements do not establish concurrency or scale.",
+    "HTTP timings include upload and response transfer on loopback."
+  ],
+  "media": {
+    "audio": {
+      "repeats": 5,
+      "source_bytes": 10340,
+      "source_id": "fsdd/0_jackson_0.wav",
+      "timings": {
+        "feature_extraction": {
+          "max_ms": 1.2211,
+          "median_ms": 1.2031,
+          "min_ms": 1.1867,
+          "n": 5,
+          "p90_empirical_ms": 1.2211
+        },
+        "http_analyze": {
+          "max_ms": 20.4057,
+          "median_ms": 18.5813,
+          "min_ms": 18.0658,
+          "n": 5,
+          "p90_empirical_ms": 20.4057
+        },
+        "http_compress": {
+          "max_ms": 35.0861,
+          "median_ms": 29.3139,
+          "min_ms": 28.394,
+          "n": 5,
+          "p90_empirical_ms": 35.0861
+        },
+        "http_decompress": {
+          "max_ms": 9.8193,
+          "median_ms": 9.6506,
+          "min_ms": 9.2175,
+          "n": 5,
+          "p90_empirical_ms": 9.8193
+        },
+        "http_recommend": {
+          "max_ms": 22.7156,
+          "median_ms": 17.7062,
+          "min_ms": 17.1251,
+          "n": 5,
+          "p90_empirical_ms": 22.7156
+        },
+        "http_verify": {
+          "max_ms": 10.1878,
+          "median_ms": 9.4788,
+          "min_ms": 9.3437,
+          "n": 5,
+          "p90_empirical_ms": 10.1878
+        },
+        "http_workflow_total": {
+          "max_ms": 92.8282,
+          "median_ms": 84.4391,
+          "min_ms": 83.0804,
+          "n": 5,
+          "p90_empirical_ms": 92.8282
+        },
+        "model_inference": {
+          "max_ms": 20.5391,
+          "median_ms": 15.3384,
+          "min_ms": 15.038,
+          "n": 5,
+          "p90_empirical_ms": 20.5391
+        }
+      }
+    },
+    "image": {
+      "repeats": 5,
+      "source_bytes": 509814,
+      "source_id": "images/gb82/dog-lossless.png",
+      "timings": {
+        "feature_extraction": {
+          "max_ms": 59.3093,
+          "median_ms": 57.3818,
+          "min_ms": 55.752,
+          "n": 5,
+          "p90_empirical_ms": 59.3093
+        },
+        "http_analyze": {
+          "max_ms": 131.6684,
+          "median_ms": 130.0847,
+          "min_ms": 129.482,
+          "n": 5,
+          "p90_empirical_ms": 131.6684
+        },
+        "http_compress": {
+          "max_ms": 89.6728,
+          "median_ms": 88.358,
+          "min_ms": 87.0716,
+          "n": 5,
+          "p90_empirical_ms": 89.6728
+        },
+        "http_decompress": {
+          "max_ms": 20.9719,
+          "median_ms": 6.9272,
+          "min_ms": 6.5934,
+          "n": 5,
+          "p90_empirical_ms": 20.9719
+        },
+        "http_recommend": {
+          "max_ms": 75.1577,
+          "median_ms": 73.8639,
+          "min_ms": 70.8117,
+          "n": 5,
+          "p90_empirical_ms": 75.1577
+        },
+        "http_verify": {
+          "max_ms": 7.1909,
+          "median_ms": 6.8918,
+          "min_ms": 6.0457,
+          "n": 5,
+          "p90_empirical_ms": 7.1909
+        },
+        "http_workflow_total": {
+          "max_ms": 320.50669999999997,
+          "median_ms": 306.86719999999997,
+          "min_ms": 302.1369,
+          "n": 5,
+          "p90_empirical_ms": 320.50669999999997
+        },
+        "model_inference": {
+          "max_ms": 69.8471,
+          "median_ms": 68.3906,
+          "min_ms": 66.9452,
+          "n": 5,
+          "p90_empirical_ms": 69.8471
+        }
+      }
+    },
+    "mixed_binary": {
+      "repeats": 5,
+      "source_bytes": 24603,
+      "source_id": "canterbury/cp.html",
+      "timings": {
+        "feature_extraction": {
+          "max_ms": 2.8722,
+          "median_ms": 2.7584,
+          "min_ms": 2.7218,
+          "n": 5,
+          "p90_empirical_ms": 2.8722
+        },
+        "http_analyze": {
+          "max_ms": 20.615,
+          "median_ms": 20.3431,
+          "min_ms": 19.6765,
+          "n": 5,
+          "p90_empirical_ms": 20.615
+        },
+        "http_compress": {
+          "max_ms": 20.4308,
+          "median_ms": 19.7551,
+          "min_ms": 19.6307,
+          "n": 5,
+          "p90_empirical_ms": 20.4308
+        },
+        "http_decompress": {
+          "max_ms": 3.8618,
+          "median_ms": 3.2089,
+          "min_ms": 3.1027,
+          "n": 5,
+          "p90_empirical_ms": 3.8618
+        },
+        "http_recommend": {
+          "max_ms": 17.6053,
+          "median_ms": 16.6981,
+          "min_ms": 16.2996,
+          "n": 5,
+          "p90_empirical_ms": 17.6053
+        },
+        "http_verify": {
+          "max_ms": 3.9487,
+          "median_ms": 3.266,
+          "min_ms": 3.2108,
+          "n": 5,
+          "p90_empirical_ms": 3.9487
+        },
+        "http_workflow_total": {
+          "max_ms": 64.7075,
+          "median_ms": 64.2604,
+          "min_ms": 62.7339,
+          "n": 5,
+          "p90_empirical_ms": 64.7075
+        },
+        "model_inference": {
+          "max_ms": 14.6048,
+          "median_ms": 13.8585,
+          "min_ms": 13.3897,
+          "n": 5,
+          "p90_empirical_ms": 14.6048
+        }
+      }
+    },
+    "text": {
+      "repeats": 5,
+      "source_bytes": 848577,
+      "source_id": "books/bram-stoker_dracula.txt",
+      "timings": {
+        "feature_extraction": {
+          "max_ms": 96.5442,
+          "median_ms": 94.3676,
+          "min_ms": 93.692,
+          "n": 5,
+          "p90_empirical_ms": 96.5442
+        },
+        "http_analyze": {
+          "max_ms": 315.8486,
+          "median_ms": 215.337,
+          "min_ms": 210.7179,
+          "n": 5,
+          "p90_empirical_ms": 315.8486
+        },
+        "http_compress": {
+          "max_ms": 211.7354,
+          "median_ms": 204.8394,
+          "min_ms": 203.239,
+          "n": 5,
+          "p90_empirical_ms": 211.7354
+        },
+        "http_decompress": {
+          "max_ms": 41.3991,
+          "median_ms": 33.2924,
+          "min_ms": 30.9383,
+          "n": 5,
+          "p90_empirical_ms": 41.3991
+        },
+        "http_recommend": {
+          "max_ms": 120.2677,
+          "median_ms": 115.9982,
+          "min_ms": 115.2643,
+          "n": 5,
+          "p90_empirical_ms": 120.2677
+        },
+        "http_verify": {
+          "max_ms": 36.5732,
+          "median_ms": 32.666,
+          "min_ms": 28.7058,
+          "n": 5,
+          "p90_empirical_ms": 36.5732
+        },
+        "http_workflow_total": {
+          "max_ms": 717.0468999999999,
+          "median_ms": 604.558,
+          "min_ms": 596.2202,
+          "n": 5,
+          "p90_empirical_ms": 717.0468999999999
+        },
+        "model_inference": {
+          "max_ms": 163.8595,
+          "median_ms": 109.5561,
+          "min_ms": 108.1449,
+          "n": 5,
+          "p90_empirical_ms": 163.8595
+        }
+      }
+    },
+    "video": {
+      "repeats": 5,
+      "source_bytes": 852395,
+      "source_id": "videos/tears-of-steel-vp9-clip.webm",
+      "timings": {
+        "feature_extraction": {
+          "max_ms": 96.5175,
+          "median_ms": 95.0463,
+          "min_ms": 91.9463,
+          "n": 5,
+          "p90_empirical_ms": 96.5175
+        },
+        "http_analyze": {
+          "max_ms": 210.2963,
+          "median_ms": 207.8049,
+          "min_ms": 204.0082,
+          "n": 5,
+          "p90_empirical_ms": 210.2963
+        },
+        "http_compress": {
+          "max_ms": 182.7162,
+          "median_ms": 146.3574,
+          "min_ms": 144.9107,
+          "n": 5,
+          "p90_empirical_ms": 182.7162
+        },
+        "http_decompress": {
+          "max_ms": 12.5552,
+          "median_ms": 10.8002,
+          "min_ms": 10.7575,
+          "n": 5,
+          "p90_empirical_ms": 12.5552
+        },
+        "http_recommend": {
+          "max_ms": 116.5093,
+          "median_ms": 112.4376,
+          "min_ms": 111.4446,
+          "n": 5,
+          "p90_empirical_ms": 116.5093
+        },
+        "http_verify": {
+          "max_ms": 11.6657,
+          "median_ms": 11.1676,
+          "min_ms": 10.3227,
+          "n": 5,
+          "p90_empirical_ms": 11.6657
+        },
+        "http_workflow_total": {
+          "max_ms": 521.0389,
+          "median_ms": 496.318,
+          "min_ms": 485.3591,
+          "n": 5,
+          "p90_empirical_ms": 521.0389
+        },
+        "model_inference": {
+          "max_ms": 120.8454,
+          "median_ms": 107.824,
+          "min_ms": 103.6757,
+          "n": 5,
+          "p90_empirical_ms": 120.8454
+        }
+      }
+    }
+  },
+  "model_load_ms": 2098.1399,
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e",
+  "sequential_compression_throughput_bytes_per_second": 4464934.147992535,
+  "startup_to_ready_ms": 4040.0071
+}

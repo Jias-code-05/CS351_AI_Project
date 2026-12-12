@@ -6,7 +6,7 @@ services:
       - "${OMNI_API_PORT:-8000}:8000"
     environment:
       OMNI_MAX_UPLOAD_BYTES: "${OMNI_MAX_UPLOAD_BYTES:-8388608}"
-      OMNI_MODEL_MANIFEST: "${OMNI_MODEL_MANIFEST:-}"
+      OMNI_MODEL_MANIFEST: "${OMNI_CONTAINER_MANIFEST:-}"
       OMNI_DECODER_DIR: "${OMNI_DECODER_DIR:-/models/decoders}"
       OMNI_EXPERIMENT_DIR: /experiments
     volumes:
@@ -43,7 +43,7 @@ services:
       OMNI_DISCORD_WEBHOOK: ${OMNI_DISCORD_WEBHOOK:-}
     volumes:
       - ./data/raw:/data/raw:ro
-      - ./artifacts/registry:/models
+      - ./artifacts:/artifacts
     depends_on:
       prefect:
         condition: service_healthy

@@ -2,7 +2,7 @@
 
 | Decision | Alternative | Rationale and consequence |
 | --- | --- | --- |
-| Python 3.11 target, standard library core | Start with a large dependency stack | Available locally and in CI; initial codec tests run without package installs. |
+| Python 3.14 runtime target for current model | Preserve the initial 3.11 target after local interpreter disappeared | The locally verified model and lockfile environments use Python 3.14.4. Docker and GitHub Actions now specify 3.14; their execution remains unverified. |
 | Modular monolith | Microservices | Reduces operational overhead for a semester project. |
 | Bounded JSON archive header and binary payload | Pickle | Auditable and language-neutral; format must be versioned explicitly. |
 | Raw fallback when payload does not shrink | Always use requested codec | Avoids avoidable expansion; archive header can still cause total expansion. |
@@ -27,3 +27,5 @@
 | Fingerprint benchmark timing cache by code and environment | Reuse old CSVs whenever source and decoder hashes match | Timing and archive behavior can change with codec code, archive version, Python, Zstandard, hardware and repetition count. Legacy rows are preserved for historical analysis but are not silently reused by future flow runs without matching context. |
 | Freeze current champion while running E01-E05 comparisons | Promote a baseline after inspecting the final-test split | The final test was already observed during development. Fixed exploratory Decision Tree, Ridge and RF regression comparisons inform the report but do not replace the approved model. |
 | Report ablation losses and sparse rule effects | Claim all seven tasks independently improve recommendations | E06-E09 show PCA-only classification lost to original features, cluster membership did not improve validation accuracy, and the one rule changed no top decisions. The tasks remain integrated, but their incremental gains are unproven on the present corpus. |
+| Acquire the full pinned corpus on fresh training runners | Train only on the 71-file pilot | The current v4 gate was measured on 186 sources. CI training now reacquires and validates all pinned text, image, audio and video data before fitting; no remote runner has executed this path. |
+| Verify a built image before publishing and transfer its bytes to the host | Publish first and assume the host can pull from GHCR | The deploy workflow checks `/ready` and `/ui` with the downloaded exact-commit model, then publishes. Image bytes travel over SSH; host smoke verifies an archive round trip. Docker and remote execution remain blocked locally. |

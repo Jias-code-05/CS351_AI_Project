@@ -167,7 +167,7 @@
       makeBars('Validation accuracy and macro F1', [['Accuracy', data.validation_metrics.classification_accuracy], ['Macro F1', data.validation_metrics.classification_macro_f1]]);
       if (data.published_experiments) {
         const heading = document.createElement('h3');
-        heading.textContent = 'Measured experiments E01-E10';
+        heading.textContent = 'Measured experiments and operational checks';
         charts.append(heading);
         for (const [id, result] of Object.entries(data.published_experiments)) {
           const label = document.createElement('h4');
@@ -180,7 +180,8 @@
           details.append(summary, output);
           charts.append(label, details);
         }
-        for (const name of ['e01-archive-ratio.svg', 'e02-text-ratio.svg', 'e03-audio-forecast.svg', 'e03-audio-signal.svg', 'e04-classifier-accuracy.svg', 'e04-confusion.svg', 'e05-size-mae.svg', 'e05-size-scatter.svg', 'e06-pca-ablation.svg', 'e07-cluster-ablation.svg', 'e07-clusters.svg', 'e08-size-regret.svg', 'e09-rule-ablation.svg', 'e10-drift.svg']) {
+        for (const name of ['e01-archive-ratio.svg', 'e02-text-ratio.svg', 'e03-audio-forecast.svg', 'e03-audio-signal.svg', 'e04-classifier-accuracy.svg', 'e04-confusion.svg', 'e05-size-mae.svg', 'e05-size-scatter.svg', 'e06-pca-ablation.svg', 'e07-cluster-ablation.svg', 'e07-clusters.svg', 'e08-size-regret.svg', 'e09-rule-ablation.svg', 'e10-drift.svg', 'e12-retry-attempts.svg', 'e14-recommend-latency.svg', 'e14-compress-latency.svg']) {
+          if (!data.published_experiments[name.slice(0, 3).toUpperCase()]) continue;
           const plot = document.createElement('img');
           plot.src = `/api/v1/experiment-plots/${name}`;
           plot.alt = name.replaceAll('-', ' ').replace('.svg', '');

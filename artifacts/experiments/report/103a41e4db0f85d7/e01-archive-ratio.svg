@@ -38,17 +38,17 @@
 <rect x="255" y="434" width="153.7" height="21" fill="#286aa5"/>
 <text x="418.7" y="449" font-size="13" font-family="sans-serif">0.337</text>
 <text x="20" y="483" font-size="13" font-family="sans-serif">mixed_binary: lzma</text>
-<rect x="255" y="468" width="142.6" height="21" fill="#286aa5"/>
-<text x="407.6" y="483" font-size="13" font-family="sans-serif">0.313</text>
+<rect x="255" y="468" width="126.5" height="21" fill="#286aa5"/>
+<text x="391.5" y="483" font-size="13" font-family="sans-serif">0.278</text>
 <text x="20" y="517" font-size="13" font-family="sans-serif">mixed_binary: raw</text>
-<rect x="255" y="502" width="461.9" height="21" fill="#286aa5"/>
-<text x="726.9" y="517" font-size="13" font-family="sans-serif">1.013</text>
+<rect x="255" y="502" width="459.7" height="21" fill="#286aa5"/>
+<text x="724.7" y="517" font-size="13" font-family="sans-serif">1.009</text>
 <text x="20" y="551" font-size="13" font-family="sans-serif">mixed_binary: zstd</text>
 <rect x="255" y="536" width="162.9" height="21" fill="#286aa5"/>
 <text x="427.9" y="551" font-size="13" font-family="sans-serif">0.357</text>
 <text x="20" y="585" font-size="13" font-family="sans-serif">text: bzip2</text>
-<rect x="255" y="570" width="127.2" height="21" fill="#286aa5"/>
-<text x="392.2" y="585" font-size="13" font-family="sans-serif">0.279</text>
+<rect x="255" y="570" width="127.8" height="21" fill="#286aa5"/>
+<text x="392.8" y="585" font-size="13" font-family="sans-serif">0.280</text>
 <text x="20" y="619" font-size="13" font-family="sans-serif">text: gzip</text>
 <rect x="255" y="604" width="170.1" height="21" fill="#286aa5"/>
 <text x="435.1" y="619" font-size="13" font-family="sans-serif">0.373</text>

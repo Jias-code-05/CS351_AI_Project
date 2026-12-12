@@ -2,8 +2,8 @@
 <rect width="100%" height="100%" fill="white"/>
 <text x="20" y="34" font-size="18" font-family="sans-serif">Text median complete archive / source size</text>
 <text x="20" y="75" font-size="13" font-family="sans-serif">bzip2</text>
-<rect x="255" y="60" width="133.9" height="21" fill="#286aa5"/>
-<text x="398.9" y="75" font-size="13" font-family="sans-serif">0.279</text>
+<rect x="255" y="60" width="134.4" height="21" fill="#286aa5"/>
+<text x="399.4" y="75" font-size="13" font-family="sans-serif">0.280</text>
 <text x="20" y="109" font-size="13" font-family="sans-serif">gzip</text>
 <rect x="255" y="94" width="179.0" height="21" fill="#286aa5"/>
 <text x="444.0" y="109" font-size="13" font-family="sans-serif">0.373</text>
@@ -14,11 +14,11 @@
 <rect x="255" y="162" width="480.0" height="21" fill="#286aa5"/>
 <text x="745.0" y="177" font-size="13" font-family="sans-serif">1.001</text>
 <text x="20" y="211" font-size="13" font-family="sans-serif">text_bigram_952d71db7d2d84e3</text>
-<rect x="255" y="196" width="211.3" height="21" fill="#286aa5"/>
-<text x="476.3" y="211" font-size="13" font-family="sans-serif">0.440</text>
+<rect x="255" y="196" width="211.6" height="21" fill="#286aa5"/>
+<text x="476.6" y="211" font-size="13" font-family="sans-serif">0.441</text>
 <text x="20" y="245" font-size="13" font-family="sans-serif">text_zero_647dcba09b37532e</text>
-<rect x="255" y="230" width="276.8" height="21" fill="#286aa5"/>
-<text x="541.8" y="245" font-size="13" font-family="sans-serif">0.577</text>
+<rect x="255" y="230" width="277.3" height="21" fill="#286aa5"/>
+<text x="542.3" y="245" font-size="13" font-family="sans-serif">0.578</text>
 <text x="20" y="279" font-size="13" font-family="sans-serif">zstd</text>
 <rect x="255" y="264" width="173.5" height="21" fill="#286aa5"/>
 <text x="438.5" y="279" font-size="13" font-family="sans-serif">0.362</text>

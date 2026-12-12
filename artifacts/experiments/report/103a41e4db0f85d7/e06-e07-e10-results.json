@@ -1,15 +1,15 @@
 {
   "E06": {
     "combined": {
-      "classifier_fit_ms": 134.6151000034297,
+      "classifier_fit_ms": 148.84290000190958,
       "feature_count": 15,
-      "size_regressor_fit_ms": 150.68750000500586,
+      "size_regressor_fit_ms": 192.81700000283308,
       "test": {
         "classification_accuracy": 0.5769230769230769,
         "classification_macro_f1": 0.5721500721500722,
         "classification_mean_size_regret": 0.007859733476169408,
-        "classifier_inference_ms_per_file": 0.21193846175894857,
-        "regressor_inference_ms_per_codec_row": 0.04906562498945277,
+        "classifier_inference_ms_per_file": 0.20885769257662246,
+        "regressor_inference_ms_per_codec_row": 0.04920500005027861,
         "size_regression_mae": 55537.1485625,
         "sources": 26
       },
@@ -17,22 +17,22 @@
         "classification_accuracy": 0.5277777777777778,
         "classification_macro_f1": 0.5482683982683982,
         "classification_mean_size_regret": 0.04514479188281664,
-        "classifier_inference_ms_per_file": 0.154777777627007,
-        "regressor_inference_ms_per_codec_row": 0.035599999983819075,
+        "classifier_inference_ms_per_file": 0.1781833331430486,
+        "regressor_inference_ms_per_codec_row": 0.035656034454185484,
         "size_regression_mae": 102813.99939655172,
         "sources": 36
       }
     },
     "original": {
-      "classifier_fit_ms": 135.38659999903757,
+      "classifier_fit_ms": 149.42139999766368,
       "feature_count": 12,
-      "size_regressor_fit_ms": 144.4842999917455,
+      "size_regressor_fit_ms": 159.96950000408106,
       "test": {
         "classification_accuracy": 0.5384615384615384,
         "classification_macro_f1": 0.48412698412698413,
         "classification_mean_size_regret": 0.01187097653491731,
-        "classifier_inference_ms_per_file": 0.21299230754196358,
-        "regressor_inference_ms_per_codec_row": 0.0496249999741849,
+        "classifier_inference_ms_per_file": 0.21849230744499856,
+        "regressor_inference_ms_per_codec_row": 0.051699375035241246,
         "size_regression_mae": 65042.555562500005,
         "sources": 26
       },
@@ -40,22 +40,22 @@
         "classification_accuracy": 0.5277777777777778,
         "classification_macro_f1": 0.5352813852813852,
         "classification_mean_size_regret": 0.05494547002101811,
-        "classifier_inference_ms_per_file": 0.15331388890950215,
-        "regressor_inference_ms_per_codec_row": 0.03560387932370288,
+        "classifier_inference_ms_per_file": 0.15860277805283354,
+        "regressor_inference_ms_per_codec_row": 0.036716379264393695,
         "size_regression_mae": 108455.33961206896,
         "sources": 36
       }
     },
     "pca": {
-      "classifier_fit_ms": 134.3546999996761,
+      "classifier_fit_ms": 147.8510000015376,
       "feature_count": 3,
-      "size_regressor_fit_ms": 118.53370000608265,
+      "size_regressor_fit_ms": 130.5564000067534,
       "test": {
         "classification_accuracy": 0.38461538461538464,
         "classification_macro_f1": 0.3409090909090909,
         "classification_mean_size_regret": 0.009302821801053471,
-        "classifier_inference_ms_per_file": 0.20951153811228534,
-        "regressor_inference_ms_per_codec_row": 0.05229437501839129,
+        "classifier_inference_ms_per_file": 0.20886153820006606,
+        "regressor_inference_ms_per_codec_row": 0.05039687503085588,
         "size_regression_mae": 58579.470875,
         "sources": 26
       },
@@ -63,8 +63,8 @@
         "classification_accuracy": 0.4444444444444444,
         "classification_macro_f1": 0.33983649201040506,
         "classification_mean_size_regret": 0.054500259249259386,
-        "classifier_inference_ms_per_file": 0.15149999995224384,
-        "regressor_inference_ms_per_codec_row": 0.035813793084375434,
+        "classifier_inference_ms_per_file": 0.17371944462259611,
+        "regressor_inference_ms_per_codec_row": 0.03595474136718308,
         "size_regression_mae": 102539.1302586207,
         "sources": 36
       }
@@ -82,15 +82,15 @@
       "silhouette": 0.726886165166319
     },
     "distances": {
-      "classifier_fit_ms": 142.28349999757484,
+      "classifier_fit_ms": 152.99159999995027,
       "feature_count": 18,
-      "size_regressor_fit_ms": 160.6160999945132,
+      "size_regressor_fit_ms": 172.5363000005018,
       "test": {
         "classification_accuracy": 0.5384615384615384,
         "classification_macro_f1": 0.48333333333333334,
         "classification_mean_size_regret": 0.009846879006264148,
-        "classifier_inference_ms_per_file": 0.2092576922642855,
-        "regressor_inference_ms_per_codec_row": 0.050103749981644796,
+        "classifier_inference_ms_per_file": 0.20674999989121437,
+        "regressor_inference_ms_per_codec_row": 0.052001874973939266,
         "size_regression_mae": 56595.7895625,
         "sources": 26
       },
@@ -98,22 +98,22 @@
         "classification_accuracy": 0.5,
         "classification_macro_f1": 0.5059508124725516,
         "classification_mean_size_regret": 0.04741217515456672,
-        "classifier_inference_ms_per_file": 0.15165833368276557,
-        "regressor_inference_ms_per_codec_row": 0.036708620710073615,
+        "classifier_inference_ms_per_file": 0.15261111103528593,
+        "regressor_inference_ms_per_codec_row": 0.042162068925320234,
         "size_regression_mae": 104288.62422413794,
         "sources": 36
       }
     },
     "membership": {
-      "classifier_fit_ms": 154.02470000844914,
+      "classifier_fit_ms": 151.6360999958124,
       "feature_count": 18,
-      "size_regressor_fit_ms": 162.67330000118818,
+      "size_regressor_fit_ms": 167.32009999395814,
       "test": {
         "classification_accuracy": 0.5384615384615384,
         "classification_macro_f1": 0.511904761904762,
         "classification_mean_size_regret": 0.010334954886438917,
-        "classifier_inference_ms_per_file": 0.21654230770834076,
-        "regressor_inference_ms_per_codec_row": 0.05035562508055591,
+        "classifier_inference_ms_per_file": 0.21009615403062737,
+        "regressor_inference_ms_per_codec_row": 0.053389999993669335,
         "size_regression_mae": 55923.558375,
         "sources": 26
       },
@@ -121,22 +121,22 @@
         "classification_accuracy": 0.5277777777777778,
         "classification_macro_f1": 0.54004329004329,
         "classification_mean_size_regret": 0.051871157266122556,
-        "classifier_inference_ms_per_file": 0.1544666665722616,
-        "regressor_inference_ms_per_codec_row": 0.03680603449224848,
+        "classifier_inference_ms_per_file": 0.16453611129286905,
+        "regressor_inference_ms_per_codec_row": 0.04419051727946398,
         "size_regression_mae": 103495.18198275862,
         "sources": 36
       }
     },
     "no_cluster": {
-      "classifier_fit_ms": 134.0148000017507,
+      "classifier_fit_ms": 152.40519998769742,
       "feature_count": 15,
-      "size_regressor_fit_ms": 154.02180000091903,
+      "size_regressor_fit_ms": 166.45629999402445,
       "test": {
         "classification_accuracy": 0.5769230769230769,
         "classification_macro_f1": 0.5721500721500722,
         "classification_mean_size_regret": 0.007859733476169408,
-        "classifier_inference_ms_per_file": 0.23416153831371608,
-        "regressor_inference_ms_per_codec_row": 0.050924375045724446,
+        "classifier_inference_ms_per_file": 0.23793461542272082,
+        "regressor_inference_ms_per_codec_row": 0.05045312500442378,
         "size_regression_mae": 55537.1485625,
         "sources": 26
       },
@@ -144,8 +144,8 @@
         "classification_accuracy": 0.5277777777777778,
         "classification_macro_f1": 0.5482683982683982,
         "classification_mean_size_regret": 0.04514479188281664,
-        "classifier_inference_ms_per_file": 0.1524472221111258,
-        "regressor_inference_ms_per_codec_row": 0.03636206891879455,
+        "classifier_inference_ms_per_file": 0.1516916664614756,
+        "regressor_inference_ms_per_codec_row": 0.04206206897927994,
         "size_regression_mae": 102813.99939655172,
         "sources": 36
       }

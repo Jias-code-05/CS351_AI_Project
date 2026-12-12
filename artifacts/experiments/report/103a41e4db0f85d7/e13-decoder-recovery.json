@@ -1,0 +1,18 @@
+{
+  "backup_files": 11,
+  "corrupt_archive_rejected": true,
+  "experiment": "E13",
+  "fresh_process_archives": [
+    "v1_gzip.omni",
+    "v2_gzip.omni",
+    "old_text.omni",
+    "old_audio.omni"
+  ],
+  "fresh_process_exact": true,
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e",
+  "old_audio_codec": "audio_trained_0c095ff511a53e8c",
+  "old_text_codec": "text_zero_4cffb0c34ff041d9",
+  "original_registry_unchanged": true,
+  "restored_files_hash_checked": true,
+  "retired_to_decode_only_in_restored_copy": true
+}

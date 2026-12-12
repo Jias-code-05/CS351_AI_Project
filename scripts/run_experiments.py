@@ -20,7 +20,7 @@ TRADITIONAL = ("raw", "gzip", "bzip2", "lzma", "zstd")
 
 def medium(source_id: str) -> str:
     suffix = Path(source_id).suffix.lower()
-    if suffix in (".txt", ".md", ".csv", ".json", ".xml"):
+    if suffix in (".txt", ".md", ".csv", ".json", ".xml", ".c", ".1"):
         return "text"
     if suffix in (".wav", ".flac"):
         return "audio"

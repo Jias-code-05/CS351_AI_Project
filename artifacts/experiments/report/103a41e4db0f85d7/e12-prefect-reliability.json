@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4"
+  },
+  "experiment": "E12",
+  "external_notification_delivery": "unverified: OMNI_DISCORD_WEBHOOK not configured",
+  "local_state_hooks": [
+    {
+      "flow": "practical-gorilla",
+      "state": "failed"
+    },
+    {
+      "flow": "worthy-goldfish",
+      "state": "completed"
+    },
+    {
+      "flow": "sarcastic-silkworm",
+      "state": "failed"
+    }
+  ],
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e",
+  "timing_scope": "Prefect temporary server warmed before the three measured flows",
+  "validation_failure": {
+    "elapsed_seconds": 0.466328299997258,
+    "outcome": "failed",
+    "publication_marker_written": false,
+    "value": null
+  },
+  "with_retry": {
+    "attempts": 2,
+    "elapsed_seconds": 0.4417427000007592,
+    "outcome": "completed",
+    "value": "completed"
+  },
+  "without_retry": {
+    "attempts": 1,
+    "elapsed_seconds": 0.5235320999927353,
+    "outcome": "failed",
+    "value": null
+  }
+}

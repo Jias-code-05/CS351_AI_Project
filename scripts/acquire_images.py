@@ -23,7 +23,10 @@ def acquire(root: Path, cache: Path) -> dict:
         _run("git", "clone", "--depth", "1", "--filter=blob:none", "--sparse", REPOSITORY, str(cache))
     revision = _run("git", "-C", str(cache), "rev-parse", "HEAD")
     if revision != REVISION:
-        raise ValueError(f"image corpus revision changed: {revision}; expected {REVISION}")
+        _run("git", "-C", str(cache), "fetch", "--depth", "1", "origin", REVISION)
+        _run("git", "-C", str(cache), "checkout", "--detach", REVISION)
+    if _run("git", "-C", str(cache), "rev-parse", "HEAD") != REVISION:
+        raise ValueError("image corpus pinned revision unavailable")
     _run("git", "-C", str(cache), "sparse-checkout", "set", *SUBSETS)
     root.mkdir(parents=True, exist_ok=True)
     manifest = root / "source_families.json"

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="148" viewBox="0 0 850 148">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="34" font-size="18" font-family="sans-serif">E12 controlled Prefect task attempts</text>
+<text x="20" y="75" font-size="13" font-family="sans-serif">without retry: failed</text>
+<rect x="255" y="60" width="240.0" height="21" fill="#286aa5"/>
+<text x="505.0" y="75" font-size="13" font-family="sans-serif">1.000</text>
+<text x="20" y="109" font-size="13" font-family="sans-serif">with retry: completed</text>
+<rect x="255" y="94" width="480.0" height="21" fill="#286aa5"/>
+<text x="745.0" y="109" font-size="13" font-family="sans-serif">2.000</text>
+</svg>
