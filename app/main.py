@@ -278,6 +278,19 @@ def experiments(request: Request):
     from collections import Counter
 
     clusters = Counter(int(value) for value in bundle.clusters.predict(bundle.train_pcs))
+    report_root = Path(os.getenv("OMNI_EXPERIMENT_DIR", str(
+        Path(os.environ["OMNI_MODEL_MANIFEST"]).parent.parent / "experiments" / "report")))
+    report_path = report_root / metadata["sha256"][:16] / "e01-e03-results.json"
+    published = None
+    if report_path.is_file():
+        candidate = json.loads(report_path.read_text(encoding="utf-8"))
+        if candidate.get("model_sha256") == metadata["sha256"]:
+            published = candidate["experiments"]
+    comparisons_path = report_path.with_name("e04-e05-results.json")
+    if comparisons_path.is_file():
+        candidate = json.loads(comparisons_path.read_text(encoding="utf-8"))
+        if candidate.get("model_sha256") == metadata["sha256"]:
+            published = {**(published or {}), "E04": candidate["E04"], "E05": candidate["E05"]}
     return {"model_sha256": metadata["sha256"],
             "source_partitions": metadata["source_partitions"],
             "validation_metrics": metadata["validation_metrics"],
@@ -286,7 +299,23 @@ def experiments(request: Request):
             "audio_forecast_test": metadata.get("audio_forecast_test", {}),
             "pca_explained_variance_ratio": bundle.pca.explained_variance_ratio_.tolist(),
             "optimizer_cluster_counts": dict(sorted(clusters.items())),
-            "association_rules": bundle.rules}
+            "association_rules": bundle.rules, "published_experiments": published}
+
+
+@app.get("/api/v1/experiment-plots/{name}", include_in_schema=False)
+def experiment_plot(request: Request, name: str):
+    if name not in {"e01-archive-ratio.svg", "e02-text-ratio.svg", "e03-audio-forecast.svg",
+                    "e03-audio-signal.svg", "e04-classifier-accuracy.svg", "e04-confusion.svg",
+                    "e05-size-mae.svg", "e05-size-scatter.svg"}:
+        raise HTTPException(404, detail="unknown experiment plot")
+    _bundle(request)
+    metadata = request.app.state.manifest_metadata
+    report_root = Path(os.getenv("OMNI_EXPERIMENT_DIR", str(
+        Path(os.environ["OMNI_MODEL_MANIFEST"]).parent.parent / "experiments" / "report")))
+    path = report_root / metadata["sha256"][:16] / name
+    if not path.is_file():
+        raise HTTPException(404, detail="experiment plot unavailable")
+    return FileResponse(path, media_type="image/svg+xml")
 
 
 @app.get("/api/v1/metrics")

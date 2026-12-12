@@ -1,0 +1,702 @@
+{
+  "analysis_environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4"
+  },
+  "dataset_fingerprint": "117e3d26be6beda624f61c0c839e283d76caecfaf33eaabc7b62ae1dc392699e",
+  "experiments": {
+    "E01": {
+      "audio/bzip2": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.3407637105765329,
+          0.9658821010307073
+        ],
+        "files": 50,
+        "mean_archive_ratio": 0.7650724287470846,
+        "mean_space_saving": 0.2349275712529154,
+        "median_archive_bytes": 4891.5,
+        "median_archive_ratio": 0.8238976516708526,
+        "median_decode_ms": 0.5716000000000001,
+        "median_encode_ms": 2.073625
+      },
+      "audio/gzip": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.40938921920389404,
+          0.9313035280236107
+        ],
+        "files": 50,
+        "mean_archive_ratio": 0.7718281232239584,
+        "mean_space_saving": 0.22817187677604156,
+        "median_archive_bytes": 4951.0,
+        "median_archive_ratio": 0.8254753123723969,
+        "median_decode_ms": 0.11324999999999999,
+        "median_encode_ms": 0.3437
+      },
+      "audio/lzma": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.38910511124978825,
+          0.9089872278012755
+        ],
+        "files": 50,
+        "mean_archive_ratio": 0.7485452136452491,
+        "mean_space_saving": 0.25145478635475094,
+        "median_archive_bytes": 4776.0,
+        "median_archive_ratio": 0.8053322052915781,
+        "median_decode_ms": 0.657,
+        "median_encode_ms": 5.402825
+      },
+      "audio/raw": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          1.0421819133130363,
+          1.065579197006971
+        ],
+        "files": 50,
+        "mean_archive_ratio": 1.055281679419675,
+        "mean_space_saving": -0.0552816794196751,
+        "median_archive_bytes": 6657.0,
+        "median_archive_ratio": 1.053156561763296,
+        "median_decode_ms": 0.07669999999999999,
+        "median_encode_ms": 0.085625
+      },
+      "audio/zstd": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.4211343074182104,
+          0.9309720919980768
+        ],
+        "files": 50,
+        "mean_archive_ratio": 0.7734295067618228,
+        "mean_space_saving": 0.22657049323817724,
+        "median_archive_bytes": 4952.5,
+        "median_archive_ratio": 0.8255573538087844,
+        "median_decode_ms": 0.9738500000000001,
+        "median_encode_ms": 0.19032500000000002
+      },
+      "image/bzip2": {
+        "families": 24,
+        "family_median_ratio_bootstrap_95ci": [
+          1.002221212254161,
+          1.0063140803459345
+        ],
+        "files": 26,
+        "mean_archive_ratio": 1.000390972304343,
+        "mean_space_saving": -0.0003909723043429292,
+        "median_archive_bytes": 314293.5,
+        "median_archive_ratio": 1.0057296712075967,
+        "median_decode_ms": 21.8632,
+        "median_encode_ms": 40.6653
+      },
+      "image/gzip": {
+        "families": 24,
+        "family_median_ratio_bootstrap_95ci": [
+          0.9996515856666921,
+          1.001211886879016
+        ],
+        "files": 26,
+        "mean_archive_ratio": 0.9928497014863504,
+        "mean_space_saving": 0.007150298513649567,
+        "median_archive_bytes": 312640.5,
+        "median_archive_ratio": 1.0009521048354537,
+        "median_decode_ms": 0.9869,
+        "median_encode_ms": 10.5002
+      },
+      "image/lzma": {
+        "families": 24,
+        "family_median_ratio_bootstrap_95ci": [
+          0.9998371955262115,
+          1.0011541334737095
+        ],
+        "files": 26,
+        "mean_archive_ratio": 0.9928639275558911,
+        "mean_space_saving": 0.007136072444108854,
+        "median_archive_bytes": 312641.5,
+        "median_archive_ratio": 1.0008527980241833,
+        "median_decode_ms": 1.949175,
+        "median_encode_ms": 83.961725
+      },
+      "image/raw": {
+        "families": 24,
+        "family_median_ratio_bootstrap_95ci": [
+          1.0008392085002873,
+          1.0014434418580738
+        ],
+        "files": 26,
+        "mean_archive_ratio": 1.0027412665746036,
+        "mean_space_saving": -0.002741266574603607,
+        "median_archive_bytes": 314772.5,
+        "median_archive_ratio": 1.0010834514332836,
+        "median_decode_ms": 0.7518750000000001,
+        "median_encode_ms": 0.49965
+      },
+      "image/zstd": {
+        "families": 24,
+        "family_median_ratio_bootstrap_95ci": [
+          1.000530666365336,
+          1.0011736822822608
+        ],
+        "files": 26,
+        "mean_archive_ratio": 0.9958184904434197,
+        "mean_space_saving": 0.004181509556580254,
+        "median_archive_bytes": 313722.5,
+        "median_archive_ratio": 1.0009080852476557,
+        "median_decode_ms": 1.548775,
+        "median_encode_ms": 1.08365
+      },
+      "mixed_binary/bzip2": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.09760023070208255,
+          0.49515022474568254
+        ],
+        "files": 5,
+        "mean_archive_ratio": 0.3129458373252421,
+        "mean_space_saving": 0.6870541626747579,
+        "median_archive_bytes": 7956,
+        "median_archive_ratio": 0.3233751981465675,
+        "median_decode_ms": 1.0784,
+        "median_encode_ms": 3.0917000000000003
+      },
+      "mixed_binary/gzip": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.10537863199900237,
+          0.4913650343032884
+        ],
+        "files": 5,
+        "mean_archive_ratio": 0.32084674770236443,
+        "mean_space_saving": 0.6791532522976356,
+        "median_archive_bytes": 8298,
+        "median_archive_ratio": 0.33727594195829774,
+        "median_decode_ms": 0.13845000000000002,
+        "median_encode_ms": 0.4296
+      },
+      "mixed_binary/lzma": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.0949502743484225,
+          0.5171516441920985
+        ],
+        "files": 5,
+        "mean_archive_ratio": 0.3079833320212395,
+        "mean_space_saving": 0.6920166679787605,
+        "median_archive_bytes": 8303,
+        "median_archive_ratio": 0.3128251121076233,
+        "median_decode_ms": 0.63145,
+        "median_encode_ms": 5.1808
+      },
+      "mixed_binary/raw": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          1.0006430041152263,
+          1.0778329784717293
+        ],
+        "files": 5,
+        "mean_archive_ratio": 1.0260513332870027,
+        "mean_space_saving": -0.02605133328700271,
+        "median_archive_bytes": 24934,
+        "median_archive_ratio": 1.0134536438645694,
+        "median_decode_ms": 0.41055,
+        "median_encode_ms": 0.1435
+      },
+      "mixed_binary/zstd": {
+        "families": 5,
+        "family_median_ratio_bootstrap_95ci": [
+          0.10668022820800599,
+          0.5036669032410693
+        ],
+        "files": 5,
+        "mean_archive_ratio": 0.33181614206891624,
+        "mean_space_saving": 0.6681838579310837,
+        "median_archive_bytes": 8795,
+        "median_archive_ratio": 0.35747673048002276,
+        "median_decode_ms": 1.16505,
+        "median_encode_ms": 0.38965
+      },
+      "text/bzip2": {
+        "families": 15,
+        "family_median_ratio_bootstrap_95ci": [
+          0.26930114310205644,
+          0.2866790603039267
+        ],
+        "files": 15,
+        "mean_archive_ratio": 0.28018713842773746,
+        "mean_space_saving": 0.7198128615722625,
+        "median_archive_bytes": 145917,
+        "median_archive_ratio": 0.2790939352114963,
+        "median_decode_ms": 31.3155,
+        "median_encode_ms": 71.6433
+      },
+      "text/gzip": {
+        "families": 15,
+        "family_median_ratio_bootstrap_95ci": [
+          0.35744854340762827,
+          0.3839305659647511
+        ],
+        "files": 15,
+        "mean_archive_ratio": 0.37383456190709996,
+        "mean_space_saving": 0.6261654380929,
+        "median_archive_bytes": 196475,
+        "median_archive_ratio": 0.37320478872276763,
+        "median_decode_ms": 3.2513,
+        "median_encode_ms": 18.891199999999998
+      },
+      "text/lzma": {
+        "families": 15,
+        "family_median_ratio_bootstrap_95ci": [
+          0.33357678656738443,
+          0.3497198993261346
+        ],
+        "files": 15,
+        "mean_archive_ratio": 0.34368834964582634,
+        "mean_space_saving": 0.6563116503541737,
+        "median_archive_bytes": 181615,
+        "median_archive_ratio": 0.34266670790548065,
+        "median_decode_ms": 15.95565,
+        "median_encode_ms": 205.612
+      },
+      "text/raw": {
+        "families": 15,
+        "family_median_ratio_bootstrap_95ci": [
+          1.0004112767609774,
+          1.000995913507077
+        ],
+        "files": 15,
+        "mean_archive_ratio": 1.0008870714992453,
+        "mean_space_saving": -0.0008870714992452733,
+        "median_archive_bytes": 482199,
+        "median_archive_ratio": 1.0007014470978146,
+        "median_decode_ms": 1.1869,
+        "median_encode_ms": 1.0429
+      },
+      "text/zstd": {
+        "families": 15,
+        "family_median_ratio_bootstrap_95ci": [
+          0.352593882915091,
+          0.3729066813614027
+        ],
+        "files": 15,
+        "mean_archive_ratio": 0.36557725378658057,
+        "mean_space_saving": 0.6344227462134194,
+        "median_archive_bytes": 192023,
+        "median_archive_ratio": 0.36181492020289496,
+        "median_decode_ms": 4.65935,
+        "median_encode_ms": 6.7034
+      },
+      "video/bzip2": {
+        "families": 3,
+        "family_median_ratio_bootstrap_95ci": [
+          0.9948403804330751,
+          0.9964184865293655
+        ],
+        "files": 3,
+        "mean_archive_ratio": 0.9956722340794466,
+        "mean_space_saving": 0.004327765920553395,
+        "median_archive_bytes": 1178226,
+        "median_archive_ratio": 0.9957578352758991,
+        "median_decode_ms": 58.711299999999994,
+        "median_encode_ms": 118.01735
+      },
+      "video/gzip": {
+        "families": 3,
+        "family_median_ratio_bootstrap_95ci": [
+          0.9924243171324459,
+          0.9949894121856651
+        ],
+        "files": 3,
+        "mean_archive_ratio": 0.993792388863346,
+        "mean_space_saving": 0.006207611136654023,
+        "median_archive_bytes": 1175323,
+        "median_archive_ratio": 0.9939634372719269,
+        "median_decode_ms": 5.6796,
+        "median_encode_ms": 34.36935
+      },
+      "video/lzma": {
+        "families": 3,
+        "family_median_ratio_bootstrap_95ci": [
+          0.9951408116550802,
+          1.0003284862065123
+        ],
+        "files": 3,
+        "mean_archive_ratio": 0.9975696510409833,
+        "mean_space_saving": 0.002430348959016726,
+        "median_archive_bytes": 1179197,
+        "median_archive_ratio": 0.9972396552613575,
+        "median_decode_ms": 12.21055,
+        "median_encode_ms": 228.8667
+      },
+      "video/raw": {
+        "families": 3,
+        "family_median_ratio_bootstrap_95ci": [
+          1.0000811852309845,
+          1.0004153004182332
+        ],
+        "files": 3,
+        "mean_archive_ratio": 1.000268106070661,
+        "mean_space_saving": -0.0002681060706610783,
+        "median_archive_bytes": 1182825,
+        "median_archive_ratio": 1.0003078325627652,
+        "median_decode_ms": 1.7719999999999998,
+        "median_encode_ms": 1.537
+      },
+      "video/zstd": {
+        "families": 3,
+        "family_median_ratio_bootstrap_95ci": [
+          0.9976946385546753,
+          1.0004516685339544
+        ],
+        "files": 3,
+        "mean_archive_ratio": 0.9987558599784832,
+        "mean_space_saving": 0.0012441400215168485,
+        "median_archive_bytes": 1179735,
+        "median_archive_ratio": 0.9981212728468197,
+        "median_decode_ms": 3.9171,
+        "median_encode_ms": 6.361800000000001
+      }
+    },
+    "E02": {
+      "all_text": {
+        "bzip2": {
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            0.26930114310205644,
+            0.2866790603039267
+          ],
+          "files": 15,
+          "mean_archive_ratio": 0.28018713842773746,
+          "mean_space_saving": 0.7198128615722625,
+          "median_archive_bits_per_source_byte": 2.2327514816919702,
+          "median_archive_bytes": 145917,
+          "median_archive_ratio": 0.2790939352114963,
+          "median_decode_ms": 31.3155,
+          "median_encode_ms": 71.6433
+        },
+        "gzip": {
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            0.35744854340762827,
+            0.3839305659647511
+          ],
+          "files": 15,
+          "mean_archive_ratio": 0.37383456190709996,
+          "mean_space_saving": 0.6261654380929,
+          "median_archive_bits_per_source_byte": 2.985638309782141,
+          "median_archive_bytes": 196475,
+          "median_archive_ratio": 0.37320478872276763,
+          "median_decode_ms": 3.2513,
+          "median_encode_ms": 18.891199999999998
+        },
+        "lzma": {
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            0.33357678656738443,
+            0.3497198993261346
+          ],
+          "files": 15,
+          "mean_archive_ratio": 0.34368834964582634,
+          "mean_space_saving": 0.6563116503541737,
+          "median_archive_bits_per_source_byte": 2.741333663243845,
+          "median_archive_bytes": 181615,
+          "median_archive_ratio": 0.34266670790548065,
+          "median_decode_ms": 15.95565,
+          "median_encode_ms": 205.612
+        },
+        "raw": {
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            1.0004112767609774,
+            1.000995913507077
+          ],
+          "files": 15,
+          "mean_archive_ratio": 1.0008870714992453,
+          "mean_space_saving": -0.0008870714992452733,
+          "median_archive_bits_per_source_byte": 8.005611576782517,
+          "median_archive_bytes": 482199,
+          "median_archive_ratio": 1.0007014470978146,
+          "median_decode_ms": 1.1869,
+          "median_encode_ms": 1.0429
+        },
+        "text_bigram_952d71db7d2d84e3": {
+          "cross_entropy_bits_per_byte": 3.6157084230700156,
+          "decoder_artifact_bytes": 61761,
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            0.4381655974648988,
+            0.49051489952496674
+          ],
+          "files": 15,
+          "mean_archive_ratio": 0.46810513971673984,
+          "mean_space_saving": 0.5318948602832602,
+          "median_archive_bits_per_source_byte": 3.5233509582850653,
+          "median_archive_bytes": 246597,
+          "median_archive_ratio": 0.44041886978563316,
+          "median_decode_ms": 6866.61135,
+          "median_encode_ms": 2780.41805,
+          "model_sha256": "952d71db7d2d84e3ea239b14475f36d562a91c777de90417a93a40cd2c0a1aec"
+        },
+        "text_zero_647dcba09b37532e": {
+          "cross_entropy_bits_per_byte": 4.634088613459266,
+          "decoder_artifact_bytes": 847,
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            0.572263654881136,
+            0.599894990464055
+          ],
+          "files": 15,
+          "mean_archive_ratio": 0.5878355637009745,
+          "mean_space_saving": 0.41216443629902555,
+          "median_archive_bits_per_source_byte": 4.616446582694679,
+          "median_archive_bytes": 289066,
+          "median_archive_ratio": 0.5770558228368349,
+          "median_decode_ms": 7768.0892,
+          "median_encode_ms": 3117.63625,
+          "model_sha256": "647dcba09b37532e9108bf8af8084ac881d1ec82da7b24e04bd91ca28b0516d1"
+        },
+        "zstd": {
+          "families": 15,
+          "family_median_ratio_bootstrap_95ci": [
+            0.352593882915091,
+            0.3729066813614027
+          ],
+          "files": 15,
+          "mean_archive_ratio": 0.36557725378658057,
+          "mean_space_saving": 0.6344227462134194,
+          "median_archive_bits_per_source_byte": 2.8945193616231597,
+          "median_archive_bytes": 192023,
+          "median_archive_ratio": 0.36181492020289496,
+          "median_decode_ms": 4.65935,
+          "median_encode_ms": 6.7034
+        }
+      },
+      "new_book_files": 11,
+      "new_book_smallest_codec_counts": {
+        "bzip2": 11
+      },
+      "new_books": {
+        "bzip2": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            0.26930114310205644,
+            0.2866790603039267
+          ],
+          "files": 11,
+          "mean_archive_ratio": 0.2765203517110135,
+          "mean_space_saving": 0.7234796482889865,
+          "median_archive_bytes": 175282,
+          "median_archive_ratio": 0.27867712653065074,
+          "median_decode_ms": 49.7907,
+          "median_encode_ms": 80.9661
+        },
+        "gzip": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            0.35744854340762827,
+            0.3839305659647511
+          ],
+          "files": 11,
+          "mean_archive_ratio": 0.3727479361931237,
+          "mean_space_saving": 0.6272520638068764,
+          "median_archive_bytes": 243738,
+          "median_archive_ratio": 0.37320478872276763,
+          "median_decode_ms": 4.35175,
+          "median_encode_ms": 24.614150000000002
+        },
+        "lzma": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            0.33357678656738443,
+            0.3497198993261346
+          ],
+          "files": 11,
+          "mean_archive_ratio": 0.34035532450821887,
+          "mean_space_saving": 0.6596446754917811,
+          "median_archive_bytes": 220754,
+          "median_archive_ratio": 0.34078704394003695,
+          "median_decode_ms": 16.30405,
+          "median_encode_ms": 276.6322
+        },
+        "raw": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            1.0003500713197786,
+            1.0008804336135546
+          ],
+          "files": 11,
+          "mean_archive_ratio": 1.0006273950264521,
+          "mean_space_saving": -0.0006273950264521488,
+          "median_archive_bytes": 660914,
+          "median_archive_ratio": 1.00054499707821,
+          "median_decode_ms": 1.3961999999999999,
+          "median_encode_ms": 1.0991
+        },
+        "text_bigram_952d71db7d2d84e3": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            0.4361898234880679,
+            0.4412455939824267
+          ],
+          "files": 11,
+          "mean_archive_ratio": 0.4387789428952276,
+          "mean_space_saving": 0.5612210571047724,
+          "median_archive_bytes": 290289,
+          "median_archive_ratio": 0.4394629356570394,
+          "median_decode_ms": 8955.4912,
+          "median_encode_ms": 3745.8313000000003
+        },
+        "text_zero_647dcba09b37532e": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            0.5718956607096457,
+            0.5782464416232436
+          ],
+          "files": 11,
+          "mean_archive_ratio": 0.5745053910546808,
+          "mean_space_saving": 0.4254946089453192,
+          "median_archive_bytes": 381963,
+          "median_archive_ratio": 0.5745994242260888,
+          "median_decode_ms": 9133.300749999999,
+          "median_encode_ms": 3676.3608999999997
+        },
+        "zstd": {
+          "families": 11,
+          "family_median_ratio_bootstrap_95ci": [
+            0.352593882915091,
+            0.36950556141917673
+          ],
+          "files": 11,
+          "mean_archive_ratio": 0.36112666548356576,
+          "mean_space_saving": 0.6388733345164342,
+          "median_archive_bytes": 234536,
+          "median_archive_ratio": 0.3608473740351199,
+          "median_decode_ms": 7.80185,
+          "median_encode_ms": 9.20845
+        }
+      }
+    },
+    "E03": {
+      "codec_comparison": {
+        "audio_persistence_a1aef1e71dfaa68b": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 0.8821535980824103,
+          "mean_space_saving": 0.11784640191758966,
+          "median_archive_bytes": 7161.5,
+          "median_archive_ratio": 0.8898432258602613,
+          "median_decode_ms": 9.259525,
+          "median_encode_ms": 7.276949999999999
+        },
+        "audio_trained_e20759a1e24e5139": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 0.867879707416722,
+          "mean_space_saving": 0.13212029258327795,
+          "median_archive_bytes": 6986.0,
+          "median_archive_ratio": 0.8704070258448239,
+          "median_decode_ms": 12.1259,
+          "median_encode_ms": 9.59925
+        },
+        "bzip2": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 0.9658821010307073,
+          "mean_space_saving": 0.03411789896929274,
+          "median_archive_bytes": 7744.5,
+          "median_archive_ratio": 0.9778826902098209,
+          "median_decode_ms": 0.74485,
+          "median_encode_ms": 2.5332749999999997
+        },
+        "gzip": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 0.9313035280236107,
+          "mean_space_saving": 0.06869647197638928,
+          "median_archive_bytes": 7509.5,
+          "median_archive_ratio": 0.9412701798450802,
+          "median_decode_ms": 0.12115000000000001,
+          "median_encode_ms": 0.40495
+        },
+        "lzma": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 0.9089872278012755,
+          "mean_space_saving": 0.0910127721987245,
+          "median_archive_bytes": 7366.0,
+          "median_archive_ratio": 0.9184485340479194,
+          "median_decode_ms": 0.89695,
+          "median_encode_ms": 6.2075
+        },
+        "raw": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 1.0421819133130363,
+          "mean_space_saving": -0.042181913313036334,
+          "median_archive_bytes": 8257.0,
+          "median_archive_ratio": 1.0425578433583589,
+          "median_decode_ms": 0.085175,
+          "median_encode_ms": 0.08737500000000001
+        },
+        "zstd": {
+          "families": 1,
+          "family_median_ratio_bootstrap_95ci": null,
+          "files": 10,
+          "mean_archive_ratio": 0.9309720919980768,
+          "mean_space_saving": 0.06902790800192316,
+          "median_archive_bytes": 7507.5,
+          "median_archive_ratio": 0.9407827598933967,
+          "median_decode_ms": 0.8765999999999999,
+          "median_encode_ms": 0.17675000000000002
+        }
+      },
+      "forecast": {
+        "audio_persistence": {
+          "decoder_artifact_bytes": 78,
+          "mae": 700.9419743962619,
+          "model_sha256": "a1aef1e71dfaa68b1295c0557e13e46fe8a68e195d864472dfd60dc3dcdc5971",
+          "residual_entropy_bits_per_sample": 11.442544283765999,
+          "rmse": 1320.1601771172463,
+          "samples": 41947
+        },
+        "audio_trained": {
+          "decoder_artifact_bytes": 91,
+          "mae": 546.242496483658,
+          "model_sha256": "e20759a1e24e5139c49e5461d4bf0acf5b743323e67e1f4cb22be6bc902a55be",
+          "residual_entropy_bits_per_sample": 11.215932467886995,
+          "rmse": 1010.959677990337,
+          "samples": 41947
+        }
+      },
+      "test_audio_families": 1,
+      "test_audio_files": 10,
+      "trained_codec_smallest_on_test_files": 9
+    }
+  },
+  "limitations": [
+    "Timing rows were measured on the recorded local environment.",
+    "Speaker recordings share family IDs and are not independent files.",
+    "Final-test results were observed during model development.",
+    "The model artifact cost is separate from each archive byte count."
+  ],
+  "measured_rows": 629,
+  "measurement_environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4"
+  },
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e",
+  "partitions": {
+    "codec_train": 87,
+    "optimizer_train": 37,
+    "test": 26,
+    "validation": 36
+  },
+  "repetitions": 2,
+  "seed": "omni-four-v1"
+}

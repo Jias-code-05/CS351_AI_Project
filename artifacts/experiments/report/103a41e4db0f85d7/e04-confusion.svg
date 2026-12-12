@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="430">
+<rect width="100%" height="100%" fill="white"/>
+<text x="12" y="25" font-family="sans-serif">Validation confusion matrix</text>
+<text x="5" y="75" font-size="10" font-family="sans-serif">audio_persistence_a1aef</text>
+<text x="205" y="45" font-size="9" font-family="sans-serif">audio_pe</text>
+<rect x="200" y="55" width="55" height="55" fill="rgb(185,185,255)" stroke="white"/>
+<text x="220" y="87" font-family="sans-serif">4</text>
+<rect x="255" y="55" width="55" height="55" fill="rgb(226,226,255)" stroke="white"/>
+<text x="275" y="87" font-family="sans-serif">1</text>
+<rect x="310" y="55" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="330" y="87" font-family="sans-serif">0</text>
+<rect x="365" y="55" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="385" y="87" font-family="sans-serif">0</text>
+<rect x="420" y="55" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="440" y="87" font-family="sans-serif">0</text>
+<rect x="475" y="55" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="495" y="87" font-family="sans-serif">0</text>
+<text x="5" y="130" font-size="10" font-family="sans-serif">audio_trained_e20759a1e</text>
+<text x="260" y="45" font-size="9" font-family="sans-serif">audio_tr</text>
+<rect x="200" y="110" width="55" height="55" fill="rgb(213,213,255)" stroke="white"/>
+<text x="220" y="142" font-family="sans-serif">2</text>
+<rect x="255" y="110" width="55" height="55" fill="rgb(213,213,255)" stroke="white"/>
+<text x="275" y="142" font-family="sans-serif">2</text>
+<rect x="310" y="110" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="330" y="142" font-family="sans-serif">0</text>
+<rect x="365" y="110" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="385" y="142" font-family="sans-serif">0</text>
+<rect x="420" y="110" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="440" y="142" font-family="sans-serif">0</text>
+<rect x="475" y="110" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="495" y="142" font-family="sans-serif">0</text>
+<text x="5" y="185" font-size="10" font-family="sans-serif">bzip2</text>
+<text x="315" y="45" font-size="9" font-family="sans-serif">bzip2</text>
+<rect x="200" y="165" width="55" height="55" fill="rgb(90,90,255)" stroke="white"/>
+<text x="220" y="197" font-family="sans-serif">11</text>
+<rect x="255" y="165" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="275" y="197" font-family="sans-serif">0</text>
+<rect x="310" y="165" width="55" height="55" fill="rgb(172,172,255)" stroke="white"/>
+<text x="330" y="197" font-family="sans-serif">5</text>
+<rect x="365" y="165" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="385" y="197" font-family="sans-serif">0</text>
+<rect x="420" y="165" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="440" y="197" font-family="sans-serif">0</text>
+<rect x="475" y="165" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="495" y="197" font-family="sans-serif">0</text>
+<text x="5" y="240" font-size="10" font-family="sans-serif">gzip</text>
+<text x="370" y="45" font-size="9" font-family="sans-serif">gzip</text>
+<rect x="200" y="220" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="220" y="252" font-family="sans-serif">0</text>
+<rect x="255" y="220" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="275" y="252" font-family="sans-serif">0</text>
+<rect x="310" y="220" width="55" height="55" fill="rgb(226,226,255)" stroke="white"/>
+<text x="330" y="252" font-family="sans-serif">1</text>
+<rect x="365" y="220" width="55" height="55" fill="rgb(226,226,255)" stroke="white"/>
+<text x="385" y="252" font-family="sans-serif">1</text>
+<rect x="420" y="220" width="55" height="55" fill="rgb(213,213,255)" stroke="white"/>
+<text x="440" y="252" font-family="sans-serif">2</text>
+<rect x="475" y="220" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="495" y="252" font-family="sans-serif">0</text>
+<text x="5" y="295" font-size="10" font-family="sans-serif">lzma</text>
+<text x="425" y="45" font-size="9" font-family="sans-serif">lzma</text>
+<rect x="200" y="275" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="220" y="307" font-family="sans-serif">0</text>
+<rect x="255" y="275" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="275" y="307" font-family="sans-serif">0</text>
+<rect x="310" y="275" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="330" y="307" font-family="sans-serif">0</text>
+<rect x="365" y="275" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="385" y="307" font-family="sans-serif">0</text>
+<rect x="420" y="275" width="55" height="55" fill="rgb(226,226,255)" stroke="white"/>
+<text x="440" y="307" font-family="sans-serif">1</text>
+<rect x="475" y="275" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="495" y="307" font-family="sans-serif">0</text>
+<text x="5" y="350" font-size="10" font-family="sans-serif">raw</text>
+<text x="480" y="45" font-size="9" font-family="sans-serif">raw</text>
+<rect x="200" y="330" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="220" y="362" font-family="sans-serif">0</text>
+<rect x="255" y="330" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="275" y="362" font-family="sans-serif">0</text>
+<rect x="310" y="330" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="330" y="362" font-family="sans-serif">0</text>
+<rect x="365" y="330" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="385" y="362" font-family="sans-serif">0</text>
+<rect x="420" y="330" width="55" height="55" fill="rgb(240,240,255)" stroke="white"/>
+<text x="440" y="362" font-family="sans-serif">0</text>
+<rect x="475" y="330" width="55" height="55" fill="rgb(158,158,255)" stroke="white"/>
+<text x="495" y="362" font-family="sans-serif">6</text>
+</svg>

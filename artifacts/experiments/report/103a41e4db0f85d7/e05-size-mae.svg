@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="250" viewBox="0 0 850 250">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="34" font-size="18" font-family="sans-serif">Validation archive-size MAE</text>
+<text x="20" y="75" font-size="13" font-family="sans-serif">per_codec_median</text>
+<rect x="255" y="60" width="480.0" height="21" fill="#286aa5"/>
+<text x="745.0" y="75" font-size="13" font-family="sans-serif">184247.703 bytes</text>
+<text x="20" y="109" font-size="13" font-family="sans-serif">ridge</text>
+<rect x="255" y="94" width="293.3" height="21" fill="#286aa5"/>
+<text x="558.3" y="109" font-size="13" font-family="sans-serif">112579.962 bytes</text>
+<text x="20" y="143" font-size="13" font-family="sans-serif">random_forest</text>
+<rect x="255" y="128" width="267.8" height="21" fill="#286aa5"/>
+<text x="532.8" y="143" font-size="13" font-family="sans-serif">102808.166 bytes</text>
+<text x="20" y="177" font-size="13" font-family="sans-serif">gradient_boosting_raw</text>
+<rect x="255" y="162" width="278.5" height="21" fill="#286aa5"/>
+<text x="543.5" y="177" font-size="13" font-family="sans-serif">106897.259 bytes</text>
+<text x="20" y="211" font-size="13" font-family="sans-serif">hybrid_champion</text>
+<rect x="255" y="196" width="263.0" height="21" fill="#286aa5"/>
+<text x="528.0" y="211" font-size="13" font-family="sans-serif">100954.136 bytes</text>
+</svg>

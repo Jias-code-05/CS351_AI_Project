@@ -8,8 +8,10 @@ services:
       OMNI_MAX_UPLOAD_BYTES: "${OMNI_MAX_UPLOAD_BYTES:-8388608}"
       OMNI_MODEL_MANIFEST: "${OMNI_MODEL_MANIFEST:-}"
       OMNI_DECODER_DIR: "${OMNI_DECODER_DIR:-/models/decoders}"
+      OMNI_EXPERIMENT_DIR: /experiments
     volumes:
       - ./artifacts/registry:/models:ro
+      - ./artifacts/experiments/report:/experiments:ro
     restart: unless-stopped
   prefect:
     profiles: ["orchestration", "training"]

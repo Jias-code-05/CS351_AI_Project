@@ -165,6 +165,29 @@
       makeBars('PCA explained variance', data.pca_explained_variance_ratio.map((value, i) => [`PC ${i + 1}`, value]));
       makeBars('Optimizer-training cluster counts', Object.entries(data.optimizer_cluster_counts));
       makeBars('Validation accuracy and macro F1', [['Accuracy', data.validation_metrics.classification_accuracy], ['Macro F1', data.validation_metrics.classification_macro_f1]]);
+      if (data.published_experiments) {
+        const heading = document.createElement('h3');
+        heading.textContent = 'Measured experiments E01-E05';
+        charts.append(heading);
+        for (const [id, result] of Object.entries(data.published_experiments)) {
+          const label = document.createElement('h4');
+          label.textContent = id;
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = 'Show measured results';
+          const output = document.createElement('pre');
+          output.textContent = JSON.stringify(result, null, 2);
+          details.append(summary, output);
+          charts.append(label, details);
+        }
+        for (const name of ['e01-archive-ratio.svg', 'e02-text-ratio.svg', 'e03-audio-forecast.svg', 'e03-audio-signal.svg', 'e04-classifier-accuracy.svg', 'e04-confusion.svg', 'e05-size-mae.svg', 'e05-size-scatter.svg']) {
+          const plot = document.createElement('img');
+          plot.src = `/api/v1/experiment-plots/${name}`;
+          plot.alt = name.replaceAll('-', ' ').replace('.svg', '');
+          plot.style.cssText = 'display:block;max-width:100%;height:auto;margin:1rem 0';
+          charts.append(plot);
+        }
+      }
     }));
     fetch('/ready').then(response => {
       $('service').textContent = response.ok ? 'Model ready. Automatic recommendations are available.' : 'Model unavailable. Manual codec selection and archive restoration remain available.';

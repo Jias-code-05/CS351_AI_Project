@@ -4,9 +4,11 @@ import csv
 import json
 import os
 import platform
+import sys
 import tempfile
 from collections import defaultdict, deque
 from hashlib import sha256
+from importlib.metadata import version
 from pathlib import Path
 
 import joblib
@@ -15,6 +17,7 @@ from prefect import flow, task
 from datasets.manifest import inventory, partition_sources
 from ml.integrated import benchmark, evaluate, fit, train_decoders
 from monitoring.quality import enforce_integrated_gates
+from omnicompress.archive import VERSION as ARCHIVE_VERSION
 from omnicompress.decoder_store import set_state
 from omnicompress.learned_audio import AudioModel, _samples
 from omnicompress.registry import codec_names
@@ -51,6 +54,25 @@ def train_decoder_candidates(sources, output_root: str):
 
 BENCHMARK_FIELDS = ("source_id", "family_id", "sha256", "partition", "codec", "model_sha256",
                     "archive_bytes", "encode_ms", "decode_ms", "exact")
+
+BENCHMARK_CODE = ("ml/integrated.py", "omnicompress/archive.py", "omnicompress/traditional.py",
+                  "omnicompress/learned_text.py", "omnicompress/learned_audio.py",
+                  "omnicompress/entropy.py", "omnicompress/registry.py")
+
+
+def _benchmark_context(repetitions: int) -> dict:
+    project_root = Path(__file__).resolve().parents[1]
+    return {"schema": 2, "repetitions": repetitions, "archive_version": ARCHIVE_VERSION,
+            "implementation": {name: sha256((project_root / name).read_bytes()).hexdigest()
+                               for name in BENCHMARK_CODE},
+            "runtime": {"python": sys.version, "platform": platform.platform(),
+                        "processor": platform.processor(), "machine": platform.machine(),
+                        "cpu_count": os.cpu_count(), "zstandard": version("zstandard")}}
+
+
+def _can_reuse_approved(metadata: dict, context: dict) -> bool:
+    return (metadata.get("gate", {}).get("status") == "passed"
+            and metadata.get("benchmark_context") == context)
 
 
 def _write_cases(path: Path, cases, learned) -> None:
@@ -96,10 +118,11 @@ def _read_cache(path: Path) -> dict:
 @task(retries=2, retry_delay_seconds=2)
 def engineer_and_benchmark(sources, learned, repetitions: int, output_root: str):
     root = Path(output_root)
+    context = _benchmark_context(repetitions)
     fingerprint = sha256(json.dumps({
         "sources": sorted((item.source_id, item.sha256) for item in sources),
         "learned": sorted((item["codec"], item["sha256"]) for item in learned.values()),
-        "repetitions": repetitions, "benchmark_version": 1,
+        "context": context,
     }, sort_keys=True).encode()).hexdigest()[:16]
     snapshot = root.parent / "experiments" / f"benchmark-cache-{fingerprint}.csv"
     cached = _read_cache(snapshot) if snapshot.exists() else {}
@@ -107,7 +130,7 @@ def engineer_and_benchmark(sources, learned, repetitions: int, output_root: str)
     if pointer.exists():
         metadata = json.loads((root / json.loads(pointer.read_text(encoding="utf-8"))["manifest"])
                               .read_text(encoding="utf-8"))
-        if metadata.get("gate", {}).get("status") == "passed" and repetitions == metadata.get("repetitions", 2):
+        if _can_reuse_approved(metadata, context):
             for key, value in _read_cache(Path(metadata["benchmark_csv"])).items():
                 cached.setdefault(key, value)
     cases = benchmark(sources, learned, repetitions, cached)
@@ -180,6 +203,7 @@ def persist_approved(bundle, sources, cases, learned, validation, gate,
         encoding="utf-8")
     manifest = {"artifact": artifact.name, "sha256": digest, "seed": seed,
                 "repetitions": repetitions,
+                "benchmark_context": _benchmark_context(repetitions),
                 "feature_schema_version": bundle.schema_version,
                 "validation_metrics": validation, "test_metrics": evaluate(bundle, cases, "test"),
                 "audio_forecast_test": _forecast_test(sources, learned), "gate": gate,

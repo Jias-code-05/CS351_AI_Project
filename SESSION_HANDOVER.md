@@ -1,5 +1,11 @@
 # OmniCompress AI session handover
 
+## Newest experiment checkpoint, 2026-12-12
+
+Local commit `3947305` records the verified 186-source model and same-origin frontend milestone. Subsequent uncommitted work fingerprints future benchmark cache reuse by codec/benchmark source hashes, archive version, repetitions and runtime/hardware description; old CSV rows are not eligible for silent cross-context training reuse. `scripts/run_experiments.py` generated E01-E03 JSON and four real SVGs from the preserved 629-row CSV after checking all source hashes and decoder identities. `scripts/run_model_comparisons.py` generated E04-E05 JSON, row-level regression predictions and four further SVGs. Results reside under `artifacts/experiments/report/103a41e4db0f85d7/`. No compression benchmarks or decoder training were repeated. The approved champion remains `103a41e4...`.
+
+The E04/E05 baselines are exploratory after development had already exposed final-test outcomes. The frozen served hybrid's size MAE reproduced the manifest exactly (validation 100,954, test 54,414 bytes). RF regression had lower encoding/decode MAE than the hybrid; report this honestly. E01-E05 have partial coverage, E06-E14 remain. Current API serves real E01-E05 reports and SVGs when files are mounted. Tests: 42 passed; Ruff and Node syntax passed; `python -m scripts.smoke_current_api` passed UI/readiness/experiments/plot and exact WebM restoration. Next commit this checkpoint after final documentation and tests, then implement E06-E14. Docker, GitHub Actions, webhook and deployment remain unverified. Overall NOT PASSING.
+
 ## Current continuation, 2026-12-12
 
 The approved model remains `artifacts/registry/tabular-103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e.json`, with 629 measured codec rows in `artifacts/experiments/integrated-benchmarks-103a41e4db0f85d7.csv`. Preserve all registry artifacts and the failed-run cache. The 186-source champion is frozen; its final-test data were inspected during development, and policy-v4 thresholds were set after validation results. Do not repeat the complete benchmark unchanged.

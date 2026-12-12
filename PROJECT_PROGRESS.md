@@ -1,5 +1,15 @@
 # Project progress
 
+## E01-E05 evidence and cache provenance, 2026-12-12
+
+`pipelines/integrated_flow.py` now fingerprints archive/codec and benchmark implementation files, archive version, repetitions, Python/runtime platform, CPU description and Zstandard version. Previously approved CSV rows without this context are excluded from future training-flow reuse. Historical rows remain valid for analysis with their recorded environment. No full benchmark was rerun.
+
+Executed `.venv-api/Scripts/python.exe -m scripts.run_experiments`: verified the current model hash, source checksums, partitions, decoder hashes and exact flags for all 629 saved rows; wrote `artifacts/experiments/report/103a41e4db0f85d7/e01-e03-results.json` plus four actual SVG plots. E01 measured five traditional codecs by medium, with source-family counts. E02 measured 15 text sources; bzip2 won all 11 new books; model cross-entropy was 3.616 bits/byte for bigram and 4.634 for zero-order. E03 confirmed trained audio forecast MAE 546.24 versus persistence 700.94, residual entropies 11.216 versus 11.443 bits/sample and 9/10 smallest learned archives on the single Jackson speaker.
+
+Executed `.venv-api/Scripts/python.exe -m scripts.run_model_comparisons`: wrote `e04-e05-results.json`, row-level `e05-predictions.csv`, classifier accuracy/confusion and size MAE/scatter SVGs. Validation classifier accuracy/macro-F1: majority 0.278/0.119, Decision Tree 0.500/0.466, frozen RF 0.528/0.548. Validation size MAE: per-codec median 184,248, Ridge 112,580, RF regression 102,808, served hybrid 100,954 bytes. RF regression beat the hybrid on encoding and decoding time MAE; this negative result is reported. The hybrid result exactly matches the approved manifest because its nearest-neighbor blend is included. These comparisons are exploratory; no candidate was promoted after final-test inspection.
+
+Executed `.venv-api/Scripts/python.exe -m unittest discover -s tests -q`: 42 passed. `.venv-api/Scripts/ruff.exe check .` and Node syntax check passed. Current-model `python -m scripts.smoke_current_api` returned UI, readiness, experiments and SVG plot 200; held-out WebM archive verification and byte-exact restoration passed. Worker import/check of cache context passed. Next: E06-E14 ablations, then external Docker/CI/deployment evidence. Overall academic verdict NOT PASSING.
+
 ## Current milestone: same-origin frontend, 2026-12-12
 
 Approved model `103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e` and 629-row CSV remain current. `/ui` now calls the real analysis, recommendation, compression, verification and restoration APIs; `/api/v1/experiments` serves approved-artifact metrics, gate, audio results, PCA variance, cluster counts and rules. No displayed metric is fabricated.

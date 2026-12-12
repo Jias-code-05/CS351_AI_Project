@@ -14,6 +14,30 @@ The same-origin `/ui` frontend serves API-backed analysis, recommendation, compr
 
 The older 184-source numbers below describe a historical model and must not be read as current results.
 
+## E01-E03 reproducible experiments from the approved run
+
+`python -m scripts.run_experiments` checks the current model hash, all source SHA-256 values, family/partition assignments, decoder hashes, exact reconstruction flags and row uniqueness before analyzing the saved 629 measurements. It writes [the result JSON](../artifacts/experiments/report/103a41e4db0f85d7/e01-e03-results.json), [archive ratio by medium](../artifacts/experiments/report/103a41e4db0f85d7/e01-archive-ratio.svg), [text comparison](../artifacts/experiments/report/103a41e4db0f85d7/e02-text-ratio.svg), [audio forecast](../artifacts/experiments/report/103a41e4db0f85d7/e03-audio-forecast.svg) and [original/prediction/residual signal](../artifacts/experiments/report/103a41e4db0f85d7/e03-audio-signal.svg). No compression benchmark was rerun. Archive ratios include complete `.omni` headers. The trained decoder model cost is reported separately. Timings come from the original two-repeat Windows/Python 3.14.4 run and should not be compared with different hardware.
+
+| Medium | Post-codec-training files | Independent source families | Median gzip complete-archive/source ratio |
+| --- | ---: | ---: | ---: |
+| Text | 15 | 15 | 0.373 |
+| Audio | 50 | 5 | 0.825 |
+| Images | 26 | 24 | 1.001 |
+| Video | 3 | 3 | 0.994 |
+| Mixed binary | 5 | 5 | 0.337 |
+
+E02: On all 15 measured text sources, bzip2's median complete-archive ratio was 0.279, versus 0.440 for the learned bigram and 0.577 for learned zero-order. Bzip2 was the smallest archive for **all 11 independent new books**. Measured model cross-entropy was 3.616 bits/byte for bigram and 4.634 for zero-order over these 15 sources; the corresponding immutable decoder files were 61,761 and 847 bytes. These cross-entropies describe model probabilities, while archive ratios include the arithmetic stream and archive overhead.
+
+E03: On the ten held-out Jackson speaker WAVs (one source family), persistence MAE/RMSE was 700.94/1320.16 PCM units; the trained predictor scored 546.24/1010.96 over 41,947 samples. Residual discrete entropy fell from 11.443 to 11.216 bits/sample. The learned audio archive was smallest on 9/10 files. Recording count must not be mistaken for ten independent speakers. This is a narrow result for short spoken digits.
+
+## E04-E05 fixed classifier and regressor baselines
+
+`python -m scripts.run_model_comparisons` reconstructs source features from the hash-checked inputs, trains a depth-five Decision Tree, Ridge and 100-tree Random Forest baselines on the **optimizer-training split only**, and evaluates them beside the frozen champion. It writes [summary metrics](../artifacts/experiments/report/103a41e4db0f85d7/e04-e05-results.json), [raw regression predictions](../artifacts/experiments/report/103a41e4db0f85d7/e05-predictions.csv), [classifier chart](../artifacts/experiments/report/103a41e4db0f85d7/e04-classifier-accuracy.svg), [confusion matrix](../artifacts/experiments/report/103a41e4db0f85d7/e04-confusion.svg), [regressor chart](../artifacts/experiments/report/103a41e4db0f85d7/e05-size-mae.svg) and [size scatter](../artifacts/experiments/report/103a41e4db0f85d7/e05-size-scatter.svg). These are exploratory comparisons after the original final-test set had already been seen; no new model was promoted.
+
+On validation, the majority baseline achieved accuracy/macro-F1 0.278/0.119, the Decision Tree 0.500/0.466, and the frozen Random Forest classifier 0.528/0.548. On test, Decision Tree and frozen Random Forest both reached 0.577 accuracy, with macro-F1 0.494 and 0.554 respectively. Classification-only size regret was 0.045 on validation for the Random Forest. These classification-only choices differ from the complete hybrid recommender's 0.0472 validation regret.
+
+For complete archive size on validation, per-codec median MAE was 184,248 bytes, Ridge 112,580, raw gradient boosting 106,897, Random Forest regression 102,808 and the deployed hybrid estimate 100,954. The hybrid blends gradient boosting with nearby measured optimizer cases and exactly reproduces the approved manifest's MAE. For encoding time, Random Forest regression had lower MAE (82.24 ms) than the hybrid (89.73 ms); for decoding time it also had lower MAE (167.03 versus 180.29 ms). These negative timing comparisons are retained. A lower single-target MAE does not establish a better integrated recommender. The full result JSON contains RMSE, R², per-media and per-codec breakdowns. Training class counts range from only 3 to 13 files per winning codec, so uncertainty is substantial.
+
 ## Abstract and problem
 
 The project aims to store media assets losslessly while selecting codecs using measured compression behavior. Different files favor different codecs; an archive may also be larger than its source. The current implementation provides a versioned archive, conventional and learned codecs, an integrated seven-task real-data pilot, Prefect quality gating and an API. The pilot is not yet a diverse multimedia evaluation.
@@ -28,7 +52,7 @@ Raw, gzip, bzip2, LZMA and Zstandard are registered baseline codecs when the Zst
 
 ## Seven integrated tasks and real pilot
 
-The latest integrated Prefect flow trained text and audio codecs on 86 codec-training files, benchmarked eligible codecs on 98 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 36 optimizer-training files. It gated the model on 35 validation files before reporting 27 final-test files. YESNO's 60 recordings are grouped as one speaker family in codec training; the six FSDD speaker families are kept intact across partitions, with Jackson held out for final test. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A previous 108-source model failed the size-regression gate; the revised regressor receives original log-size directly and passed. Saved older model layouts remain readable. Benchmark rows are cached before gating and reused only when source and decoder hashes match.
+The historical 184-source integrated Prefect flow trained text and audio codecs on 86 codec-training files, benchmarked eligible codecs on 98 further files, fitted PCA, KMeans, random-forest classification, three gradient-boosting regressors, a nearest-neighbor evidence component and support/confidence/lift association rules on 36 optimizer-training files. It gated the model on 35 validation files before reporting 27 final-test files. YESNO's 60 recordings are grouped as one speaker family in codec training; the six FSDD speaker families are kept intact across partitions, with Jackson held out for final test. The learned WAV predictor is the time-series task and its measured archive outcomes enter the optimizer. Predictions use only file-derived features and eligible codecs. A previous 108-source model failed the size-regression gate; the revised regressor receives original log-size directly and passed. Saved older model layouts remain readable. Benchmark rows were cached before gating and reused only when source and decoder hashes matched. The current flow's new cache context prevents that legacy cache from being reused without matching code and runtime fingerprints.
 
 | Pilot metric | Validation | Final test | Baseline (validation) |
 | --- | ---: | ---: | ---: |
