@@ -13,7 +13,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from features import FEATURE_NAMES, extract_features
@@ -43,7 +43,7 @@ def _load_bundle():
     try:
         metadata = json.loads(manifest.read_text(encoding="utf-8"))
         if "validation_metrics" in metadata and (metadata.get("gate", {}).get("status") != "passed"
-                                                 or metadata["gate"].get("policy_version") != 3):
+                                                 or metadata["gate"].get("policy_version") != 4):
             raise ValueError("integrated model lacks current quality approval")
         artifact_name = metadata["artifact"]
         digest = metadata["sha256"]
@@ -72,6 +72,11 @@ def _load_decoders() -> tuple[list[str], list[str]]:
 async def lifespan(application: FastAPI):
     application.state.encoder_names, application.state.decoder_names = _load_decoders()
     application.state.bundle, application.state.model_error = _load_bundle()
+    application.state.manifest_metadata = None
+    if application.state.bundle is not None:
+        manifest_path = os.getenv("OMNI_MODEL_MANIFEST")
+        if manifest_path:
+            application.state.manifest_metadata = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     if application.state.bundle is not None and hasattr(application.state.bundle, "learned"):
         required = {item["codec"] for item in application.state.bundle.learned.values()}
         if not required.issubset(application.state.encoder_names):
@@ -83,6 +88,11 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(title="OmniCompress AI", version="0.1.0", lifespan=lifespan,
               max_body_size=MAX_UPLOAD + 1024 * 1024)
+
+
+@app.get("/ui", include_in_schema=False)
+def user_interface():
+    return FileResponse(Path(__file__).parent / "static" / "index.html", media_type="text/html")
 
 
 @app.middleware("http")
@@ -134,6 +144,8 @@ def _media_type(data: bytes) -> str:
         return "video/mp4"
     if data.startswith(b"OggS") and b"\x80theora" in data[:512]:
         return "video/ogg"
+    if data.startswith(b"\x1a\x45\xdf\xa3"):
+        return "video/webm"
     for magic, media in ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"),
                          (b"fLaC", "audio/flac"), (b"%PDF-", "application/pdf"),
                          (b"PK\x03\x04", "application/zip")):
@@ -255,6 +267,26 @@ def models(request: Request):
     return {"tabular_model_ready": request.app.state.bundle is not None,
             "approved_encoders": request.app.state.encoder_names,
             "retained_decoders": request.app.state.decoder_names}
+
+
+@app.get("/api/v1/experiments")
+def experiments(request: Request):
+    bundle = _bundle(request)
+    metadata = request.app.state.manifest_metadata
+    if metadata is None:
+        raise HTTPException(503, detail="experiment metadata unavailable")
+    from collections import Counter
+
+    clusters = Counter(int(value) for value in bundle.clusters.predict(bundle.train_pcs))
+    return {"model_sha256": metadata["sha256"],
+            "source_partitions": metadata["source_partitions"],
+            "validation_metrics": metadata["validation_metrics"],
+            "test_metrics": metadata["test_metrics"],
+            "quality_gate": metadata["gate"],
+            "audio_forecast_test": metadata.get("audio_forecast_test", {}),
+            "pca_explained_variance_ratio": bundle.pca.explained_variance_ratio_.tolist(),
+            "optimizer_cluster_counts": dict(sorted(clusters.items())),
+            "association_rules": bundle.rules}
 
 
 @app.get("/api/v1/metrics")

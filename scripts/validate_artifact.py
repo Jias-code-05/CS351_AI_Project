@@ -39,7 +39,7 @@ def validate(root: Path) -> str:
     sources = json.loads((root / f"sources-{digest}.json").read_text(encoding="utf-8"))["sources"]
     if "validation_metrics" in metadata:
         gate = metadata.get("gate", {})
-        if gate.get("status") != "passed" or gate.get("policy_version") != 3:
+        if gate.get("status") != "passed" or gate.get("policy_version") != 4:
             raise ValueError("missing current integrated quality approval")
         drift = gate.get("drift", {})
         if drift.get("status") != "evaluated" or len(drift.get("drifted_features", [])) > 3:
@@ -61,7 +61,8 @@ def validate(root: Path) -> str:
         if any(item["codec"] not in active for item in metadata["decoder_artifacts"].values()):
             raise ValueError("approved decoder missing")
         metrics = metadata["validation_metrics"]
-        required = ("classification_accuracy", "majority_accuracy", "recommendation_mean_size_regret",
+        required = ("classification_accuracy", "classification_macro_f1", "majority_accuracy",
+                    "recommendation_mean_size_regret",
                     *(f"{target}_{suffix}" for target in ("size", "encode", "decode")
                       for suffix in ("mae", "baseline_mae")))
         if any(key not in metrics or type(metrics[key]) not in (int, float) or not isfinite(metrics[key])
@@ -69,6 +70,8 @@ def validate(root: Path) -> str:
             raise ValueError("missing or nonfinite integrated validation metric")
         if metrics["classification_accuracy"] + 0.05 < metrics["majority_accuracy"]:
             raise ValueError("classification gate failed")
+        if metrics["classification_accuracy"] < 0.5 or metrics["classification_macro_f1"] < 0.5:
+            raise ValueError("classification absolute gate failed")
         for target in ("size", "encode", "decode"):
             if metrics[f"{target}_mae"] > metrics[f"{target}_baseline_mae"] * 1.05:
                 raise ValueError(f"{target} regression gate failed")

@@ -22,7 +22,8 @@ class ArtifactGateTests(unittest.TestCase):
                         "split": ("codec_train", "optimizer_train", "validation", "test")[index % 4],
                         "family_id": f"family-{index}"} for index in range(20)]
             (root / f"sources-{digest}.json").write_text(json.dumps({"sources": sources}))
-            metrics = {"classification_accuracy": 0.9, "majority_accuracy": 0.8,
+            metrics = {"classification_accuracy": 0.9, "classification_macro_f1": 0.8,
+                       "majority_accuracy": 0.8,
                        "recommendation_mean_size_regret": 0.1,
                        "size_mae": 2.0, "size_baseline_mae": 3.0,
                        "encode_mae": 0.2, "encode_baseline_mae": 0.3,
@@ -30,7 +31,7 @@ class ArtifactGateTests(unittest.TestCase):
             manifest = root / f"tabular-{digest}.json"
             metadata = {"artifact": f"tabular-{digest}.joblib", "sha256": digest,
                         "validation_metrics": metrics,
-                        "gate": {"status": "passed", "policy_version": 3,
+                        "gate": {"status": "passed", "policy_version": 4,
                                  "drift": {"status": "evaluated", "drifted_features": []}},
                         "decoder_artifacts": {"text": {"codec": codec}}}
             manifest.write_text(json.dumps(metadata))
@@ -40,6 +41,11 @@ class ArtifactGateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "nonfinite"):
                 validate(root)
             metrics["encode_mae"] = 0.2
+            metrics["classification_macro_f1"] = 0.49
+            manifest.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, "classification absolute gate"):
+                validate(root)
+            metrics["classification_macro_f1"] = 0.8
             metadata["gate"]["status"] = "failed"
             manifest.write_text(json.dumps(metadata))
             with self.assertRaisesRegex(ValueError, "approval"):

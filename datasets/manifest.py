@@ -119,8 +119,16 @@ def partition_sources(sources: list[Source], *, seed: str = "omni-four-v1") -> l
     for group in groups:
         member = next(source for source in sources if group_for[source.source_id] == group)
         suffix = Path(member.path).suffix.lower()
-        category = "audio" if suffix == ".wav" else "text" if suffix in {
-            ".txt", ".md", ".csv", ".json", ".xml"} else "other"
+        if suffix == ".wav":
+            category = "audio"
+        elif suffix in {".txt", ".md", ".csv", ".json", ".xml"}:
+            category = "text"
+        elif suffix in {".mp4", ".ogv", ".webm"}:
+            category = "video"
+        elif suffix in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
+            category = f"image:{member.dataset}"
+        else:
+            category = "other"
         grouped.setdefault(category, []).append(group)
     assignments = {}
     for category, cohort in grouped.items():

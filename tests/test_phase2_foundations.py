@@ -98,6 +98,19 @@ class Phase2Foundations(unittest.TestCase):
         self.assertTrue(any(labels == {"test"} for family, labels in by_family.items()
                             if family != "speaker:yesno"))
 
+    def test_image_subsets_are_balanced_without_splitting_families(self):
+        sources = []
+        for dataset, count in (("photos", 25), ("screenshots", 10)):
+            for index in range(count):
+                name = f"{dataset}-{index}.png"
+                sources.append(Source(name, name, sha256(name.encode()).hexdigest(), 100,
+                                      family_id=name, dataset=dataset))
+        parted = partition_sources(sources)
+        for dataset, minimum in (("photos", 6), ("screenshots", 2)):
+            for split in ("codec_train", "optimizer_train", "validation", "test"):
+                self.assertGreaterEqual(sum(source.dataset == dataset and source.split == split
+                                            for source in parted), minimum)
+
 
 if __name__ == "__main__":
     unittest.main()

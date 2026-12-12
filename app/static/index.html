@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniCompress AI</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; background: #f4f7fb; color: #142238; }
+    body { margin: 0 auto; max-width: 880px; padding: 1.5rem; }
+    h1 { margin-bottom: .1rem; } h2 { margin-top: 0; font-size: 1.2rem; }
+    .card { background: white; border: 1px solid #dce3ed; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; box-shadow: 0 2px 8px #1422380a; }
+    label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
+    input, select, button { font: inherit; max-width: 100%; }
+    input[type=file], select { box-sizing: border-box; width: 100%; padding: .5rem; }
+    button { background: #154a83; border: 0; border-radius: 7px; color: white; cursor: pointer; padding: .55rem .85rem; margin: .5rem .4rem .2rem 0; }
+    button:disabled { opacity: .5; cursor: wait; }
+    button.secondary { background: #40546d; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f5fa; padding: .75rem; border-radius: 7px; }
+    .error { color: #a21d31; } .ok { color: #17623e; }
+    .small { color: #40546d; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header><h1>OmniCompress AI</h1><p>Inspect, compress, and restore files with the local service.</p><p id="service" role="status">Checking service…</p></header>
+  <main>
+    <section class="card" aria-labelledby="source-title">
+      <h2 id="source-title">Source file</h2>
+      <label for="source">Choose a file (8 MiB default limit)</label>
+      <input id="source" type="file">
+      <label for="preference">Recommendation preference</label>
+      <select id="preference"><option value="size">Smaller archive</option><option value="speed">Faster encoding</option><option value="balanced">Balanced</option></select>
+      <button id="analyze">Analyze</button><button id="recommend">Recommend</button>
+      <label for="codec">Compression codec</label>
+      <select id="codec"><option value="auto">Automatic recommendation</option></select>
+      <button id="compress">Compress and download .omni</button>
+      <pre id="source-result" aria-live="polite">Choose a source file to begin.</pre>
+    </section>
+    <section class="card" aria-labelledby="archive-title">
+      <h2 id="archive-title">Archive</h2>
+      <label for="archive">Choose an .omni archive</label>
+      <input id="archive" type="file" accept=".omni">
+      <button id="verify" class="secondary">Verify archive</button><button id="restore" class="secondary">Restore and download</button>
+      <pre id="archive-result" aria-live="polite">Choose an archive or compress a source file.</pre>
+    </section>
+    <section class="card" aria-labelledby="experiments-title">
+      <h2 id="experiments-title">Current model and experiments</h2>
+      <button id="load-experiments" class="secondary">Load measured results</button>
+      <pre id="experiments-result" aria-live="polite">Results are loaded from the approved model artifact.</pre>
+      <div id="experiment-charts"></div>
+    </section>
+    <p class="small">Restoration checks the archive's stored SHA-256. For an archive created in this page, the browser also compares the restored bytes with the selected source file.</p>
+  </main>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    let localArchive = null;
+    let localSource = null;
+    const buttons = ['analyze', 'recommend', 'compress', 'verify', 'restore', 'load-experiments'].map($);
+    const busy = value => buttons.forEach(button => { button.disabled = value; });
+    const show = (target, value, error = false) => {
+      target.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+      target.className = error ? 'error' : 'ok';
+    };
+    async function request(path, file, extra = {}) {
+      const body = new FormData();
+      body.append('file', file, file.name);
+      for (const [key, value] of Object.entries(extra)) body.append(key, value);
+      const response = await fetch(path, { method: 'POST', body });
+      if (!response.ok) {
+        let detail;
+        try { detail = (await response.json()).detail; } catch { detail = response.statusText; }
+        throw new Error(`${response.status}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`);
+      }
+      return response;
+    }
+    async function run(target, action) {
+      busy(true);
+      try { await action(); } catch (error) { show(target, error.message || String(error), true); }
+      finally { busy(false); }
+    }
+    function sourceFile() {
+      const file = $('source').files[0];
+      if (!file) throw new Error('Choose a source file first.');
+      return file;
+    }
+    function archiveFile() {
+      const file = $('archive').files[0] || localArchive;
+      if (!file) throw new Error('Choose an .omni archive first.');
+      return file;
+    }
+    function download(blob, filename) {
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    async function sha256(file) {
+      const bytes = await file.arrayBuffer();
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    $('source').addEventListener('change', () => { localArchive = null; localSource = null; $('archive').value = ''; });
+    $('archive').addEventListener('change', () => { localArchive = null; localSource = null; });
+    $('analyze').addEventListener('click', () => run($('source-result'), async () => {
+      const data = await (await request('/api/v1/analyze', sourceFile())).json();
+      const codecs = $('codec');
+      codecs.replaceChildren(new Option('Automatic recommendation', 'auto'));
+      for (const name of data.eligible_codecs) codecs.add(new Option(name, name));
+      show($('source-result'), data);
+    }));
+    $('recommend').addEventListener('click', () => run($('source-result'), async () => {
+      const data = await (await request('/api/v1/recommend', sourceFile(), { preference: $('preference').value })).json();
+      show($('source-result'), data);
+    }));
+    $('compress').addEventListener('click', () => run($('source-result'), async () => {
+      const source = sourceFile();
+      const response = await request('/api/v1/compress', source, { codec: $('codec').value });
+      localArchive = new File([await response.blob()], `${source.name}.omni`, { type: 'application/octet-stream' });
+      localSource = source;
+      download(localArchive, localArchive.name);
+      show($('source-result'), `Archive downloaded: ${localArchive.name}\nCodec: ${response.headers.get('X-Omni-Codec')}\nSize: ${localArchive.size} bytes`);
+      show($('archive-result'), `Ready to verify or restore ${localArchive.name}.`);
+    }));
+    $('verify').addEventListener('click', () => run($('archive-result'), async () => {
+      const result = await (await request('/api/v1/verify', archiveFile())).json();
+      show($('archive-result'), result);
+    }));
+    $('restore').addEventListener('click', () => run($('archive-result'), async () => {
+      const selected = archiveFile();
+      const verification = await (await request('/api/v1/verify', selected)).json();
+      const response = await request('/api/v1/decompress', selected);
+      const restored = new File([await response.blob()], verification.archive.filename);
+      const digest = await sha256(restored);
+      if (digest !== verification.archive.original_sha256) throw new Error('Restored file hash differs from archive metadata.');
+      if (localSource && selected === localArchive && digest !== await sha256(localSource)) throw new Error('Restored file differs from the selected source.');
+      download(restored, restored.name);
+      show($('archive-result'), `Verified and downloaded: ${restored.name}\nSHA-256: ${digest}\nBytes: ${restored.size}`);
+    }));
+    $('load-experiments').addEventListener('click', () => run($('experiments-result'), async () => {
+      const response = await fetch('/api/v1/experiments');
+      if (!response.ok) throw new Error(`${response.status}: experiment results unavailable`);
+      const data = await response.json();
+      show($('experiments-result'), data);
+      const charts = $('experiment-charts');
+      charts.replaceChildren();
+      const makeBars = (title, values) => {
+        const section = document.createElement('section');
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        section.append(heading);
+        const maximum = Math.max(...values.map(([, value]) => value), 1);
+        for (const [label, value] of values) {
+          const row = document.createElement('p');
+          row.textContent = `${label}: ${Number(value).toFixed(3)} `;
+          const bar = document.createElement('span');
+          bar.style.cssText = `display:inline-block;background:#3174ac;height:1em;width:${Math.max(1, value / maximum * 55)}%;vertical-align:middle`;
+          row.append(bar);
+          section.append(row);
+        }
+        charts.append(section);
+      };
+      makeBars('PCA explained variance', data.pca_explained_variance_ratio.map((value, i) => [`PC ${i + 1}`, value]));
+      makeBars('Optimizer-training cluster counts', Object.entries(data.optimizer_cluster_counts));
+      makeBars('Validation accuracy and macro F1', [['Accuracy', data.validation_metrics.classification_accuracy], ['Macro F1', data.validation_metrics.classification_macro_f1]]);
+    }));
+    fetch('/ready').then(response => {
+      $('service').textContent = response.ok ? 'Model ready. Automatic recommendations are available.' : 'Model unavailable. Manual codec selection and archive restoration remain available.';
+    }).catch(() => { $('service').textContent = 'Service unavailable.'; });
+  </script>
+</body>
+</html>

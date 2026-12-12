@@ -140,6 +140,7 @@ class IntegratedBundle:
     entropy_cut: float
     rules: tuple[dict, ...]
     regressor_schema_version: int = 1
+    classifier_schema_version: int = 1
 
     def _base(self, raw: tuple[float, ...]) -> tuple[np.ndarray, int, np.ndarray]:
         if len(raw) != len(FEATURE_NAMES) or not np.isfinite(raw).all():
@@ -161,6 +162,15 @@ class IntegratedBundle:
             return np.hstack((base, log_size, onehot)).reshape(1, -1)
         return np.hstack((base, onehot)).reshape(1, -1)
 
+    def _classifier_row(self, base: np.ndarray, raw: tuple[float, ...]) -> np.ndarray:
+        version = self.__dict__.get("classifier_schema_version")
+        if version is None:
+            version = 2 if self.classifier.n_features_in_ == len(base) + len(FEATURE_NAMES) else 1
+        if version >= 2:
+            scaled = self.scaler.transform(np.asarray([raw], dtype=float))[0]
+            return np.hstack((base, scaled)).reshape(1, -1)
+        return base.reshape(1, -1)
+
     def predict(self, data: bytes, preference: str = "size", top_k: int = 3) -> dict:
         return self.predict_features(extract_features(data), preference, top_k,
                                      eligible=_eligible(data, self.learned))
@@ -176,7 +186,8 @@ class IntegratedBundle:
             raise ValueError("no eligible codecs")
         _, indices = self.neighbors.kneighbors(pcs, n_neighbors=min(5, len(self.train_cases)))
         nearby = [self.train_cases[int(i)] for i in indices[0]]
-        probabilities = dict(zip(self.classifier.classes_, self.classifier.predict_proba(base.reshape(1, -1))[0]))
+        probabilities = dict(zip(self.classifier.classes_,
+                                 self.classifier.predict_proba(self._classifier_row(base, raw))[0]))
         predictions = {}
         scores = {}
         for codec in eligible:
@@ -223,7 +234,9 @@ def fit(cases: list[Case], learned: dict[str, dict]) -> IntegratedBundle:
     labels = clusters.labels_
     base = np.hstack((pcs, np.eye(clusters.n_clusters)[labels]))
     classifier = RandomForestClassifier(n_estimators=80, random_state=42,
-                                        class_weight="balanced_subsample").fit(base, [case.best_codec for case in train])
+                                        class_weight="balanced_subsample").fit(
+                                            np.hstack((base, scaler.transform(x))),
+                                            [case.best_codec for case in train])
     matrix, targets = [], {"size": [], "encode": [], "decode": []}
     for case, vector in zip(train, base):
         for codec, outcome in case.outcomes.items():
@@ -250,7 +263,7 @@ def fit(cases: list[Case], learned: dict[str, dict]) -> IntegratedBundle:
                           "confidence": confidence, "lift": confidence / (counts[codec] / len(train))})
     return IntegratedBundle(1, codecs, learned, scaler, pca, clusters, classifier, regressors,
                             NearestNeighbors(n_neighbors=min(5, len(train))).fit(pcs), train, pcs,
-                            entropy_cut, tuple(rules), 2)
+                            entropy_cut, tuple(rules), 2, 2)
 
 
 def evaluate(bundle: IntegratedBundle, cases: list[Case], split: str) -> dict:

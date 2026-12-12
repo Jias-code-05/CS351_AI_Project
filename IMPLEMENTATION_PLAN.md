@@ -9,9 +9,9 @@
 
 Priority is correctness and mandatory coverage. GPU work is optional. External deployment and Docker execution depend on available infrastructure.
 
-## Current priority after the 184-source speaker-disjoint run
+## Current priority after the 186-source policy-v4 run (2026-12-12)
 
-1. Preserve the approved `062dd9fe...` model, its 626-row CSV and pre-gate cache. Do not rerun unchanged compression benchmarks. Verify any later gate/model change against saved source hashes and outcomes first.
-2. Add at least two independent, licensed video families so video reaches validation and final test; keep every film and derivative in one family. Run the integrated flow only after the corpus changes, and report held-out video results separately.
-3. Improve the weak final-test classifier (accuracy 0.444, macro-F1 0.324) using optimizer-training data and validation-only model selection. Keep the final test sealed during tuning. Record per-media and class-level metrics, ablations and uncertainty.
-4. Complete frontend, E01-E14 experiments and academic report with actual outcomes. Verify Docker/Compose and GitHub Actions on available infrastructure, configure a real notification endpoint, and deploy only to an authorized target with post-deployment smoke evidence.
+1. Freeze the approved `103a41e4...` model and its 629-row CSV. Its final-test set has already been inspected during development; disclose this limitation. Keep the failed drift-run cache and historical model artifacts. Do not rerun unchanged compression benchmarks.
+2. Complete and commit the same-origin `/ui` frontend milestone. HTTP smoke, 42 tests, Ruff, artifact validation and Node syntax check passed; browser interaction automation remains to be done when available.
+3. Build E01-E14 reproducible experiments from hash-validated saved measurements and model artifacts. Add baseline/ablation comparisons, per-media and source-family uncertainty, actual figures and report sections. Strengthen benchmark cache invalidation for environment and implementation changes before any reuse on different hardware.
+4. Recheck Docker and execute containers when available. Validate Prefect operational deployment and real notifications when configured. Fix GitHub Actions runner acquisition/artifact transfer, run CI on an authorized remote, then deploy and measure real service behavior. These remain mandatory and unverified externally.

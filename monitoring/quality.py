@@ -120,7 +120,8 @@ def enforce_integrated_gates(sources, cases, learned, metrics) -> dict:
             raise QualityGateError("decoder artifact missing") from exc
         if sha256(artifact).hexdigest() != item["sha256"]:
             raise QualityGateError("decoder artifact hash mismatch")
-    required = ("classification_accuracy", "majority_accuracy", "recommendation_mean_size_regret",
+    required = ("classification_accuracy", "classification_macro_f1", "majority_accuracy",
+                "recommendation_mean_size_regret",
                 *(f"{target}_{suffix}" for target in ("size", "encode", "decode")
                   for suffix in ("mae", "baseline_mae")))
     if any(key not in metrics or not isinstance(metrics[key], (int, float)) or not isfinite(metrics[key])
@@ -131,13 +132,17 @@ def enforce_integrated_gates(sources, cases, learned, metrics) -> dict:
         raise QualityGateError("integrated feature drift or insufficient samples")
     if metrics["classification_accuracy"] + 0.05 < metrics["majority_accuracy"]:
         raise QualityGateError("classifier underperforms majority baseline")
+    if metrics["classification_accuracy"] < 0.5 or metrics["classification_macro_f1"] < 0.5:
+        raise QualityGateError("classifier fails absolute accuracy or macro-F1 floor")
     for target in ("size", "encode", "decode"):
         if metrics[f"{target}_mae"] > metrics[f"{target}_baseline_mae"] * 1.05:
             raise QualityGateError(f"{target} regressor underperforms baseline")
     if metrics["recommendation_mean_size_regret"] > 0.25:
         raise QualityGateError("recommendation regret exceeds threshold")
-    return {"status": "passed", "policy_version": 3, "basis": "validation only",
+    return {"status": "passed", "policy_version": 4, "basis": "validation only",
             "drift": drift, "thresholds": {"max_classification_drop": 0.05,
+                                             "min_classification_accuracy": 0.5,
+                                             "min_classification_macro_f1": 0.5,
                                              "max_mae_multiplier": 1.05,
                                              "max_mean_size_regret": 0.25,
                                              "max_drifted_features": 3, "drift_pvalue": 0.01}}

@@ -28,7 +28,8 @@ class IntegratedQualityTests(unittest.TestCase):
                         features = tuple(index / 100 + dimension / 10 for dimension in range(12))
                         cases.append(Case(name, name, digest, split, features,
                                           {"raw": (100, 1.0, 1.0)}))
-            metrics = {"classification_accuracy": 0.9, "majority_accuracy": 0.8,
+            metrics = {"classification_accuracy": 0.9, "classification_macro_f1": 0.8,
+                       "majority_accuracy": 0.8,
                        "recommendation_mean_size_regret": 0.1,
                        "size_mae": 2.0, "size_baseline_mae": 4.0,
                        "encode_mae": 0.2, "encode_baseline_mae": 0.4,
@@ -44,6 +45,9 @@ class IntegratedQualityTests(unittest.TestCase):
             bad_metrics = {**metrics, "encode_mae": 1.0}
             with self.assertRaisesRegex(QualityGateError, "encode regressor"):
                 enforce_integrated_gates(sources, cases, learned, bad_metrics)
+            with self.assertRaisesRegex(QualityGateError, "absolute accuracy or macro-F1"):
+                enforce_integrated_gates(sources, cases, learned,
+                                         {**metrics, "classification_macro_f1": 0.49})
             artifact.write_bytes(b"tampered")
             with self.assertRaisesRegex(QualityGateError, "hash mismatch"):
                 enforce_integrated_gates(sources, cases, learned, metrics)

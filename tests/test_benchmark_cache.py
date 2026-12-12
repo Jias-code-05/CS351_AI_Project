@@ -21,6 +21,11 @@ class BenchmarkCacheTests(unittest.TestCase):
         self.assertEqual(bundle._reg_row(base, "raw", 10.0).shape, (1, 5))
         bundle.regressors = {"size": SimpleNamespace(n_features_in_=6)}
         self.assertEqual(bundle._reg_row(base, "raw", 10.0).shape, (1, 6))
+        bundle.scaler = SimpleNamespace(transform=lambda values: values)
+        bundle.classifier = SimpleNamespace(n_features_in_=3)
+        self.assertEqual(bundle._classifier_row(base, (0.0,) * 12).shape, (1, 3))
+        bundle.classifier = SimpleNamespace(n_features_in_=15)
+        self.assertEqual(bundle._classifier_row(base, (0.0,) * 12).shape, (1, 15))
 
     def test_matching_source_and_codec_reuses_measurement(self):
         with workspace_directory() as root:

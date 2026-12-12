@@ -6,6 +6,14 @@
 **Student names and registration numbers:** pending team input  
 **Status:** research and implementation in progress; this document is not yet a submission-ready final report.
 
+## Current verified state, 2026-12-12
+
+The approved local model is `103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e`. It used 186 real sources partitioned 87/37/36/26 across codec training, optimizer training, validation and final test. The 629-row measured CSV is `artifacts/experiments/integrated-benchmarks-103a41e4db0f85d7.csv`. Validation accuracy/macro-F1 were 0.528/0.548; final-test accuracy/macro-F1 were 0.577/0.554. Validation size MAE was 100,954 versus 184,248 bytes for the per-codec median, with mean size regret 0.0472; final-test size regret was 0.00714. The learned audio forecast scored MAE 546.24 against persistence 700.94 on the unseen Jackson speaker's 41,947 samples. The model passed engineering quality policy v4, including 0.50 validation accuracy and macro-F1 floors. Those floors were chosen after seeing validation results, and the final-test set was inspected during development. These figures therefore require cautious interpretation, not a claim of a pristine independent scientific test.
+
+The same-origin `/ui` frontend serves API-backed analysis, recommendation, compression, download, archive verification and restoration, plus approved-artifact metrics, PCA variance, cluster counts and rules. A current-model TestClient smoke restored a held-out 852,395-byte WebM clip exactly; 42 tests, Ruff and Node JavaScript syntax passed. Interactive browser automation is still open. Docker, GitHub Actions, actual deployment and webhook delivery have no execution evidence. The E01-E14 experiment suite and this report remain incomplete. **Overall academic verdict: NOT PASSING.**
+
+The older 184-source numbers below describe a historical model and must not be read as current results.
+
 ## Abstract and problem
 
 The project aims to store media assets losslessly while selecting codecs using measured compression behavior. Different files favor different codecs; an archive may also be larger than its source. The current implementation provides a versioned archive, conventional and learned codecs, an integrated seven-task real-data pilot, Prefect quality gating and an API. The pilot is not yet a diverse multimedia evaluation.
