@@ -1,31 +1,84 @@
 """HTTP API. Unavailable ML artifacts produce explicit readiness failures."""
 
+import io
 import json
 import logging
 import os
+import zipfile
+from collections import Counter
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
+from tempfile import SpooledTemporaryFile
+from threading import BoundedSemaphore
 from time import perf_counter_ns
 from typing import Annotated
 from urllib.parse import quote
 from uuid import uuid4
 
+import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
+from app import job_status as jobs
 from features import FEATURE_NAMES, extract_features
 from omnicompress import ArchiveError, pack, unpack
 from omnicompress.archive import MAX_HEADER, MAX_OUTPUT, MAX_PAYLOAD
+from omnicompress.decision import maximize, zip_bytes
 from omnicompress.decoder_store import discover
 from omnicompress.exceptions import CodecError
 from omnicompress.learned_audio import _wav_data_region
 from omnicompress.registry import codec_names, get_codec
+from omnicompress.stream_archive import MAX_FILE, STREAM_CODECS, pack_stream, unpack_stream
 
 logger = logging.getLogger("omnicompress.api")
-MAX_UPLOAD = min(int(os.getenv("OMNI_MAX_UPLOAD_BYTES", "8388608")), MAX_PAYLOAD)
+MAX_UPLOAD = min(int(os.getenv("OMNI_MAX_UPLOAD_BYTES", str(MAX_FILE))), MAX_FILE)
+MAX_IN_MEMORY = 8 * 1024 * 1024
+_stream_slots = BoundedSemaphore(2)
+_upload_paths = {"/api/v1/analyze", "/api/v1/recommend", "/api/v1/compress",
+                 "/api/v1/verify", "/api/v1/decompress"}
+
+
+class _BodyTooLarge(Exception):
+    pass
+
+
+class UploadLimitMiddleware:
+    """Reject large multipart bodies before or while Starlette spools them."""
+
+    def __init__(self, application, limit: int = MAX_UPLOAD + 2 * 1024 * 1024):
+        self.application, self.limit = application, limit
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("path") not in _upload_paths:
+            await self.application(scope, receive, send)
+            return
+        headers = dict(scope.get("headers", []))
+        try:
+            declared = int(headers.get(b"content-length", b"0"))
+        except ValueError:
+            declared = 0
+        if declared > self.limit:
+            await Response("upload exceeds configured limit", status_code=413)(scope, receive, send)
+            return
+        received = 0
+
+        async def bounded_receive():
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.limit:
+                    raise _BodyTooLarge
+            return message
+
+        try:
+            await self.application(scope, bounded_receive, send)
+        except _BodyTooLarge:
+            await Response("upload exceeds configured limit", status_code=413)(scope, receive, send)
 
 
 class FeatureRequest(BaseModel):
@@ -88,6 +141,7 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(title="OmniCompress AI", version="0.1.0", lifespan=lifespan,
               max_body_size=MAX_UPLOAD + 1024 * 1024)
+app.add_middleware(UploadLimitMiddleware)
 
 
 @app.get("/ui", include_in_schema=False)
@@ -122,11 +176,165 @@ def _bundle(request: Request):
     return model
 
 
-async def _read_upload(file: UploadFile, limit: int = MAX_UPLOAD) -> bytes:
+def _begin_job(request: Request, operation: str) -> str:
+    try:
+        return jobs.start(request.headers.get("X-Omni-Job-ID"), operation)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+
+
+def _trace_job(identifier: str):
+    return lambda name, duration, details: jobs.record(
+        identifier, name, "completed", duration_ms=duration, details=details)
+
+
+@app.get("/api/v1/jobs/{job_id}")
+def job_status(job_id: str):
+    result = jobs.get(job_id)
+    if result is None:
+        raise HTTPException(404, detail="job unavailable")
+    return result
+
+
+@app.get("/api/v1/workflows")
+async def workflows():
+    """Read recent Prefect state only; never trigger training from an upload."""
+    endpoint = os.getenv("OMNI_PREFECT_API_URL")
+    if not endpoint:
+        return {"status": "unavailable", "reason": "Prefect API is not configured", "runs": []}
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.post(f"{endpoint.rstrip('/')}/flow_runs/filter",
+                                         json={"limit": 5, "sort": "START_TIME_DESC"})
+            response.raise_for_status()
+            runs = []
+            for flow in response.json():
+                tasks_response = await client.post(f"{endpoint.rstrip('/')}/task_runs/filter",
+                    json={"flow_runs": {"id": {"any_": [flow["id"]]}}, "limit": 100})
+                tasks_response.raise_for_status()
+                tasks = [{"name": task["name"], "state": task["state_type"],
+                          "run_count": task.get("run_count"),
+                          "configured_retries": task.get("empirical_policy", {}).get("max_retries")}
+                         for task in tasks_response.json()]
+                runs.append({"run_id": flow["id"], "name": flow["name"],
+                             "state": flow["state_type"], "started": flow.get("start_time"),
+                             "ended": flow.get("end_time"), "tasks": tasks,
+                             "quality_gate": "not_reported_by_prefect_state",
+                             "notification_delivery": "not_reported_by_prefect_state"})
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return {"status": "unavailable", "reason": "Prefect API request failed", "runs": []}
+    return {"status": "available", "runs": runs}
+
+
+async def _read_upload(file: UploadFile, limit: int = MAX_IN_MEMORY) -> bytes:
     data = await file.read(limit + 1)
     if len(data) > limit:
         raise HTTPException(413, detail="uploaded file exceeds limit")
     return data
+
+
+def _sample_upload(file: UploadFile) -> tuple[bytes, int]:
+    stream = file.file
+    stream.seek(0, 2)
+    size = stream.tell()
+    if size > MAX_UPLOAD:
+        raise HTTPException(413, detail="uploaded file exceeds limit")
+    stream.seek(0)
+    sample = stream.read(min(size, 1 << 20))
+    stream.seek(0)
+    return sample, size
+
+
+def _is_v3(file: UploadFile) -> bool:
+    stream = file.file
+    stream.seek(0)
+    prefix = stream.read(9)
+    stream.seek(0)
+    return prefix[:8] == b"OMNIARC\0" and len(prefix) == 9 and prefix[8] == 3
+
+
+def _stream_result(file: UploadFile, filename: str, codec: str, level: int | None,
+                   job_id: str):
+    if not _stream_slots.acquire(blocking=False):
+        raise HTTPException(503, detail="streaming capacity is busy")
+    archive = SpooledTemporaryFile(max_size=1 << 20)  # noqa: SIM115 - response owns this file
+    checked = SpooledTemporaryFile(max_size=1 << 20)  # noqa: SIM115 - explicitly closed below
+    try:
+        file.file.seek(0)
+        def progress(bytes_done: int, chunks: int, raw_chunks: int):
+            if chunks % 8 == 0 or bytes_done == file.size:
+                jobs.record(job_id, "compression_progress", "running",
+                            details={"bytes_completed": bytes_done, "total_bytes": file.size,
+                                     "chunks_completed": chunks, "raw_chunks": raw_chunks})
+
+        start = perf_counter_ns()
+        with jobs.stage(job_id, "compression_and_archive_assembly", details={"codec": codec,
+                                                                   "level": level}):
+            info = pack_stream(file.file, archive, filename=filename, codec=codec, level=level,
+                               max_input=MAX_UPLOAD, progress=progress)
+        encode_ms = (perf_counter_ns() - start) / 1e6
+        archive.seek(0)
+        start = perf_counter_ns()
+        with jobs.stage(job_id, "decompression_and_integrity_verification"):
+            verified = unpack_stream(archive, checked, max_output=MAX_UPLOAD)
+        decode_ms = (perf_counter_ns() - start) / 1e6
+        if info != verified:
+            raise ArchiveError("streaming round-trip metadata mismatch")
+        checked.close()
+        archive.seek(0)
+        return archive, info, encode_ms, decode_ms
+    except Exception:
+        archive.close()
+        checked.close()
+        raise
+    finally:
+        _stream_slots.release()
+
+
+def _stream_decode(file: UploadFile, job_id: str):
+    if not _stream_slots.acquire(blocking=False):
+        raise HTTPException(503, detail="streaming capacity is busy")
+    output = SpooledTemporaryFile(max_size=1 << 20)  # noqa: SIM115 - response owns this file
+    try:
+        file.file.seek(0)
+        with jobs.stage(job_id, "decompression_and_integrity_verification"):
+            info = unpack_stream(file.file, output, max_output=MAX_UPLOAD)
+        output.seek(0)
+        return output, info
+    except Exception:
+        output.close()
+        raise
+    finally:
+        _stream_slots.release()
+
+
+def _chunks(stream):
+    try:
+        while block := stream.read(1 << 20):
+            yield block
+    finally:
+        stream.close()
+
+
+def _neural_inspection(codec_name: str, data: bytes) -> dict | None:
+    if not codec_name.startswith("text_neural_"):
+        return None
+    codec = get_codec(codec_name)
+    predictor = codec.predictor()
+    samples = []
+    for position, actual_byte in enumerate(data[:3]):
+        table = predictor.table()
+        frequencies = [table.cumul[index + 1] - table.cumul[index] for index in range(256)]
+        top = sorted(range(256), key=lambda value: (-frequencies[value], value))[:5]
+        samples.append({"position": position, "top_next_byte_probabilities": [
+            {"byte": value, "probability": frequencies[value] / table.cumul[-1]} for value in top]})
+        predictor.observe(actual_byte)
+    return {"architecture": codec.model.kind, "context_length": codec.model.span,
+            "model_version": codec.model_version, "model_sha256": codec.model_sha256,
+            "shared_decoder_bytes": codec.model_bytes, "diagnostic_samples": samples,
+            "arithmetic_coding": "integer cumulative probabilities drive byte-exact arithmetic coding",
+            "adaptive_context": ("per-file four-byte context counts; neural weights remain fixed"
+                                 if "adaptive" in codec_name else "fixed model; no per-file adaptation")}
 
 
 def _filename(file: UploadFile) -> str:
@@ -146,13 +354,38 @@ def _media_type(data: bytes) -> str:
         return "video/ogg"
     if data.startswith(b"\x1a\x45\xdf\xa3"):
         return "video/webm"
+    if data.startswith(b"BM") and len(data) >= 54:
+        return "image/bmp"
+    if data.startswith(b"PK\x03\x04"):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as container:
+                names = set(container.namelist())
+            if "[Content_Types].xml" in names:
+                for path, media in (("word/document.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+                                    ("xl/workbook.xml", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+                                    ("ppt/presentation.xml", "application/vnd.openxmlformats-officedocument.presentationml.presentation")):
+                    if path in names:
+                        return media
+        except (OSError, zipfile.BadZipFile, ValueError):
+            pass
+        return "application/zip"
     for magic, media in ((b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"),
                          (b"fLaC", "audio/flac"), (b"%PDF-", "application/pdf"),
-                         (b"PK\x03\x04", "application/zip")):
+                         ):
         if data.startswith(magic):
             return media
     try:
-        data.decode("utf-8")
+        decoded = data.decode("utf-8")
+        if decoded.lstrip().startswith(("{", "[")):
+            try:
+                json.loads(decoded)
+                return "application/json"
+            except ValueError:
+                pass
+        if "\n" in decoded and "," in decoded:
+            lines = decoded.splitlines()[:5]
+            if len(lines) >= 2 and len({line.count(",") for line in lines}) == 1:
+                return "text/csv"
         return "text/plain"
     except UnicodeError:
         return "application/octet-stream"
@@ -174,7 +407,7 @@ def _eligible(data: bytes, approved_learned: list[str] | None = None) -> list[st
                 _wav_data_region(data)
             except CodecError:
                 continue
-        if name.startswith("text_") and _media_type(data) != "text/plain":
+        if name.startswith("text_") and _media_type(data) not in ("text/plain", "text/csv", "application/json"):
             continue
         names.append(name)
     return names
@@ -193,22 +426,55 @@ def ready(request: Request):
 
 @app.post("/api/v1/analyze")
 async def analyze(request: Request, file: Annotated[UploadFile, File()]):
-    data = await _read_upload(file)
-    features = extract_features(data)
-    bundle = request.app.state.bundle
-    eligible = _eligible(data, request.app.state.encoder_names)
-    neural = [{"codec": name, "architecture": get_codec(name).model.kind,
-               "model_version": get_codec(name).model_version,
-               "model_sha256": get_codec(name).model_sha256,
-               "decoder_model_bytes": get_codec(name).model_bytes,
-               "experimental": True}
-              for name in eligible if name.startswith("text_neural_")]
-    return {"filename": _filename(file), "size": len(data),
-            "detected_type": _media_type(data),
-            "features": dict(zip(FEATURE_NAMES, features)), "entropy": features[1],
-            "eligible_codecs": eligible, "experimental_neural_codecs": neural,
-            "prediction": bundle.predict(data) if bundle is not None else None,
-            "model_status": "ready" if bundle is not None else "unavailable"}
+    job_id = _begin_job(request, "analyze")
+    try:
+        with jobs.stage(job_id, "file_validation"):
+            sample, total_size = _sample_upload(file)
+            data = sample if total_size > MAX_IN_MEMORY else await _read_upload(file)
+            filename = _filename(file)
+        with jobs.stage(job_id, "file_type_recognition") as stage_details:
+            media_type = _media_type(data)
+            stage_details["detected_type"] = media_type
+        with jobs.stage(job_id, "feature_extraction", details={"sampled_bytes": len(data),
+                                                            "total_bytes": total_size}):
+            features = extract_features(data, total_size)
+        bundle = request.app.state.bundle
+        eligible = (sorted(STREAM_CODECS & set(codec_names())) if total_size > MAX_IN_MEMORY else
+                    _eligible(data, request.app.state.encoder_names))
+        neural = [{"codec": name, "architecture": get_codec(name).model.kind,
+                   "model_version": get_codec(name).model_version,
+                   "model_sha256": get_codec(name).model_sha256,
+                   "decoder_model_bytes": get_codec(name).model_bytes,
+                   "experimental": True}
+                  for name in eligible if name.startswith("text_neural_")]
+        prediction = None
+        if bundle is not None:
+            if hasattr(bundle, "learned"):
+                prediction = await run_in_threadpool(
+                    bundle.predict_features, features, eligible=tuple(eligible), trace=_trace_job(job_id))
+            else:
+                with jobs.stage(job_id, "legacy_model_inference"):
+                    prediction = await run_in_threadpool(bundle.predict, data)
+        jobs.record(job_id, "audio_time_series", "skipped",
+                    details={"reason": "no time-series forecast runs during file analysis"})
+        counts = Counter(data[:1 << 20])
+        result = {"filename": filename, "size": total_size,
+                  "detected_type": media_type, "features": dict(zip(FEATURE_NAMES, features)),
+                  "entropy": features[1], "eligible_codecs": eligible,
+                  "byte_histogram": [counts.get(value, 0) for value in range(256)],
+                  "likely_precompressed_container": media_type in {
+                      "application/zip", "application/pdf", "image/png", "image/jpeg",
+                      "video/mp4", "video/webm", "video/ogg", "audio/flac"} or
+                      media_type.startswith("application/vnd.openxmlformats"),
+                  "experimental_neural_codecs": neural, "sampled_feature_bytes": len(data),
+                  "prediction": prediction,
+                  "prediction_warning": "large-file extrapolation from first 1 MiB" if total_size > MAX_IN_MEMORY else None,
+                  "model_status": "ready" if bundle is not None else "unavailable", "job_id": job_id}
+    except Exception:
+        jobs.finish(job_id, "failed")
+        raise
+    jobs.finish(job_id, "completed")
+    return result
 
 
 @app.post("/api/v1/predict")
@@ -222,48 +488,239 @@ def predict(request: Request, body: FeatureRequest):
 @app.post("/api/v1/recommend")
 async def recommend(request: Request, file: Annotated[UploadFile, File()],
                     preference: Annotated[str, Form()] = "size"):
-    data = await _read_upload(file)
+    job_id = _begin_job(request, "recommend")
     try:
-        return _bundle(request).predict(data, preference=preference)
+        with jobs.stage(job_id, "file_validation"):
+            sample, total_size = _sample_upload(file)
+            data = sample if total_size > MAX_IN_MEMORY else await _read_upload(file)
+        with jobs.stage(job_id, "feature_extraction", details={"sampled_bytes": len(data),
+                                                            "total_bytes": total_size}):
+            features = extract_features(data, total_size)
+        if total_size > MAX_IN_MEMORY:
+            eligible = tuple(sorted(STREAM_CODECS & set(codec_names())))
+        else:
+            eligible = tuple(_eligible(data, request.app.state.encoder_names))
+        bundle = _bundle(request)
+        if hasattr(bundle, "learned"):
+            result = await run_in_threadpool(bundle.predict_features, features,
+                                             preference=preference, eligible=eligible,
+                                             trace=_trace_job(job_id))
+        else:
+            with jobs.stage(job_id, "legacy_model_inference"):
+                result = await run_in_threadpool(bundle.predict, data, preference=preference)
+        result = {**result, "job_id": job_id}
+        if total_size > MAX_IN_MEMORY:
+            result.update(sampled_feature_bytes=len(data),
+                          prediction_warning="large-file extrapolation from first 1 MiB")
     except ValueError as exc:
+        jobs.finish(job_id, "failed")
         raise HTTPException(422, detail=str(exc)) from exc
+    except Exception:
+        jobs.finish(job_id, "failed")
+        raise
+    jobs.finish(job_id, "completed")
+    return result
 
 
 @app.post("/api/v1/compress")
 async def compress(request: Request, file: Annotated[UploadFile, File()],
-                   codec: Annotated[str, Form()] = "auto"):
+                   codec: Annotated[str, Form()] = "auto",
+                   mode: Annotated[str, Form()] = "ai_balanced",
+                   level: Annotated[int | None, Form()] = None,
+                   compare_zip: Annotated[bool, Form()] = False):
+    job_id = _begin_job(request, "compress")
+    try:
+        response = await _compress_impl(request, file, codec, mode, level, compare_zip, job_id)
+    except Exception:
+        jobs.finish(job_id, "failed")
+        raise
+    jobs.finish(job_id, "completed")
+    response.headers["X-Omni-Job-ID"] = job_id
+    return response
+
+
+async def _compress_impl(request: Request, file: UploadFile, codec: str, mode: str,
+                         level: int | None, compare_zip: bool, job_id: str):
+    if mode not in {"fast", "ai_balanced", "maximum", "manual"}:
+        raise HTTPException(422, detail="invalid compression mode")
+    manual = codec != "auto"
+    with jobs.stage(job_id, "file_validation"):
+        sample, upload_size = _sample_upload(file)
+        name = _filename(file)
+    with jobs.stage(job_id, "file_type_recognition") as stage_details:
+        media_type = _media_type(sample)
+        stage_details["detected_type"] = media_type
+    if upload_size > MAX_IN_MEMORY:
+        if mode == "maximum":
+            raise HTTPException(422, detail="maximum mode currently supports files up to 8 MiB")
+        prediction = None
+        selection_start = perf_counter_ns()
+        if codec == "auto":
+            if mode == "fast":
+                codec, level = ("zstd", 1) if "zstd" in codec_names() else ("gzip", 1)
+            else:
+                bundle = request.app.state.bundle
+                if bundle is not None:
+                    eligible = tuple(name for name in ("zstd", "gzip", "raw") if name in codec_names())
+                    with jobs.stage(job_id, "feature_extraction", details={"sampled_bytes": len(sample),
+                                                                        "total_bytes": upload_size}):
+                        features = extract_features(sample, upload_size)
+                    prediction = await run_in_threadpool(bundle.predict_features, features,
+                                                         eligible=eligible, trace=_trace_job(job_id))
+                    codec = prediction["recommended_codec"]
+                else:
+                    codec = "zstd" if "zstd" in codec_names() else "gzip"
+                level = 3 if codec == "zstd" else 6 if codec == "gzip" else None
+        jobs.record(job_id, "codec_selection", "completed",
+                    duration_ms=(perf_counter_ns() - selection_start) / 1e6,
+                    details={"codec": codec, "level": level, "mode": "manual" if manual else mode})
+        if codec not in STREAM_CODECS:
+            raise HTTPException(422, detail="codec does not support large-file streaming")
+        try:
+            archive, info, encode_ms, decode_ms = await run_in_threadpool(
+                _stream_result, file, name, codec, level, job_id)
+        except ArchiveError as exc:
+            raise HTTPException(422, detail=str(exc)) from exc
+        request.app.state.metrics["compression_requests"] += 1
+        chunk_count = (info.original_size + (1 << 20) - 1) // (1 << 20)
+        report = {"mode": "manual" if manual else mode,
+                  "selected_codec": info.codec, "level": level, "original_bytes": info.original_size,
+                  "archive_bytes": info.archive_size, "payload_bytes": info.payload_size,
+                  "metadata_overhead_bytes": info.archive_size - info.payload_size,
+                  "frame_overhead_bytes": chunk_count * 9,
+                  "compressed_chunk_bytes": info.payload_size - chunk_count * 9,
+                  "raw_chunk_count": info.raw_chunk_count, "chunk_count": chunk_count,
+                  "bytes_saved": info.original_size - info.archive_size,
+                  "reduction_percent": round(100 * (info.original_size - info.archive_size) / max(1, info.original_size), 3),
+                  "zip_archive_bytes": None, "zip_status": "not measured for streaming files",
+                  "prediction": prediction["predicted_archive_bytes"].get(codec) if prediction else None,
+                  "prediction_codec": codec if prediction else None,
+                  "prediction_warning": "large-file extrapolation from first 1 MiB" if prediction else None,
+                  "trials": [], "lossless_verified": True,
+                  "explanation": "chunked streaming; each 1 MiB block uses raw fallback if compression expands"}
+        return StreamingResponse(_chunks(archive), media_type="application/octet-stream",
+                                 headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.omni",
+                                          "Content-Length": str(info.archive_size),
+                                          "X-Omni-Codec": info.codec,
+                                          "X-Omni-Encode-Ms": f"{encode_ms:.3f}",
+                                          "X-Omni-Decode-Ms": f"{decode_ms:.3f}",
+                                          "X-Omni-Archive-Bytes": str(info.archive_size),
+                                          "X-Omni-Report": json.dumps(report, separators=(",", ":"))})
     data = await _read_upload(file)
-    name = _filename(file)
-    automatic = codec == "auto"
-    if codec == "auto":
-        codec = _bundle(request).predict(data)["recommended_codec"]
+    prediction = None
+    trials = []
+    skipped = []
+    selection_start = perf_counter_ns()
+    if not manual:
+        if mode == "fast":
+            codec, level = ("zstd", 1) if "zstd" in codec_names() else ("gzip", 1)
+        elif mode == "ai_balanced":
+            with jobs.stage(job_id, "feature_extraction", details={"sampled_bytes": len(data),
+                                                                "total_bytes": len(data)}):
+                features = extract_features(data)
+            prediction = await run_in_threadpool(
+                _bundle(request).predict_features, features,
+                eligible=tuple(_eligible(data, request.app.state.encoder_names)),
+                trace=_trace_job(job_id))
+            codec = prediction["recommended_codec"]
+        elif mode == "maximum":
+            codec = "raw"  # actual winner is set by maximize below
+        else:
+            raise HTTPException(422, detail="manual mode requires a codec")
     if codec not in _eligible(data, request.app.state.encoder_names):
         raise HTTPException(422, detail="codec is unknown or ineligible for this file")
+    neural_inspector = None
+    if codec.startswith("text_neural_"):
+        with jobs.stage(job_id, "neural_probability_sample"):
+            neural_inspector = await run_in_threadpool(_neural_inspection, codec, data)
+    if mode != "maximum" or manual:
+        jobs.record(job_id, "codec_selection", "completed",
+                    duration_ms=(perf_counter_ns() - selection_start) / 1e6,
+                    details={"codec": codec, "level": level, "mode": "manual" if manual else mode})
     try:
         encode_start = perf_counter_ns()
-        archive = pack(data, filename=name, codec=codec, raw_fallback=automatic)
+        with jobs.stage(job_id, "compression_and_archive_assembly", details={"requested_codec": codec}):
+            if not manual and mode == "maximum":
+                archive, info, trials, skipped = await run_in_threadpool(
+                    maximize, data, name, on_trial=lambda trial: jobs.record(
+                        job_id, "compression_trial", "completed",
+                        duration_ms=trial.encode_ms + trial.verification_ms,
+                        details=trial.__dict__))
+                jobs.record(job_id, "codec_selection", "completed",
+                            duration_ms=(perf_counter_ns() - selection_start) / 1e6,
+                            details={"codec": info.codec, "level": info.level,
+                                     "mode": "maximum", "trials_executed": len(trials)})
+            else:
+                archive = await run_in_threadpool(pack, data, filename=name, codec=codec, level=level,
+                                                   raw_fallback=not manual)
         encode_ms = (perf_counter_ns() - encode_start) / 1e6
         decode_start = perf_counter_ns()
-        restored, info = unpack(archive)
+        with jobs.stage(job_id, "decompression_and_integrity_verification"):
+            restored, info = await run_in_threadpool(unpack, archive)
         decode_ms = (perf_counter_ns() - decode_start) / 1e6
         if restored != data:
             raise ArchiveError("compression integrity check failed")
     except ArchiveError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
     request.app.state.metrics["compression_requests"] += 1
+    zipped = zip_bytes(data, name) if compare_zip else None
+    report = {"mode": "manual" if manual else mode, "selected_codec": info.codec,
+              "level": info.level, "original_bytes": len(data), "archive_bytes": len(archive),
+              "payload_bytes": info.payload_size,
+              "metadata_overhead_bytes": len(archive) - info.payload_size,
+              "frame_overhead_bytes": 0, "compressed_chunk_bytes": info.payload_size,
+              "raw_chunk_count": None, "chunk_count": None,
+              "bytes_saved": len(data) - len(archive),
+              "reduction_percent": round(100 * (len(data) - len(archive)) / max(1, len(data)), 3),
+              "zip_archive_bytes": zipped, "zip_status": "measured" if compare_zip else "not requested",
+              "prediction": prediction["predicted_archive_bytes"].get(codec) if prediction else None,
+              "prediction_codec": codec if prediction else None,
+              "trials": [trial.__dict__ for trial in trials], "skipped": skipped,
+              "neural_inspector": neural_inspector,
+              "shared_model_bytes": neural_inspector["shared_decoder_bytes"] if neural_inspector else 0,
+              "lossless_verified": True,
+              "explanation": "smallest complete measured archive among executed trials" if trials else
+                             "approved AI recommendation" if prediction else "selected codec with raw fallback"}
     return Response(archive, media_type="application/octet-stream",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.omni",
                              "X-Omni-Codec": info.codec,
                              "X-Omni-Encode-Ms": f"{encode_ms:.3f}",
                              "X-Omni-Decode-Ms": f"{decode_ms:.3f}",
-                             "X-Omni-Archive-Bytes": str(len(archive))})
+                             "X-Omni-Archive-Bytes": str(len(archive)),
+                             "X-Omni-Report": json.dumps(report, separators=(",", ":"))})
 
 
 @app.post("/api/v1/decompress")
-async def decompress(file: Annotated[UploadFile, File()]):
+async def decompress(request: Request, file: Annotated[UploadFile, File()]):
+    job_id = _begin_job(request, "decompress")
+    try:
+        response = await _decompress_impl(file, job_id)
+    except Exception:
+        jobs.finish(job_id, "failed")
+        raise
+    jobs.finish(job_id, "completed")
+    response.headers["X-Omni-Job-ID"] = job_id
+    return response
+
+
+async def _decompress_impl(file: UploadFile, job_id: str):
+    with jobs.stage(job_id, "archive_validation"):
+        streaming = _is_v3(file)
+    if streaming:
+        if file.size is not None and file.size > MAX_UPLOAD + MAX_HEADER + (MAX_FILE // (1 << 20)) * 9 + 13:
+            raise HTTPException(413, detail="archive exceeds limit")
+        try:
+            output, info = await run_in_threadpool(_stream_decode, file, job_id)
+        except ArchiveError as exc:
+            raise HTTPException(422, detail=str(exc)) from exc
+        return StreamingResponse(_chunks(output), media_type="application/octet-stream",
+                                 headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(info.filename)}",
+                                          "Content-Length": str(info.original_size),
+                                          "X-Omni-SHA256": info.original_sha256})
     archive = await _read_upload(file, MAX_PAYLOAD + MAX_HEADER + 13)
     try:
-        data, info = unpack(archive, max_output=MAX_OUTPUT)
+        with jobs.stage(job_id, "decompression_and_integrity_verification"):
+            data, info = await run_in_threadpool(unpack, archive, max_output=MAX_OUTPUT)
     except ArchiveError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
     return Response(data, media_type="application/octet-stream",
@@ -272,10 +729,33 @@ async def decompress(file: Annotated[UploadFile, File()]):
 
 
 @app.post("/api/v1/verify")
-async def verify(file: Annotated[UploadFile, File()]):
+async def verify(request: Request, file: Annotated[UploadFile, File()]):
+    job_id = _begin_job(request, "verify")
+    try:
+        result = await _verify_impl(file, job_id)
+    except Exception:
+        jobs.finish(job_id, "failed")
+        raise
+    jobs.finish(job_id, "completed")
+    return {**result, "job_id": job_id}
+
+
+async def _verify_impl(file: UploadFile, job_id: str):
+    with jobs.stage(job_id, "archive_validation"):
+        streaming = _is_v3(file)
+    if streaming:
+        if file.size is not None and file.size > MAX_UPLOAD + MAX_HEADER + (MAX_FILE // (1 << 20)) * 9 + 13:
+            raise HTTPException(413, detail="archive exceeds limit")
+        try:
+            output, info = await run_in_threadpool(_stream_decode, file, job_id)
+        except ArchiveError as exc:
+            raise HTTPException(422, detail=str(exc)) from exc
+        output.close()
+        return {"valid": True, "archive": asdict(info)}
     archive = await _read_upload(file, MAX_PAYLOAD + MAX_HEADER + 13)
     try:
-        _, info = unpack(archive, max_output=MAX_OUTPUT)
+        with jobs.stage(job_id, "decompression_and_integrity_verification"):
+            _, info = await run_in_threadpool(unpack, archive, max_output=MAX_OUTPUT)
     except ArchiveError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
     return {"valid": True, "archive": asdict(info)}
@@ -320,12 +800,18 @@ def experiments(request: Request):
     for identifier, filename in (("E12", "e12-prefect-reliability.json"),
                                  ("E13", "e13-decoder-recovery.json"),
                                  ("E14", "e14-service-latency.json"),
-                                 ("E15", "e15-neural-pilot.json")):
+                                 ("E15", "e15-neural-pilot.json"),
+                                 ("E16", "e16-practical.json")):
         path = report_path.with_name(filename)
         if path.is_file():
             candidate = json.loads(path.read_text(encoding="utf-8"))
             if candidate.get("model_sha256") == metadata["sha256"]:
                 published = {**(published or {}), identifier: candidate}
+    scalability = report_path.with_name("e16-scalability.json")
+    if published and "E16" in published and scalability.is_file():
+        measurements = json.loads(scalability.read_text(encoding="utf-8"))
+        if isinstance(measurements, list) and all(row.get("byte_exact") is True for row in measurements):
+            published["E16"]["scalability"] = measurements
     return {"model_sha256": metadata["sha256"],
             "source_partitions": metadata["source_partitions"],
             "validation_metrics": metadata["validation_metrics"],

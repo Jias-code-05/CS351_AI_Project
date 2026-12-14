@@ -12,6 +12,7 @@ __pycache__/
 .smoke/
 .test-*/
 .test-*.png
+.test-*.log
 *.egg-info/
 .env
 data/raw/

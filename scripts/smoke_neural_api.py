@@ -29,6 +29,14 @@ def main() -> None:
             response = client.post("/api/v1/compress", files={"file": ("sample.txt", source)},
                                    data={"codec": codec})
             response.raise_for_status()
+            report = json.loads(response.headers["X-Omni-Report"])
+            inspector = report["neural_inspector"]
+            assert inspector["model_sha256"] == "2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602"
+            assert len(inspector["diagnostic_samples"]) == 3
+            assert report["shared_model_bytes"] == 1_180_716
+            events = client.get(f"/api/v1/jobs/{response.headers['X-Omni-Job-ID']}").json()["events"]
+            assert any(event["stage"] == "neural_probability_sample" and
+                       event["status"] == "completed" for event in events)
             archive = response.content
             verified = client.post("/api/v1/verify", files={"file": ("sample.omni", archive)})
             verified.raise_for_status()

@@ -7,10 +7,11 @@ services:
     environment:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
-      OMNI_MAX_UPLOAD_BYTES: "${OMNI_MAX_UPLOAD_BYTES:-8388608}"
+      OMNI_MAX_UPLOAD_BYTES: "${OMNI_MAX_UPLOAD_BYTES:-268435456}"
       OMNI_MODEL_MANIFEST: "${OMNI_CONTAINER_MANIFEST:-}"
       OMNI_DECODER_DIR: "${OMNI_DECODER_DIR:-/models/decoders}"
       OMNI_EXPERIMENT_DIR: /experiments
+      OMNI_PREFECT_API_URL: http://prefect:4200/api
     volumes:
       - ./artifacts/registry:/models:ro
       - ./artifacts/experiments/report:/experiments:ro

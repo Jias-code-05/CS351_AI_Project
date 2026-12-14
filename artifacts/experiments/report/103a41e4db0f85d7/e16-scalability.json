@@ -1,0 +1,62 @@
+[
+    {
+        "archive_bytes":  33555072,
+        "byte_exact":  true,
+        "codec":  "zstd",
+        "decode_seconds":  0.10499000000072556,
+        "encode_seconds":  0.1432649999997011,
+        "original_bytes":  33554432,
+        "peak_process_rss_bytes":  29741056,
+        "peak_python_tracemalloc_bytes":  4605179,
+        "restored_sha256":  "9d83b506afcd6b659825bb80bf0d385f3199166e8cc17a825f8bb27efbf0a760",
+        "size_mib":  32,
+        "source":  ".test-stream\\high-entropy-256.bin",
+        "source_pattern":  "one random 1 MiB block repeated; independently encoded chunks",
+        "source_sha256":  "9d83b506afcd6b659825bb80bf0d385f3199166e8cc17a825f8bb27efbf0a760"
+    },
+    {
+        "archive_bytes":  67109792,
+        "byte_exact":  true,
+        "codec":  "zstd",
+        "decode_seconds":  0.20474889999968582,
+        "encode_seconds":  0.26259719999961817,
+        "original_bytes":  67108864,
+        "peak_process_rss_bytes":  29786112,
+        "peak_python_tracemalloc_bytes":  4605179,
+        "restored_sha256":  "1e363ec74d5f9de1ded566ad75f59b0163ac577deb8d8d1cb795892bf65d10cf",
+        "size_mib":  64,
+        "source":  ".test-stream\\high-entropy-256.bin",
+        "source_pattern":  "one random 1 MiB block repeated; independently encoded chunks",
+        "source_sha256":  "1e363ec74d5f9de1ded566ad75f59b0163ac577deb8d8d1cb795892bf65d10cf"
+    },
+    {
+        "archive_bytes":  134219237,
+        "byte_exact":  true,
+        "codec":  "zstd",
+        "decode_seconds":  0.42086420000032376,
+        "encode_seconds":  0.5100523000000976,
+        "original_bytes":  134217728,
+        "peak_process_rss_bytes":  29818880,
+        "peak_python_tracemalloc_bytes":  4605190,
+        "restored_sha256":  "2ed034d0aa6830b661784f25147eba13f2830f7f3c3085cb52388265f7641d74",
+        "size_mib":  128,
+        "source":  ".test-stream\\high-entropy-256.bin",
+        "source_pattern":  "one random 1 MiB block repeated; independently encoded chunks",
+        "source_sha256":  "2ed034d0aa6830b661784f25147eba13f2830f7f3c3085cb52388265f7641d74"
+    },
+    {
+        "archive_bytes":  268438117,
+        "byte_exact":  true,
+        "codec":  "zstd",
+        "decode_seconds":  0.8234172000002218,
+        "encode_seconds":  1.1097020999995948,
+        "original_bytes":  268435456,
+        "peak_process_rss_bytes":  29614080,
+        "peak_python_tracemalloc_bytes":  4605190,
+        "restored_sha256":  "bae08227a1b9ebd6396c759d8f86ca07ccde4149d5fd2423a469153520d9db6e",
+        "size_mib":  256,
+        "source":  ".test-stream\\high-entropy-256.bin",
+        "source_pattern":  "one random 1 MiB block repeated; independently encoded chunks",
+        "source_sha256":  "bae08227a1b9ebd6396c759d8f86ca07ccde4149d5fd2423a469153520d9db6e"
+    }
+]

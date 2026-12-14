@@ -39,6 +39,7 @@ class ArchiveInfo:
     model_id: str | None = None
     model_version: str | None = None
     model_sha256: str | None = None
+    raw_chunk_count: int | None = None
 
 
 def _safe_filename(filename: str) -> bool:

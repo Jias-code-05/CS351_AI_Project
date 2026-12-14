@@ -25,11 +25,12 @@ def main() -> None:
         plot = client.get("/api/v1/experiment-plots/e03-audio-signal.svg")
         analysis = client.post("/api/v1/analyze", files=upload)
         recommendation = client.post("/api/v1/recommend", files=upload)
+        job = client.get(f"/api/v1/jobs/{recommendation.json()['job_id']}")
         archive = client.post("/api/v1/compress", files=upload)
         archived = {"file": (source.name + ".omni", archive.content)}
         verification = client.post("/api/v1/verify", files=archived)
         restoration = client.post("/api/v1/decompress", files=archived)
-        responses = (ui, ready, experiments, plot, analysis, recommendation, archive,
+        responses = (ui, ready, experiments, plot, analysis, recommendation, job, archive,
                      verification, restoration)
         assert all(response.status_code == 200 for response in responses), [
             (response.status_code, response.text[:200]) for response in responses
@@ -38,6 +39,9 @@ def main() -> None:
         assert verification.json()["valid"]
         assert experiments.json()["quality_gate"]["status"] == "passed"
         assert experiments.json()["published_experiments"]["E03"]["test_audio_files"] == 10
+        stages = {event["stage"] for event in job.json()["events"] if event["status"] == "completed"}
+        assert {"feature_extraction", "pca_transform", "cluster_assignment", "classification",
+                "regression", "association_rules", "recommendation_ranking"}.issubset(stages)
         assert b"<svg" in plot.content
         print(json.dumps({"ui": ui.status_code, "ready": ready.status_code,
                           "experiments": experiments.status_code, "plot": plot.status_code,
@@ -45,7 +49,7 @@ def main() -> None:
                           "recommended": recommendation.json()["recommended_codec"],
                           "actual_codec": archive.headers["X-Omni-Codec"],
                           "byte_exact": True, "source_bytes": len(data),
-                          "archive_bytes": len(archive.content)}))
+                          "archive_bytes": len(archive.content), "job_stages": sorted(stages)}))
 
 
 if __name__ == "__main__":

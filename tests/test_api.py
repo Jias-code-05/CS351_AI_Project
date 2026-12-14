@@ -50,12 +50,67 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(restored.status_code, 200)
         self.assertEqual(restored.content, data)
 
+    def test_large_stream_archive_over_http(self):
+        data = bytes(range(256)) * (9 * 1024 * 1024 // 256 + 1)
+        analyzed = self.client.post("/api/v1/analyze", files={"file": ("large.bin", data)})
+        self.assertEqual(analyzed.status_code, 200)
+        self.assertEqual(analyzed.json()["size"], len(data))
+        self.assertEqual(analyzed.json()["sampled_feature_bytes"], 1 << 20)
+        compressed = self.client.post("/api/v1/compress", data={"codec": "gzip"},
+                                      files={"file": ("large.bin", data)})
+        self.assertEqual(compressed.status_code, 200, compressed.text[:300])
+        self.assertEqual(compressed.content[8], 3)
+        verified = self.client.post("/api/v1/verify", files={"file": ("large.omni", compressed.content)})
+        self.assertEqual(verified.status_code, 200, verified.text[:300])
+        restored = self.client.post("/api/v1/decompress", files={"file": ("large.omni", compressed.content)})
+        self.assertEqual(restored.status_code, 200, restored.text[:300])
+        self.assertEqual(restored.content, data)
+
+    def test_measured_maximum_and_zip_report(self):
+        import json
+        from uuid import uuid4
+
+        data = (b"Office-like independent compression trial\n" * 500)
+        job_id = str(uuid4())
+        response = self.client.post("/api/v1/compress",
+                                    data={"mode": "maximum", "compare_zip": "true"},
+                                    files={"file": ("document.txt", data)},
+                                    headers={"X-Omni-Job-ID": job_id})
+        self.assertEqual(response.status_code, 200, response.text[:300])
+        report = json.loads(response.headers["x-omni-report"])
+        self.assertEqual(report["mode"], "maximum")
+        self.assertEqual(report["archive_bytes"], len(response.content))
+        self.assertEqual(report["zip_status"], "measured")
+        self.assertGreater(report["zip_archive_bytes"], 0)
+        self.assertEqual(report["archive_bytes"], min(trial["archive_bytes"] for trial in report["trials"]))
+        events = self.client.get(f"/api/v1/jobs/{job_id}").json()
+        self.assertEqual(events["status"], "completed")
+        executed = [event for event in events["events"] if event["stage"] == "compression_trial"]
+        self.assertEqual(len(executed), len(report["trials"]))
+        self.assertTrue(all(event["duration_ms"] is not None for event in executed))
+        self.assertEqual(self.client.post("/api/v1/decompress",
+                         files={"file": ("document.omni", response.content)}).content, data)
+
     def test_video_signatures_are_recognized(self):
         from app.main import _media_type
 
         self.assertEqual(_media_type(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 16), "video/mp4")
         self.assertEqual(_media_type(b"OggS" + b"\x00" * 25 + b"\x80theora"), "video/ogg")
         self.assertEqual(_media_type(b"\x1a\x45\xdf\xa3" + b"\x00" * 16), "video/webm")
+
+    def test_office_signature_uses_zip_members_not_extension(self):
+        import io
+        import zipfile
+
+        from app.main import _media_type
+
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as office:
+            office.writestr("[Content_Types].xml", "<Types/>")
+            office.writestr("word/document.xml", "<document/>")
+        self.assertEqual(_media_type(output.getvalue()),
+                         "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        self.assertEqual(_media_type(b"PK\x03\x04junk"), "application/zip")
 
     def test_invalid_archive_and_missing_model_are_explicit(self):
         response = self.client.post("/api/v1/decompress", files={"file": ("bad.omni", b"invalid")})
@@ -76,6 +131,8 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
 
     def test_numeric_prediction_uses_trained_bundle(self):
+        from uuid import uuid4
+
         from datasets.manifest import inventory, split_sources
         from ml.pipeline import benchmark_sources, train_and_evaluate
 
@@ -92,6 +149,13 @@ class ApiTests(unittest.TestCase):
                 self.assertIn("recommended_codec", response.json())
                 self.assertIn("pca_coordinates", response.json())
                 self.assertIn("association_rules", response.json())
+                job_id = str(uuid4())
+                recommended = self.client.post("/api/v1/recommend", files={"file": (
+                    "new.txt", b"new media" * 100)}, headers={"X-Omni-Job-ID": job_id})
+                self.assertEqual(recommended.status_code, 200, recommended.text)
+                events = self.client.get(f"/api/v1/jobs/{job_id}").json()["events"]
+                stages = {event["stage"] for event in events if event["status"] == "completed"}
+                self.assertIn("legacy_model_inference", stages)
             finally:
                 self.client.app.state.bundle = None
 

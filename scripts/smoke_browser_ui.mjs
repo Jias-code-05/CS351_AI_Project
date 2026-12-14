@@ -40,7 +40,7 @@ async function waitFor(label, expression, timeout = 20000) {
 }
 async function clickAndWait(button, result, predicate) {
   await evaluate(`document.getElementById(${JSON.stringify(result)}).className = ''; document.getElementById(${JSON.stringify(button)}).click();`);
-  const value = await waitFor(button, `(() => { const e=document.getElementById(${JSON.stringify(result)}); return e.className ? { className:e.className, text:e.textContent } : null; })()`);
+  const value = await waitFor(button, `(() => { const e=document.getElementById(${JSON.stringify(result)}); return ['ok','error'].includes(e.className) ? { className:e.className, text:e.textContent } : null; })()`);
   if (value.className !== 'ok' || !predicate(value.text)) throw new Error(`${button}: ${value.text.slice(0, 400)}`);
   return value.text;
 }
@@ -70,15 +70,27 @@ try {
     if (message.error) callback.reject(new Error(message.error.message));
     else callback.resolve(message.result);
   });
-  await waitFor('ready UI', "document.getElementById('service')?.textContent.includes('Model ready')");
+  await command('Page.reload', { ignoreCache: true });
+  await waitFor('ready UI', "document.getElementById('mode') && document.getElementById('service')?.textContent.includes('Model ready')");
   await evaluate(`(() => { const input=document.getElementById('source'); const transfer=new DataTransfer(); transfer.items.add(new File(['OmniCompress browser interaction smoke.\\n'], 'browser-smoke.txt', {type:'text/plain'})); input.files=transfer.files; input.dispatchEvent(new Event('change', {bubbles:true})); })()`);
   const analysis = await clickAndWait('analyze', 'source-result', text => text.includes('eligible_codecs'));
   const recommendation = await clickAndWait('recommend', 'source-result', text => text.includes('recommended_codec'));
-  const compression = await clickAndWait('compress', 'source-result', text => text.includes('Archive downloaded:'));
+  const inferenceEvents = await evaluate("document.getElementById('job-events').textContent");
+  if (!['pca_transform', 'cluster_assignment', 'classification', 'regression',
+        'association_rules', 'recommendation_ranking'].every(stage => inferenceEvents.includes(stage))) {
+    throw new Error('live monitor lacks executed inference stages');
+  }
+  const compression = await clickAndWait('compress', 'source-result', text => text.includes('Archive ready:'));
+  const compressionEvents = await evaluate("document.getElementById('job-events').textContent");
+  if (!compressionEvents.includes('compression_and_archive_assembly') ||
+      !compressionEvents.includes('decompression_and_integrity_verification')) {
+    throw new Error('live monitor lacks executed compression and integrity stages');
+  }
   const verification = await clickAndWait('verify', 'archive-result', text => text.includes('original_sha256'));
   const restoration = await clickAndWait('restore', 'archive-result', text => text.includes('Verified and downloaded:'));
   const experiments = await clickAndWait('load-experiments', 'experiments-result', text => text.includes('model_sha256'));
-  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments }));
+  const workflows = await clickAndWait('load-workflows', 'workflow-result', text => text.includes('"status": "available"'));
+  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows }));
 } finally {
   ws?.close();
   child.kill();

@@ -1,0 +1,798 @@
+{
+  "experiment": "E16 practical compression",
+  "maximum_losses": 3,
+  "maximum_ties": 0,
+  "maximum_wins": 2,
+  "memory_note": "Python tracemalloc excludes native allocations",
+  "method": "complete archive bytes; one warm-process timing per codec",
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e",
+  "office_note": "derived OOXML DOCX from held-out public-domain book; user's Word file unavailable",
+  "runtime": "Windows-11-10.0.26300-SP0",
+  "sources": [
+    {
+      "ai_actual": {
+        "actual_codec": "bzip2",
+        "archive_bytes": 2128,
+        "byte_exact": true,
+        "decode_ms": 0.3022,
+        "encode_ms": 0.6901,
+        "metadata_overhead_bytes": 335,
+        "payload_bytes": 1793,
+        "peak_python_bytes": 4352855,
+        "requested_codec": "bzip2"
+      },
+      "ai_recommendation": "bzip2",
+      "evaluated_sha256": "e26afd5b57353862941b157f38a3ea8cb2865aea19d735e0fad38685d4e08092",
+      "family_id": "standardebooks:jane-austen_pride-and-prejudice",
+      "maximum_actual_trials": [
+        {
+          "archive_bytes": 4429,
+          "codec": "raw",
+          "encode_ms": 0.0283,
+          "level": null,
+          "verification_ms": 0.0388
+        },
+        {
+          "archive_bytes": 2260,
+          "codec": "zstd",
+          "encode_ms": 0.0859,
+          "level": 1,
+          "verification_ms": 0.3512
+        },
+        {
+          "archive_bytes": 2205,
+          "codec": "zstd",
+          "encode_ms": 0.1508,
+          "level": 9,
+          "verification_ms": 0.7575
+        },
+        {
+          "archive_bytes": 3052,
+          "codec": "gzip",
+          "encode_ms": 0.1138,
+          "level": 1,
+          "verification_ms": 0.5059
+        },
+        {
+          "archive_bytes": 2219,
+          "codec": "gzip",
+          "encode_ms": 0.1642,
+          "level": 9,
+          "verification_ms": 0.0646
+        },
+        {
+          "archive_bytes": 2125,
+          "codec": "bzip2",
+          "encode_ms": 0.5576,
+          "level": 9,
+          "verification_ms": 0.1863
+        },
+        {
+          "archive_bytes": 2355,
+          "codec": "lzma",
+          "encode_ms": 2.4318,
+          "level": 3,
+          "verification_ms": 0.3553
+        },
+        {
+          "archive_bytes": 2303,
+          "codec": "lzma",
+          "encode_ms": 4.7486,
+          "level": 6,
+          "verification_ms": 0.2864
+        }
+      ],
+      "maximum_archive_bytes": 2125,
+      "maximum_skipped": [],
+      "maximum_wins_zip": false,
+      "original_bytes": 4096,
+      "source_id": "books/jane-austen_pride-and-prejudice.txt:4KiB",
+      "source_sha256": "ff0292d6e50f58611bf0cad7b66bd54ddff505edb6b914aea285928816945c72",
+      "split": "validation",
+      "trials": [
+        {
+          "actual_codec": "raw",
+          "archive_bytes": 4429,
+          "byte_exact": true,
+          "decode_ms": 0.1359,
+          "encode_ms": 0.1381,
+          "metadata_overhead_bytes": 333,
+          "payload_bytes": 4096,
+          "peak_python_bytes": 10838,
+          "requested_codec": "raw"
+        },
+        {
+          "actual_codec": "gzip",
+          "archive_bytes": 2202,
+          "byte_exact": true,
+          "decode_ms": 0.1267,
+          "encode_ms": 0.2455,
+          "metadata_overhead_bytes": 334,
+          "payload_bytes": 1868,
+          "peak_python_bytes": 383113,
+          "requested_codec": "gzip"
+        },
+        {
+          "actual_codec": "bzip2",
+          "archive_bytes": 2128,
+          "byte_exact": true,
+          "decode_ms": 0.2645,
+          "encode_ms": 0.6626,
+          "metadata_overhead_bytes": 335,
+          "payload_bytes": 1793,
+          "peak_python_bytes": 4352855,
+          "requested_codec": "bzip2"
+        },
+        {
+          "actual_codec": "lzma",
+          "archive_bytes": 2358,
+          "byte_exact": true,
+          "decode_ms": 0.3979,
+          "encode_ms": 2.5988,
+          "metadata_overhead_bytes": 334,
+          "payload_bytes": 2024,
+          "peak_python_bytes": 32621922,
+          "requested_codec": "lzma"
+        },
+        {
+          "actual_codec": "zstd",
+          "archive_bytes": 2261,
+          "byte_exact": true,
+          "decode_ms": 0.5016,
+          "encode_ms": 0.1788,
+          "metadata_overhead_bytes": 334,
+          "payload_bytes": 1927,
+          "peak_python_bytes": 67115154,
+          "requested_codec": "zstd"
+        },
+        {
+          "actual_codec": "text_zero_647dcba09b37532e",
+          "archive_bytes": 2833,
+          "byte_exact": true,
+          "decode_ms": 455.163,
+          "encode_ms": 154.3871,
+          "metadata_overhead_bytes": 424,
+          "payload_bytes": 2409,
+          "peak_python_bytes": 64104,
+          "requested_codec": "text_zero_647dcba09b37532e"
+        },
+        {
+          "actual_codec": "text_bigram_952d71db7d2d84e3",
+          "archive_bytes": 2225,
+          "byte_exact": true,
+          "decode_ms": 427.3327,
+          "encode_ms": 157.0707,
+          "metadata_overhead_bytes": 428,
+          "payload_bytes": 1797,
+          "peak_python_bytes": 1878990,
+          "requested_codec": "text_bigram_952d71db7d2d84e3"
+        },
+        {
+          "actual_codec": "text_neural_2a228cbc2672e63e",
+          "archive_bytes": 2668,
+          "byte_exact": true,
+          "decode_ms": 2305.1413,
+          "encode_ms": 2176.7616,
+          "metadata_overhead_bytes": 432,
+          "payload_bytes": 2236,
+          "peak_python_bytes": 42741,
+          "requested_codec": "text_neural_2a228cbc2672e63e"
+        },
+        {
+          "actual_codec": "text_neural_adaptive_2a228cbc2672e63e",
+          "archive_bytes": 2290,
+          "byte_exact": true,
+          "decode_ms": 3775.1285,
+          "encode_ms": 3577.6823,
+          "metadata_overhead_bytes": 455,
+          "payload_bytes": 1835,
+          "peak_python_bytes": 711372,
+          "requested_codec": "text_neural_adaptive_2a228cbc2672e63e"
+        }
+      ],
+      "zip_archive_bytes": 1990,
+      "zip_trial": {
+        "archive_bytes": 1990,
+        "byte_exact": true,
+        "decode_ms": 0.1774,
+        "encode_ms": 0.3655,
+        "peak_python_bytes": 384308
+      }
+    },
+    {
+      "ai_actual": {
+        "actual_codec": "raw",
+        "archive_bytes": 27545,
+        "byte_exact": true,
+        "decode_ms": 0.1647,
+        "encode_ms": 6.2285,
+        "metadata_overhead_bytes": 336,
+        "payload_bytes": 27209,
+        "peak_python_bytes": 32647170,
+        "requested_codec": "lzma"
+      },
+      "ai_recommendation": "lzma",
+      "evaluated_sha256": "3c0184e8fe42b1579e3bbc842f7f0ac6cda6c9e9c6cc25b7c736dd960c62f799",
+      "family_id": "standardebooks:jane-austen_pride-and-prejudice",
+      "maximum_actual_trials": [
+        {
+          "archive_bytes": 27545,
+          "codec": "raw",
+          "encode_ms": 0.0481,
+          "level": null,
+          "verification_ms": 0.0576
+        },
+        {
+          "archive_bytes": 27553,
+          "codec": "zstd",
+          "encode_ms": 0.1433,
+          "level": 1,
+          "verification_ms": 0.3921
+        },
+        {
+          "archive_bytes": 27553,
+          "codec": "zstd",
+          "encode_ms": 0.1481,
+          "level": 9,
+          "verification_ms": 0.7649
+        },
+        {
+          "archive_bytes": 28860,
+          "codec": "gzip",
+          "encode_ms": 0.2967,
+          "level": 1,
+          "verification_ms": 0.5608
+        },
+        {
+          "archive_bytes": 27481,
+          "codec": "gzip",
+          "encode_ms": 0.4802,
+          "level": 9,
+          "verification_ms": 0.0967
+        },
+        {
+          "archive_bytes": 27942,
+          "codec": "bzip2",
+          "encode_ms": 3.4577,
+          "level": 9,
+          "verification_ms": 1.5107
+        },
+        {
+          "archive_bytes": 27606,
+          "codec": "lzma",
+          "encode_ms": 6.0173,
+          "level": 3,
+          "verification_ms": 0.2145
+        },
+        {
+          "archive_bytes": 27606,
+          "codec": "lzma",
+          "encode_ms": 8.4351,
+          "level": 6,
+          "verification_ms": 0.2124
+        }
+      ],
+      "maximum_archive_bytes": 27481,
+      "maximum_skipped": [],
+      "maximum_wins_zip": false,
+      "original_bytes": 27209,
+      "source_id": "books/jane-austen_pride-and-prejudice.txt:derived-docx",
+      "source_sha256": "ff0292d6e50f58611bf0cad7b66bd54ddff505edb6b914aea285928816945c72",
+      "split": "validation",
+      "trials": [
+        {
+          "actual_codec": "raw",
+          "archive_bytes": 27545,
+          "byte_exact": true,
+          "decode_ms": 0.1366,
+          "encode_ms": 0.145,
+          "metadata_overhead_bytes": 336,
+          "payload_bytes": 27209,
+          "peak_python_bytes": 56876,
+          "requested_codec": "raw"
+        },
+        {
+          "actual_codec": "gzip",
+          "archive_bytes": 27478,
+          "byte_exact": true,
+          "decode_ms": 0.1627,
+          "encode_ms": 0.7492,
+          "metadata_overhead_bytes": 337,
+          "payload_bytes": 27141,
+          "peak_python_bytes": 383113,
+          "requested_codec": "gzip"
+        },
+        {
+          "actual_codec": "bzip2",
+          "archive_bytes": 27945,
+          "byte_exact": true,
+          "decode_ms": 1.3076,
+          "encode_ms": 3.5138,
+          "metadata_overhead_bytes": 338,
+          "payload_bytes": 27607,
+          "peak_python_bytes": 4378669,
+          "requested_codec": "bzip2"
+        },
+        {
+          "actual_codec": "lzma",
+          "archive_bytes": 27609,
+          "byte_exact": true,
+          "decode_ms": 0.2961,
+          "encode_ms": 6.8903,
+          "metadata_overhead_bytes": 337,
+          "payload_bytes": 27272,
+          "peak_python_bytes": 32647170,
+          "requested_codec": "lzma"
+        },
+        {
+          "actual_codec": "zstd",
+          "archive_bytes": 27556,
+          "byte_exact": true,
+          "decode_ms": 0.4232,
+          "encode_ms": 0.2234,
+          "metadata_overhead_bytes": 337,
+          "payload_bytes": 27219,
+          "peak_python_bytes": 67165646,
+          "requested_codec": "zstd"
+        }
+      ],
+      "zip_archive_bytes": 27251,
+      "zip_trial": {
+        "archive_bytes": 27251,
+        "byte_exact": true,
+        "decode_ms": 0.2121,
+        "encode_ms": 0.6751,
+        "peak_python_bytes": 400778
+      }
+    },
+    {
+      "ai_actual": {
+        "actual_codec": "audio_persistence_a1aef1e71dfaa68b",
+        "archive_bytes": 9436,
+        "byte_exact": true,
+        "decode_ms": 19.617,
+        "encode_ms": 9.6804,
+        "metadata_overhead_bytes": 445,
+        "payload_bytes": 8991,
+        "peak_python_bytes": 404062,
+        "requested_codec": "audio_persistence_a1aef1e71dfaa68b"
+      },
+      "ai_recommendation": "audio_persistence_a1aef1e71dfaa68b",
+      "evaluated_sha256": "eea86018ce1730baaf7f5dd6ec88c1f727dd90203521a9115b489310a248ea05",
+      "family_id": "fsdd:speaker:jackson",
+      "maximum_actual_trials": [
+        {
+          "archive_bytes": 10679,
+          "codec": "raw",
+          "encode_ms": 0.0621,
+          "level": null,
+          "verification_ms": 0.0618
+        },
+        {
+          "archive_bytes": 10021,
+          "codec": "zstd",
+          "encode_ms": 0.0803,
+          "level": 1,
+          "verification_ms": 0.3685
+        },
+        {
+          "archive_bytes": 10021,
+          "codec": "zstd",
+          "encode_ms": 0.1036,
+          "level": 9,
+          "verification_ms": 0.7548
+        },
+        {
+          "archive_bytes": 11308,
+          "codec": "gzip",
+          "encode_ms": 0.1407,
+          "level": 1,
+          "verification_ms": 0.5112
+        },
+        {
+          "archive_bytes": 10045,
+          "codec": "gzip",
+          "encode_ms": 0.2146,
+          "level": 9,
+          "verification_ms": 0.0786
+        },
+        {
+          "archive_bytes": 10467,
+          "codec": "bzip2",
+          "encode_ms": 1.8248,
+          "level": 9,
+          "verification_ms": 0.5475
+        },
+        {
+          "archive_bytes": 9840,
+          "codec": "lzma",
+          "encode_ms": 3.5652,
+          "level": 3,
+          "verification_ms": 0.6574
+        },
+        {
+          "archive_bytes": 9764,
+          "codec": "lzma",
+          "encode_ms": 5.6694,
+          "level": 6,
+          "verification_ms": 0.6601
+        }
+      ],
+      "maximum_archive_bytes": 9764,
+      "maximum_skipped": [],
+      "maximum_wins_zip": true,
+      "original_bytes": 10340,
+      "source_id": "fsdd/0_jackson_0.wav",
+      "source_sha256": "eea86018ce1730baaf7f5dd6ec88c1f727dd90203521a9115b489310a248ea05",
+      "split": "test",
+      "trials": [
+        {
+          "actual_codec": "raw",
+          "archive_bytes": 10679,
+          "byte_exact": true,
+          "decode_ms": 0.1156,
+          "encode_ms": 0.1244,
+          "metadata_overhead_bytes": 339,
+          "payload_bytes": 10340,
+          "peak_python_bytes": 23094,
+          "requested_codec": "raw"
+        },
+        {
+          "actual_codec": "gzip",
+          "archive_bytes": 10022,
+          "byte_exact": true,
+          "decode_ms": 0.1524,
+          "encode_ms": 0.3664,
+          "metadata_overhead_bytes": 339,
+          "payload_bytes": 9683,
+          "peak_python_bytes": 383113,
+          "requested_codec": "gzip"
+        },
+        {
+          "actual_codec": "bzip2",
+          "archive_bytes": 10470,
+          "byte_exact": true,
+          "decode_ms": 0.6679,
+          "encode_ms": 1.9697,
+          "metadata_overhead_bytes": 341,
+          "payload_bytes": 10129,
+          "peak_python_bytes": 4361191,
+          "requested_codec": "bzip2"
+        },
+        {
+          "actual_codec": "lzma",
+          "archive_bytes": 9843,
+          "byte_exact": true,
+          "decode_ms": 0.7248,
+          "encode_ms": 3.5249,
+          "metadata_overhead_bytes": 339,
+          "payload_bytes": 9504,
+          "peak_python_bytes": 32629402,
+          "requested_codec": "lzma"
+        },
+        {
+          "actual_codec": "zstd",
+          "archive_bytes": 10024,
+          "byte_exact": true,
+          "decode_ms": 0.4202,
+          "encode_ms": 0.1525,
+          "metadata_overhead_bytes": 339,
+          "payload_bytes": 9685,
+          "peak_python_bytes": 67130371,
+          "requested_codec": "zstd"
+        },
+        {
+          "actual_codec": "audio_trained_e20759a1e24e5139",
+          "archive_bytes": 9284,
+          "byte_exact": true,
+          "decode_ms": 22.8433,
+          "encode_ms": 12.5545,
+          "metadata_overhead_bytes": 437,
+          "payload_bytes": 8847,
+          "peak_python_bytes": 404338,
+          "requested_codec": "audio_trained_e20759a1e24e5139"
+        }
+      ],
+      "zip_archive_bytes": 9819,
+      "zip_trial": {
+        "archive_bytes": 9819,
+        "byte_exact": true,
+        "decode_ms": 0.2028,
+        "encode_ms": 0.3803,
+        "peak_python_bytes": 384248
+      }
+    },
+    {
+      "ai_actual": {
+        "actual_codec": "gzip",
+        "archive_bytes": 509684,
+        "byte_exact": true,
+        "decode_ms": 1.709,
+        "encode_ms": 14.2263,
+        "metadata_overhead_bytes": 343,
+        "payload_bytes": 509341,
+        "peak_python_bytes": 2981955,
+        "requested_codec": "gzip"
+      },
+      "ai_recommendation": "gzip",
+      "evaluated_sha256": "cd3e7fbbd2499ddeef208a97fe3f1f3e8d53f9ae7edc63d492a5003503ad8077",
+      "family_id": "gb82:dog-lossless",
+      "maximum_actual_trials": [
+        {
+          "archive_bytes": 510156,
+          "codec": "raw",
+          "encode_ms": 0.5904,
+          "level": null,
+          "verification_ms": 0.6017
+        },
+        {
+          "archive_bytes": 510175,
+          "codec": "zstd",
+          "encode_ms": 1.1027,
+          "level": 1,
+          "verification_ms": 1.428
+        },
+        {
+          "archive_bytes": 510175,
+          "codec": "zstd",
+          "encode_ms": 2.6753,
+          "level": 9,
+          "verification_ms": 1.7212
+        },
+        {
+          "archive_bytes": 538597,
+          "codec": "gzip",
+          "encode_ms": 7.2735,
+          "level": 1,
+          "verification_ms": 2.6715
+        },
+        {
+          "archive_bytes": 509722,
+          "codec": "gzip",
+          "encode_ms": 12.0948,
+          "level": 9,
+          "verification_ms": 1.7268
+        },
+        {
+          "archive_bytes": 509920,
+          "codec": "bzip2",
+          "encode_ms": 50.3854,
+          "level": 9,
+          "verification_ms": 24.8001
+        },
+        {
+          "archive_bytes": 509728,
+          "codec": "lzma",
+          "encode_ms": 92.2371,
+          "level": 3,
+          "verification_ms": 7.3021
+        },
+        {
+          "archive_bytes": 509536,
+          "codec": "lzma",
+          "encode_ms": 99.3046,
+          "level": 6,
+          "verification_ms": 18.3695
+        }
+      ],
+      "maximum_archive_bytes": 509536,
+      "maximum_skipped": [],
+      "maximum_wins_zip": false,
+      "original_bytes": 509814,
+      "source_id": "images/gb82/dog-lossless.png",
+      "source_sha256": "cd3e7fbbd2499ddeef208a97fe3f1f3e8d53f9ae7edc63d492a5003503ad8077",
+      "split": "test",
+      "trials": [
+        {
+          "actual_codec": "raw",
+          "archive_bytes": 510156,
+          "byte_exact": true,
+          "decode_ms": 0.8062,
+          "encode_ms": 0.7762,
+          "metadata_overhead_bytes": 342,
+          "payload_bytes": 509814,
+          "peak_python_bytes": 1022096,
+          "requested_codec": "raw"
+        },
+        {
+          "actual_codec": "gzip",
+          "archive_bytes": 509684,
+          "byte_exact": true,
+          "decode_ms": 1.9868,
+          "encode_ms": 16.0397,
+          "metadata_overhead_bytes": 343,
+          "payload_bytes": 509341,
+          "peak_python_bytes": 2981795,
+          "requested_codec": "gzip"
+        },
+        {
+          "actual_codec": "bzip2",
+          "archive_bytes": 510357,
+          "byte_exact": true,
+          "decode_ms": 24.2086,
+          "encode_ms": 65.9853,
+          "metadata_overhead_bytes": 344,
+          "payload_bytes": 510013,
+          "peak_python_bytes": 6227207,
+          "requested_codec": "bzip2"
+        },
+        {
+          "actual_codec": "lzma",
+          "archive_bytes": 509731,
+          "byte_exact": true,
+          "decode_ms": 7.3109,
+          "encode_ms": 91.6056,
+          "metadata_overhead_bytes": 343,
+          "payload_bytes": 509388,
+          "peak_python_bytes": 34505697,
+          "requested_codec": "lzma"
+        },
+        {
+          "actual_codec": "zstd",
+          "archive_bytes": 510178,
+          "byte_exact": true,
+          "decode_ms": 1.5508,
+          "encode_ms": 1.2952,
+          "metadata_overhead_bytes": 343,
+          "payload_bytes": 509835,
+          "peak_python_bytes": 68261874,
+          "requested_codec": "zstd"
+        }
+      ],
+      "zip_archive_bytes": 509494,
+      "zip_trial": {
+        "archive_bytes": 509494,
+        "byte_exact": true,
+        "decode_ms": 1.3123,
+        "encode_ms": 12.5564,
+        "peak_python_bytes": 2982403
+      }
+    },
+    {
+      "ai_actual": {
+        "actual_codec": "gzip",
+        "archive_bytes": 848124,
+        "byte_exact": true,
+        "decode_ms": 3.7914,
+        "encode_ms": 25.2279,
+        "metadata_overhead_bytes": 355,
+        "payload_bytes": 847769,
+        "peak_python_bytes": 4001204,
+        "requested_codec": "gzip"
+      },
+      "ai_recommendation": "gzip",
+      "evaluated_sha256": "7cc82f5d4064f9d373aa4a618cae0027cdab5c0ba016d94826367fdb1e0f8ee8",
+      "family_id": "blender:tears-of-steel",
+      "maximum_actual_trials": [
+        {
+          "archive_bytes": 852749,
+          "codec": "raw",
+          "encode_ms": 0.9839,
+          "level": null,
+          "verification_ms": 0.9451
+        },
+        {
+          "archive_bytes": 852778,
+          "codec": "zstd",
+          "encode_ms": 2.3436,
+          "level": 1,
+          "verification_ms": 2.7895
+        },
+        {
+          "archive_bytes": 852777,
+          "codec": "zstd",
+          "encode_ms": 15.9907,
+          "level": 9,
+          "verification_ms": 4.0064
+        },
+        {
+          "archive_bytes": 891480,
+          "codec": "gzip",
+          "encode_ms": 12.8091,
+          "level": 1,
+          "verification_ms": 4.0085
+        },
+        {
+          "archive_bytes": 848276,
+          "codec": "gzip",
+          "encode_ms": 20.6969,
+          "level": 9,
+          "verification_ms": 3.7268
+        },
+        {
+          "archive_bytes": 847804,
+          "codec": "bzip2",
+          "encode_ms": 88.3043,
+          "level": 9,
+          "verification_ms": 46.7862
+        },
+        {
+          "archive_bytes": 852672,
+          "codec": "lzma",
+          "encode_ms": 163.1572,
+          "level": 3,
+          "verification_ms": 8.2756
+        },
+        {
+          "archive_bytes": 852004,
+          "codec": "lzma",
+          "encode_ms": 168.6782,
+          "level": 6,
+          "verification_ms": 21.1066
+        }
+      ],
+      "maximum_archive_bytes": 847804,
+      "maximum_skipped": [],
+      "maximum_wins_zip": true,
+      "original_bytes": 852395,
+      "source_id": "videos/tears-of-steel-vp9-clip.webm",
+      "source_sha256": "7cc82f5d4064f9d373aa4a618cae0027cdab5c0ba016d94826367fdb1e0f8ee8",
+      "split": "test",
+      "trials": [
+        {
+          "actual_codec": "raw",
+          "archive_bytes": 852749,
+          "byte_exact": true,
+          "decode_ms": 1.1091,
+          "encode_ms": 1.0489,
+          "metadata_overhead_bytes": 354,
+          "payload_bytes": 852395,
+          "peak_python_bytes": 1707232,
+          "requested_codec": "raw"
+        },
+        {
+          "actual_codec": "gzip",
+          "archive_bytes": 848124,
+          "byte_exact": true,
+          "decode_ms": 3.957,
+          "encode_ms": 24.848,
+          "metadata_overhead_bytes": 355,
+          "payload_bytes": 847769,
+          "peak_python_bytes": 4001416,
+          "requested_codec": "gzip"
+        },
+        {
+          "actual_codec": "bzip2",
+          "archive_bytes": 848779,
+          "byte_exact": true,
+          "decode_ms": 40.8182,
+          "encode_ms": 84.9977,
+          "metadata_overhead_bytes": 356,
+          "payload_bytes": 848423,
+          "peak_python_bytes": 6225754,
+          "requested_codec": "bzip2"
+        },
+        {
+          "actual_codec": "lzma",
+          "archive_bytes": 852675,
+          "byte_exact": true,
+          "decode_ms": 8.4441,
+          "encode_ms": 161.5498,
+          "metadata_overhead_bytes": 355,
+          "payload_bytes": 852320,
+          "peak_python_bytes": 34848629,
+          "requested_codec": "lzma"
+        },
+        {
+          "actual_codec": "zstd",
+          "archive_bytes": 852780,
+          "byte_exact": true,
+          "decode_ms": 2.5257,
+          "encode_ms": 3.3786,
+          "metadata_overhead_bytes": 355,
+          "payload_bytes": 852425,
+          "peak_python_bytes": 68947213,
+          "requested_codec": "zstd"
+        }
+      ],
+      "zip_archive_bytes": 848060,
+      "zip_trial": {
+        "archive_bytes": 848060,
+        "byte_exact": true,
+        "decode_ms": 2.8368,
+        "encode_ms": 20.688,
+        "peak_python_bytes": 4002096
+      }
+    }
+  ]
+}

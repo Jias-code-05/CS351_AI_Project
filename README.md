@@ -1,5 +1,7 @@
 # OmniCompress AI
 
+**Phase 4.5 local checkpoint:** The API now accepts up to 256 MiB uploads by default and uses a bounded version 3 chunk archive above 8 MiB. Historical v1/v2 decoding and approved learned models remain. Fast, AI-balanced, manual and measured maximum modes are exposed; maximum currently supports files up to 8 MiB. The result panel shows actual archive bytes, overhead, savings, codec, timing, trials and ZIP size only when measured. A live monitor polls bounded backend job events for actual inference, compression and integrity stages; the separate training panel reads real Prefect run/task states. Direct 32/64/128/256 MiB byte-exact stress checks and a real 32 MiB Linux HTTP archive/restore passed. E16 compared five held-out or derived sources: maximum Omni beat ZIP twice and lost three times. See [E16 raw results](artifacts/experiments/report/103a41e4db0f85d7/e16-practical.json). The user's Word document was not supplied, so its codec and precise loss cause remain unknown. Large-file maximum trials, aggregate temporary-disk control, richer audio visualization and external CI/deployment evidence are unfinished. Overall academic verdict remains **NOT PASSING**.
+
 **CS351 domain:** Entertainment & Media. This is a CPU-first lossless archive and ML engineering project. A real 186-file multimedia pilot has run locally, but the project is **not yet a complete academic submission**. See [AUDIT_REPORT.md](AUDIT_REPORT.md) and [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md).
 
 ## What currently works
