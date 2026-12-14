@@ -51,11 +51,21 @@ class UploadLimitMiddleware:
 
     def __init__(self, application, limit: int = MAX_UPLOAD + 2 * 1024 * 1024):
         self.application, self.limit = application, limit
+        self.slots = BoundedSemaphore(2)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope.get("path") not in _upload_paths:
             await self.application(scope, receive, send)
             return
+        if not self.slots.acquire(blocking=False):
+            await Response("upload capacity is busy", status_code=503)(scope, receive, send)
+            return
+        try:
+            await self._bounded_call(scope, receive, send)
+        finally:
+            self.slots.release()
+
+    async def _bounded_call(self, scope, receive, send):
         headers = dict(scope.get("headers", []))
         try:
             declared = int(headers.get(b"content-length", b"0"))

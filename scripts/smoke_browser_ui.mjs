@@ -90,7 +90,38 @@ try {
   const restoration = await clickAndWait('restore', 'archive-result', text => text.includes('Verified and downloaded:'));
   const experiments = await clickAndWait('load-experiments', 'experiments-result', text => text.includes('model_sha256'));
   const workflows = await clickAndWait('load-workflows', 'workflow-result', text => text.includes('"status": "available"'));
-  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows }));
+  await evaluate(`(() => {
+    window.__savedBytes = 0;
+    Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: async () => ({
+      createWritable: async () => ({
+        write: async chunk => { window.__savedBytes += chunk.byteLength; },
+        close: async () => {}, abort: async () => {},
+      }),
+    }) });
+    const input = document.getElementById('source');
+    const transfer = new DataTransfer();
+    const bytes = new Uint8Array(9 * 1024 * 1024);
+    let state = 351;
+    for (let index = 0; index < bytes.length; index++) {
+      state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+      bytes[index] = state & 255;
+    }
+    transfer.items.add(new File([bytes], 'browser-large.bin'));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('mode').value = 'fast';
+  })()`);
+  const large = await clickAndWait('compress', 'source-result', text => text.includes('Archive ready: browser-large.bin.omni'));
+  const largeState = await evaluate(`({ saved: window.__savedBytes,
+    archive: document.getElementById('archive-result').textContent,
+    stages: document.getElementById('job-events').textContent })`);
+  const match = large.match(/Size: (\d+) bytes/);
+  if (!match || largeState.saved !== Number(match[1]) ||
+      !largeState.archive.includes('Select it below') ||
+      !largeState.stages.includes('compression_progress')) {
+    throw new Error(`large browser stream mismatch: ${JSON.stringify(largeState).slice(0, 400)}`);
+  }
+  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows, large_streamed_save_bytes: largeState.saved }));
 } finally {
   ws?.close();
   child.kill();

@@ -1,3 +1,4 @@
+import asyncio
 import io
 import json
 import struct
@@ -75,6 +76,43 @@ class UploadBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 await middleware({**scope, "headers": headers}, receive, send)
                 self.assertEqual(events[0]["status"], 413)
                 self.assertEqual(sent, not headers)
+
+    async def test_only_two_upload_bodies_are_admitted_at_once(self):
+        from app.main import UploadLimitMiddleware
+
+        entered = 0
+        both_entered = asyncio.Event()
+        release = asyncio.Event()
+
+        async def hold(scope, receive, send):
+            nonlocal entered
+            entered += 1
+            if entered == 2:
+                both_entered.set()
+            await release.wait()
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+
+        middleware = UploadLimitMiddleware(hold, limit=4)
+        scope = {"type": "http", "method": "POST", "path": "/api/v1/compress", "headers": []}
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        first, second, third = [], [], []
+
+        async def capture(output):
+            async def send(event):
+                output.append(event)
+            await middleware(scope, receive, send)
+
+        tasks = [asyncio.create_task(capture(first)), asyncio.create_task(capture(second))]
+        await asyncio.wait_for(both_entered.wait(), timeout=2)
+        await capture(third)
+        self.assertEqual(third[0]["status"], 503)
+        release.set()
+        await asyncio.gather(*tasks)
+        self.assertEqual([first[0]["status"], second[0]["status"]], [200, 200])
 
 
 if __name__ == "__main__":
