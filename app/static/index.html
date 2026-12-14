@@ -28,7 +28,7 @@
       <label for="source">Choose a file (up to 256 MiB locally)</label>
       <input id="source" type="file">
       <label for="mode">Compression mode</label>
-      <select id="mode"><option value="ai_balanced">AI balanced</option><option value="fast">Fast</option><option value="maximum">Maximum, measured trials (up to 8 MiB)</option><option value="manual">Manual or experimental</option></select>
+      <select id="mode"><option value="ai_balanced">AI balanced</option><option value="fast">Fast</option><option value="maximum">Maximum, measured shortlist</option><option value="manual">Manual or experimental</option></select>
       <label><input id="compare-zip" type="checkbox"> Measure standard ZIP for files up to 8 MiB</label>
       <label for="preference">Recommendation preference</label>
       <select id="preference"><option value="size">Smaller archive</option><option value="speed">Faster encoding</option><option value="balanced">Balanced</option></select>
@@ -198,7 +198,6 @@
     $('compress').addEventListener('click', () => run($('source-result'), async () => {
       const source = sourceFile();
       const mode = $('mode').value;
-      if (source.size > 8 * 1024 * 1024 && mode === 'maximum') throw new Error('Maximum mode currently supports files up to 8 MiB.');
       const codec = mode === 'manual' ? $('codec').value : 'auto';
       const saveHandle = source.size > 8 * 1024 * 1024 && window.showSaveFilePicker ?
         await window.showSaveFilePicker({ suggestedName: `${source.name}.omni` }) : null;

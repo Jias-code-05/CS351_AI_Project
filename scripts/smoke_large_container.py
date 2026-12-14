@@ -21,11 +21,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--size-mib", type=int, default=32)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--mode", choices=("fast", "maximum"), default="fast")
     args = parser.parse_args()
     root = Path(".test-stream")
     source = root / f"high-entropy-{args.size_mib}.bin"
-    archive = root / f"high-entropy-{args.size_mib}.omni"
-    restored = root / f"high-entropy-{args.size_mib}.restored"
+    archive = root / f"high-entropy-{args.size_mib}-{args.mode}.omni"
+    restored = root / f"high-entropy-{args.size_mib}-{args.mode}.restored"
     size = args.size_mib << 20
     if not source.exists():
         with (root / "high-entropy-256.bin").open("rb") as original, source.open("xb") as target:
@@ -43,7 +44,7 @@ def main() -> None:
             raise RuntimeError("API model is not ready")
         start = perf_counter()
         with source.open("rb") as upload, client.stream("POST", f"{args.base_url}/api/v1/compress",
-                data={"mode": "fast"}, files={"file": (source.name, upload)}) as response:
+                data={"mode": args.mode}, files={"file": (source.name, upload)}) as response:
             response.raise_for_status()
             report = json.loads(response.headers["x-omni-report"])
             job_id = response.headers["x-omni-job-id"]

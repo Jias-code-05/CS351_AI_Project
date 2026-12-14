@@ -66,6 +66,20 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(restored.status_code, 200, restored.text[:300])
         self.assertEqual(restored.content, data)
 
+    def test_large_maximum_measures_streaming_candidates(self):
+        import json
+
+        data = bytes(range(256)) * (9 * 1024 * 1024 // 256 + 1)
+        compressed = self.client.post("/api/v1/compress", data={"mode": "maximum"},
+                                      files={"file": ("large-max.bin", data)})
+        self.assertEqual(compressed.status_code, 200, compressed.text[:300])
+        report = json.loads(compressed.headers["x-omni-report"])
+        self.assertEqual(report["mode"], "maximum")
+        self.assertGreaterEqual(len(report["trials"]), 2)
+        self.assertEqual(report["archive_bytes"], min(item["archive_bytes"] for item in report["trials"]))
+        self.assertEqual(self.client.post("/api/v1/decompress", files={
+            "file": ("large-max.omni", compressed.content)}).content, data)
+
     def test_measured_maximum_and_zip_report(self):
         import json
         from uuid import uuid4

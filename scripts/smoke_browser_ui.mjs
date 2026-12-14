@@ -121,7 +121,13 @@ try {
       !largeState.stages.includes('compression_progress')) {
     throw new Error(`large browser stream mismatch: ${JSON.stringify(largeState).slice(0, 400)}`);
   }
-  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows, large_streamed_save_bytes: largeState.saved }));
+  await evaluate("document.getElementById('mode').value = 'maximum'");
+  const maximum = await clickAndWait('compress', 'source-result', text => text.includes('Archive ready: browser-large.bin.omni'));
+  const maxReport = await evaluate("document.getElementById('compression-report').textContent");
+  if (!maxReport.includes('Mode: maximum') || !maxReport.includes('Measured trials:')) {
+    throw new Error('large-file maximum mode did not show measured trials');
+  }
+  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows, large_streamed_save_bytes: largeState.saved, large_maximum: !!maximum }));
 } finally {
   ws?.close();
   child.kill();

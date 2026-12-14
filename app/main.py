@@ -301,6 +301,85 @@ def _stream_result(file: UploadFile, filename: str, codec: str, level: int | Non
         _stream_slots.release()
 
 
+def _stream_maximize(file: UploadFile, filename: str, size: int, job_id: str):
+    """Measure complete v3 archives from a bounded traditional-codec shortlist."""
+    if not _stream_slots.acquire(blocking=False):
+        raise HTTPException(503, detail="streaming capacity is busy")
+    available = set(codec_names())
+    shortlist = [("raw", None), ("zstd", 1), ("zstd", 9), ("gzip", 9)]
+    if size <= 32 * 1024 * 1024:
+        shortlist += [("bzip2", 9), ("lzma", 3)]
+    shortlist = [(codec, level) for codec, level in shortlist if codec in available]
+    skipped = ([] if size <= 32 * 1024 * 1024 else
+               ["bzip2:9 and lzma:3 omitted above 32 MiB by shortlist policy"])
+    trials = []
+    best_archive = None
+    best_info = None
+    best_verify_ms = 0.0
+    start = perf_counter_ns()
+    budget_ms = 30_000.0
+    try:
+        for codec, level in shortlist:
+            if trials and (perf_counter_ns() - start) / 1e6 >= budget_ms:
+                skipped.append(f"{codec}:{level} inter-trial time budget")
+                continue
+            candidate = SpooledTemporaryFile(max_size=1 << 20)  # noqa: SIM115 - winner retained
+            checked = SpooledTemporaryFile(max_size=1 << 20)  # noqa: SIM115 - closed after trial
+            try:
+                file.file.seek(0)
+                attempt = perf_counter_ns()
+
+                def progress(bytes_done: int, chunks: int, raw_chunks: int, candidate_name=codec):
+                    interval = max(8, (size // (1 << 20)) // 8)
+                    if chunks % interval == 0 or bytes_done == size:
+                        jobs.record(job_id, "compression_progress", "running",
+                                    details={"candidate": candidate_name, "bytes_completed": bytes_done,
+                                             "total_bytes": size, "raw_chunks": raw_chunks})
+
+                info = pack_stream(file.file, candidate, filename=filename, codec=codec,
+                                   level=level, max_input=MAX_UPLOAD, progress=progress)
+                encode_ms = (perf_counter_ns() - attempt) / 1e6
+                candidate.seek(0)
+                verify_start = perf_counter_ns()
+                verified = unpack_stream(candidate, checked, max_output=MAX_UPLOAD)
+                verify_ms = (perf_counter_ns() - verify_start) / 1e6
+                if info != verified:
+                    raise ArchiveError("streaming trial reconstruction mismatch")
+                trial = {"codec": codec, "level": level, "archive_bytes": info.archive_size,
+                         "encode_ms": encode_ms, "verification_ms": verify_ms,
+                         "raw_chunk_count": info.raw_chunk_count}
+                trials.append(trial)
+                jobs.record(job_id, "compression_trial", "completed",
+                            duration_ms=encode_ms + verify_ms, details=trial)
+                if best_info is None or info.archive_size < best_info.archive_size:
+                    if best_archive is not None:
+                        best_archive.close()
+                    best_archive, best_info, best_verify_ms = candidate, info, verify_ms
+                    candidate = None
+            except (ArchiveError, CodecError, ValueError) as exc:
+                skipped.append(f"{codec}:{level} failed: {type(exc).__name__}")
+                jobs.record(job_id, "compression_trial", "failed",
+                            details={"codec": codec, "level": level, "error_type": type(exc).__name__})
+            finally:
+                checked.close()
+                if candidate is not None:
+                    candidate.close()
+        if best_archive is None:
+            raise ArchiveError("no streaming compression trial succeeded")
+        best_archive.seek(0)
+        jobs.record(job_id, "codec_selection", "completed",
+                    duration_ms=(perf_counter_ns() - start) / 1e6,
+                    details={"codec": best_info.codec, "level": best_info.level,
+                             "mode": "maximum", "trials_executed": len(trials)})
+        return best_archive, best_info, (perf_counter_ns() - start) / 1e6, best_verify_ms, trials, skipped
+    except Exception:
+        if best_archive is not None:
+            best_archive.close()
+        raise
+    finally:
+        _stream_slots.release()
+
+
 def _stream_decode(file: UploadFile, job_id: str):
     if not _stream_slots.acquire(blocking=False):
         raise HTTPException(503, detail="streaming capacity is busy")
@@ -561,11 +640,13 @@ async def _compress_impl(request: Request, file: UploadFile, codec: str, mode: s
         media_type = _media_type(sample)
         stage_details["detected_type"] = media_type
     if upload_size > MAX_IN_MEMORY:
-        if mode == "maximum":
-            raise HTTPException(422, detail="maximum mode currently supports files up to 8 MiB")
         prediction = None
+        stream_trials = []
+        stream_skipped = []
         selection_start = perf_counter_ns()
-        if codec == "auto":
+        if not manual and mode == "maximum":
+            codec = "raw"  # selected after actual measured trials
+        elif codec == "auto":
             if mode == "fast":
                 codec, level = ("zstd", 1) if "zstd" in codec_names() else ("gzip", 1)
             else:
@@ -581,20 +662,25 @@ async def _compress_impl(request: Request, file: UploadFile, codec: str, mode: s
                 else:
                     codec = "zstd" if "zstd" in codec_names() else "gzip"
                 level = 3 if codec == "zstd" else 6 if codec == "gzip" else None
-        jobs.record(job_id, "codec_selection", "completed",
-                    duration_ms=(perf_counter_ns() - selection_start) / 1e6,
-                    details={"codec": codec, "level": level, "mode": "manual" if manual else mode})
+        if mode != "maximum" or manual:
+            jobs.record(job_id, "codec_selection", "completed",
+                        duration_ms=(perf_counter_ns() - selection_start) / 1e6,
+                        details={"codec": codec, "level": level, "mode": "manual" if manual else mode})
         if codec not in STREAM_CODECS:
             raise HTTPException(422, detail="codec does not support large-file streaming")
         try:
-            archive, info, encode_ms, decode_ms = await run_in_threadpool(
-                _stream_result, file, name, codec, level, job_id)
+            if not manual and mode == "maximum":
+                archive, info, encode_ms, decode_ms, stream_trials, stream_skipped = await run_in_threadpool(
+                    _stream_maximize, file, name, upload_size, job_id)
+            else:
+                archive, info, encode_ms, decode_ms = await run_in_threadpool(
+                    _stream_result, file, name, codec, level, job_id)
         except ArchiveError as exc:
             raise HTTPException(422, detail=str(exc)) from exc
         request.app.state.metrics["compression_requests"] += 1
         chunk_count = (info.original_size + (1 << 20) - 1) // (1 << 20)
         report = {"mode": "manual" if manual else mode,
-                  "selected_codec": info.codec, "level": level, "original_bytes": info.original_size,
+                  "selected_codec": info.codec, "level": info.level, "original_bytes": info.original_size,
                   "archive_bytes": info.archive_size, "payload_bytes": info.payload_size,
                   "metadata_overhead_bytes": info.archive_size - info.payload_size,
                   "frame_overhead_bytes": chunk_count * 9,
@@ -606,8 +692,11 @@ async def _compress_impl(request: Request, file: UploadFile, codec: str, mode: s
                   "prediction": prediction["predicted_archive_bytes"].get(codec) if prediction else None,
                   "prediction_codec": codec if prediction else None,
                   "prediction_warning": "large-file extrapolation from first 1 MiB" if prediction else None,
-                  "trials": [], "lossless_verified": True,
-                  "explanation": "chunked streaming; each 1 MiB block uses raw fallback if compression expands"}
+                  "trials": stream_trials, "skipped": stream_skipped,
+                  "lossless_verified": True,
+                  "explanation": ("smallest complete archive among measured streaming trials"
+                                  if stream_trials else
+                                  "chunked streaming; each 1 MiB block uses raw fallback if compression expands")}
         return StreamingResponse(_chunks(archive), media_type="application/octet-stream",
                                  headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.omni",
                                           "Content-Length": str(info.archive_size),
