@@ -14,7 +14,7 @@ Priority is correctness and mandatory coverage. GPU training remains optional; D
 1. Preserve the approved `103a41e4...` model and 629-row benchmark evidence while integrating the teammate's fixed/adaptive neural codecs as separately versioned, manually selectable experimental options. The original ZIP and SHA-256 verified model remain immutable; no automatic recommender promotion has occurred.
 2. Finish the optimized Linux API/worker image builds, start Compose, verify all media and learned codecs with actual HTTP archive round trips, then restart and recheck persistence. Run a bounded Prefect container smoke without promoting synthetic artifacts.
 3. Finish E15 on independent source families, report complete archive sizes and model overhead, and retain negative results. Verify local SMTP capture and leave external delivery pending until configured.
-4. Run GitHub Actions on an actual remote and deploy only to an authorized host, then measure E11. Finish browser interaction, report and submission package. No overall PASS until mandatory external evidence exists.
+4. Run GitHub Actions on an actual remote and deploy only to an authorized host, then measure E11. Local Edge browser interaction now passes; finish remote evidence, report and submission package. No overall PASS until mandatory external evidence exists.
 
 ## Current priority after the 186-source policy-v4 run (2026-12-12)
 

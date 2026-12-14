@@ -1,0 +1,85 @@
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const edge = process.env.OMNI_BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const base = process.env.OMNI_BASE_URL || 'http://127.0.0.1:8000';
+const port = 19223;
+const profile = resolve('.test-browser-interaction');
+await mkdir(profile, { recursive: true });
+const child = spawn(edge, [
+  '--headless=new', '--disable-gpu', '--disable-extensions', '--no-first-run',
+  '--remote-allow-origins=*', `--remote-debugging-port=${port}`,
+  `--user-data-dir=${profile}`, `${base}/ui`,
+], { stdio: 'ignore', windowsHide: true });
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+let ws;
+let nextId = 1;
+const pending = new Map();
+async function command(method, params = {}) {
+  const id = nextId++;
+  ws.send(JSON.stringify({ id, method, params }));
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+}
+async function evaluate(expression) {
+  const response = await command('Runtime.evaluate', {
+    expression, awaitPromise: true, returnByValue: true,
+  });
+  if (response.exceptionDetails) throw new Error(response.exceptionDetails.text);
+  return response.result.value;
+}
+async function waitFor(label, expression, timeout = 20000) {
+  const until = Date.now() + timeout;
+  while (Date.now() < until) {
+    const value = await evaluate(expression);
+    if (value) return value;
+    await sleep(100);
+  }
+  throw new Error(`Timed out waiting for ${label}`);
+}
+async function clickAndWait(button, result, predicate) {
+  await evaluate(`document.getElementById(${JSON.stringify(result)}).className = ''; document.getElementById(${JSON.stringify(button)}).click();`);
+  const value = await waitFor(button, `(() => { const e=document.getElementById(${JSON.stringify(result)}); return e.className ? { className:e.className, text:e.textContent } : null; })()`);
+  if (value.className !== 'ok' || !predicate(value.text)) throw new Error(`${button}: ${value.text.slice(0, 400)}`);
+  return value.text;
+}
+
+try {
+  let target;
+  for (let i = 0; i < 100; i++) {
+    try {
+      const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      target = pages.find(page => page.type === 'page' && page.url.startsWith(base));
+      if (target) break;
+    } catch { /* browser starting */ }
+    await sleep(100);
+  }
+  if (!target) throw new Error('Edge DevTools page unavailable');
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.addEventListener('open', resolve, { once: true });
+    ws.addEventListener('error', reject, { once: true });
+  });
+  ws.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (!message.id) return;
+    const callback = pending.get(message.id);
+    if (!callback) return;
+    pending.delete(message.id);
+    if (message.error) callback.reject(new Error(message.error.message));
+    else callback.resolve(message.result);
+  });
+  await waitFor('ready UI', "document.getElementById('service')?.textContent.includes('Model ready')");
+  await evaluate(`(() => { const input=document.getElementById('source'); const transfer=new DataTransfer(); transfer.items.add(new File(['OmniCompress browser interaction smoke.\\n'], 'browser-smoke.txt', {type:'text/plain'})); input.files=transfer.files; input.dispatchEvent(new Event('change', {bubbles:true})); })()`);
+  const analysis = await clickAndWait('analyze', 'source-result', text => text.includes('eligible_codecs'));
+  const recommendation = await clickAndWait('recommend', 'source-result', text => text.includes('recommended_codec'));
+  const compression = await clickAndWait('compress', 'source-result', text => text.includes('Archive downloaded:'));
+  const verification = await clickAndWait('verify', 'archive-result', text => text.includes('original_sha256'));
+  const restoration = await clickAndWait('restore', 'archive-result', text => text.includes('Verified and downloaded:'));
+  const experiments = await clickAndWait('load-experiments', 'experiments-result', text => text.includes('model_sha256'));
+  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments }));
+} finally {
+  ws?.close();
+  child.kill();
+}
