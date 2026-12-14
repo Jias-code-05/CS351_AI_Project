@@ -22,7 +22,7 @@ from omnicompress.archive import MAX_HEADER, MAX_OUTPUT, MAX_PAYLOAD
 from omnicompress.decoder_store import discover
 from omnicompress.exceptions import CodecError
 from omnicompress.learned_audio import _wav_data_region
-from omnicompress.registry import codec_names
+from omnicompress.registry import codec_names, get_codec
 
 logger = logging.getLogger("omnicompress.api")
 MAX_UPLOAD = min(int(os.getenv("OMNI_MAX_UPLOAD_BYTES", "8388608")), MAX_PAYLOAD)
@@ -161,6 +161,11 @@ def _media_type(data: bytes) -> str:
 def _eligible(data: bytes, approved_learned: list[str] | None = None) -> list[str]:
     names = []
     for name in codec_names():
+        if name.startswith("text_neural_"):
+            from omnicompress.neural_text import MAX_NEURAL_BYTES
+
+            if len(data) > MAX_NEURAL_BYTES:
+                continue
         if (name.startswith(("audio_", "text_")) and approved_learned is not None
                 and name not in approved_learned):
             continue
@@ -191,10 +196,17 @@ async def analyze(request: Request, file: Annotated[UploadFile, File()]):
     data = await _read_upload(file)
     features = extract_features(data)
     bundle = request.app.state.bundle
+    eligible = _eligible(data, request.app.state.encoder_names)
+    neural = [{"codec": name, "architecture": get_codec(name).model.kind,
+               "model_version": get_codec(name).model_version,
+               "model_sha256": get_codec(name).model_sha256,
+               "decoder_model_bytes": get_codec(name).model_bytes,
+               "experimental": True}
+              for name in eligible if name.startswith("text_neural_")]
     return {"filename": _filename(file), "size": len(data),
             "detected_type": _media_type(data),
             "features": dict(zip(FEATURE_NAMES, features)), "entropy": features[1],
-            "eligible_codecs": _eligible(data, request.app.state.encoder_names),
+            "eligible_codecs": eligible, "experimental_neural_codecs": neural,
             "prediction": bundle.predict(data) if bundle is not None else None,
             "model_status": "ready" if bundle is not None else "unavailable"}
 
@@ -228,8 +240,12 @@ async def compress(request: Request, file: Annotated[UploadFile, File()],
     if codec not in _eligible(data, request.app.state.encoder_names):
         raise HTTPException(422, detail="codec is unknown or ineligible for this file")
     try:
+        encode_start = perf_counter_ns()
         archive = pack(data, filename=name, codec=codec, raw_fallback=automatic)
+        encode_ms = (perf_counter_ns() - encode_start) / 1e6
+        decode_start = perf_counter_ns()
         restored, info = unpack(archive)
+        decode_ms = (perf_counter_ns() - decode_start) / 1e6
         if restored != data:
             raise ArchiveError("compression integrity check failed")
     except ArchiveError as exc:
@@ -237,7 +253,10 @@ async def compress(request: Request, file: Annotated[UploadFile, File()],
     request.app.state.metrics["compression_requests"] += 1
     return Response(archive, media_type="application/octet-stream",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.omni",
-                             "X-Omni-Codec": info.codec})
+                             "X-Omni-Codec": info.codec,
+                             "X-Omni-Encode-Ms": f"{encode_ms:.3f}",
+                             "X-Omni-Decode-Ms": f"{decode_ms:.3f}",
+                             "X-Omni-Archive-Bytes": str(len(archive))})
 
 
 @app.post("/api/v1/decompress")
@@ -300,7 +319,8 @@ def experiments(request: Request):
                 published = {**(published or {}), **{key: candidate[key] for key in ids}}
     for identifier, filename in (("E12", "e12-prefect-reliability.json"),
                                  ("E13", "e13-decoder-recovery.json"),
-                                 ("E14", "e14-service-latency.json")):
+                                 ("E14", "e14-service-latency.json"),
+                                 ("E15", "e15-neural-pilot.json")):
         path = report_path.with_name(filename)
         if path.is_file():
             candidate = json.loads(path.read_text(encoding="utf-8"))
@@ -324,7 +344,8 @@ def experiment_plot(request: Request, name: str):
                     "e05-size-mae.svg", "e05-size-scatter.svg", "e06-pca-ablation.svg",
                     "e07-cluster-ablation.svg", "e07-clusters.svg", "e08-size-regret.svg",
                     "e09-rule-ablation.svg", "e10-drift.svg", "e12-retry-attempts.svg",
-                    "e14-recommend-latency.svg", "e14-compress-latency.svg"}:
+                    "e14-recommend-latency.svg", "e14-compress-latency.svg",
+                    "e15-archive-ratio.svg"}:
         raise HTTPException(404, detail="unknown experiment plot")
     _bundle(request)
     metadata = request.app.state.manifest_metadata

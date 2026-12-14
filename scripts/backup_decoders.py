@@ -6,22 +6,15 @@ import shutil
 from hashlib import sha256
 from pathlib import Path
 
-from omnicompress.decoder_store import discover
+from omnicompress.decoder_store import _artifact_path, _read, discover
 
 
 def _files(root: Path) -> dict[str, str]:
-    registry = root / "registry.json"
-    records = json.loads(registry.read_text(encoding="utf-8"))
-    if records.get("schema") != 1 or not isinstance(records.get("models"), list):
-        raise ValueError("invalid decoder registry")
+    records = _read(root)
     names = {"registry.json"}
-    for item in records["models"]:
-        if (item.get("kind") not in ("text", "audio")
-                or not isinstance(item.get("sha256"), str)
-                or len(item["sha256"]) != 64):
-            raise ValueError("invalid decoder entry")
-        name = f"{item['kind']}-{item['sha256']}.json"
-        path = root / name
+    for item in records:
+        path = _artifact_path(root, item["kind"], item["sha256"])
+        name = path.name
         if path.is_symlink() or sha256(path.read_bytes()).hexdigest() != item["sha256"]:
             raise ValueError(f"decoder hash mismatch: {name}")
         names.add(name)
@@ -52,7 +45,8 @@ def restore(backup_dir: Path, destination: Path) -> dict[str, str]:
     if "registry.json" not in manifest:
         raise ValueError("registry file absent from backup")
     for name, digest in manifest.items():
-        if (not isinstance(name, str) or Path(name).name != name or not name.endswith(".json")
+        if (not isinstance(name, str) or Path(name).name != name
+                or not name.endswith((".json", ".onq"))
                 or not isinstance(digest, str) or len(digest) != 64):
             raise ValueError("invalid backup entry")
         path = backup_dir / name

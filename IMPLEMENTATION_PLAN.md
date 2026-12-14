@@ -7,7 +7,14 @@
 5. **Service and MLOps:** FastAPI, Prefect, CI, Docker, deployment configuration. Acceptance: real end-to-end runs and failure gates.
 6. **Presentation:** dashboard, real experiments, report and demonstration. Acceptance: documentation matches executed system.
 
-Priority is correctness and mandatory coverage. GPU work is optional. External deployment and Docker execution depend on available infrastructure.
+Priority is correctness and mandatory coverage. GPU training remains optional; Docker Desktop is now available locally. Remote CI/deployment still depends on a configured repository and host.
+
+## Phase 4 active priority (2026-12-14)
+
+1. Preserve the approved `103a41e4...` model and 629-row benchmark evidence while integrating the teammate's fixed/adaptive neural codecs as separately versioned, manually selectable experimental options. The original ZIP and SHA-256 verified model remain immutable; no automatic recommender promotion has occurred.
+2. Finish the optimized Linux API/worker image builds, start Compose, verify all media and learned codecs with actual HTTP archive round trips, then restart and recheck persistence. Run a bounded Prefect container smoke without promoting synthetic artifacts.
+3. Finish E15 on independent source families, report complete archive sizes and model overhead, and retain negative results. Verify local SMTP capture and leave external delivery pending until configured.
+4. Run GitHub Actions on an actual remote and deploy only to an authorized host, then measure E11. Finish browser interaction, report and submission package. No overall PASS until mandatory external evidence exists.
 
 ## Current priority after the 186-source policy-v4 run (2026-12-12)
 

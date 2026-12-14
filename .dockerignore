@@ -2,6 +2,11 @@
 .deps
 .prefect_deps
 .venv
+.venv-api
+.venv-worker
+.datasets-cache
+.test-*
+incoming
 .pytest_cache
 .ruff_cache
 __pycache__

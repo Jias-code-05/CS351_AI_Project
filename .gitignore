@@ -11,9 +11,12 @@ __pycache__/
 .prefect_home*/
 .smoke/
 .test-*/
+.test-*.png
 *.egg-info/
 .env
 data/raw/
 data/processed/
 artifacts/registry/
+artifacts/operational-smoke/
+artifacts/decoder-backups/
 *.omni

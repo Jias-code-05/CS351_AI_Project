@@ -1,0 +1,319 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.5",
+  "zstd_implementation": "Apache Arrow Zstandard",
+  "timing": "single warm-process observation per excerpt and codec",
+  "cpu_memory_scope": "sampled process RSS including common preloaded modules and models",
+  "codec_gpu_scope": "encoder and decoder execute on CPU, model training telemetry is separate",
+  "neural_model_sha256": "2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602",
+  "measurements": [
+    {
+      "codec": "gzip",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 46945,
+      "bits_per_byte": 2.1801927319168697,
+      "decoder_model_bytes": 0,
+      "model_cross_entropy_bpb": null,
+      "compression_seconds": 0.004148699996221694,
+      "decompression_seconds": 0.0008455999977741158,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 3912,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1801927319168697
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 46945,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1801927319168697
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 39121,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1801927319168697
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 391208,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1801927319168697
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 3912083,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1801927319168697
+        }
+      ]
+    },
+    {
+      "codec": "bzip2",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 46035,
+      "bits_per_byte": 2.1379310344827585,
+      "decoder_model_bytes": 0,
+      "model_cross_entropy_bpb": null,
+      "compression_seconds": 0.016923299999689334,
+      "decompression_seconds": 0.0047422000043297885,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 3836,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1379310344827585
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 46035,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1379310344827585
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 38362,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1379310344827585
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 383625,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1379310344827585
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 3836250,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.1379310344827585
+        }
+      ]
+    },
+    {
+      "codec": "lzma",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 47972,
+      "bits_per_byte": 2.2278880761639384,
+      "decoder_model_bytes": 0,
+      "model_cross_entropy_bpb": null,
+      "compression_seconds": 0.03380490000017744,
+      "decompression_seconds": 0.003699199998663971,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 3998,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.2278880761639384
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 47972,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.2278880761639384
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 39977,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.2278880761639384
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 399767,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.2278880761639384
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 3997667,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.2278880761639384
+        }
+      ]
+    },
+    {
+      "codec": "zstd",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 50314,
+      "bits_per_byte": 2.336653895274585,
+      "decoder_model_bytes": 0,
+      "model_cross_entropy_bpb": null,
+      "compression_seconds": 0.0018335000022489112,
+      "decompression_seconds": 0.0006915999983903021,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 4193,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.336653895274585
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 50314,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.336653895274585
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 41928,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.336653895274585
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 419283,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.336653895274585
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 4192833,
+          "model_bytes_per_archive": 0.0,
+          "bpb_with_model_at_mean_input_size": 2.336653895274585
+        }
+      ]
+    },
+    {
+      "codec": "zero_order",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 102516,
+      "bits_per_byte": 4.7609892023685125,
+      "decoder_model_bytes": 1024,
+      "model_cross_entropy_bpb": 4.758421132334748,
+      "compression_seconds": 0.5963434999976016,
+      "decompression_seconds": 1.3043166999959794,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 9567,
+          "model_bytes_per_archive": 1024.0,
+          "bpb_with_model_at_mean_input_size": 5.331661442006269
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 103540,
+          "model_bytes_per_archive": 85.33333333333333,
+          "bpb_with_model_at_mean_input_size": 4.808545222338326
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 86454,
+          "model_bytes_per_archive": 102.4,
+          "bpb_with_model_at_mean_input_size": 4.818056426332288
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 855324,
+          "model_bytes_per_archive": 10.24,
+          "bpb_with_model_at_mean_input_size": 4.76669592476489
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 8544024,
+          "model_bytes_per_archive": 1.024,
+          "bpb_with_model_at_mean_input_size": 4.7615598746081504
+        }
+      ]
+    },
+    {
+      "codec": "bigram",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 81261,
+      "bits_per_byte": 3.773876698014629,
+      "decoder_model_bytes": 94404,
+      "model_cross_entropy_bpb": 3.7713956737361873,
+      "compression_seconds": 0.675672499999564,
+      "decompression_seconds": 1.6249527999989368,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 101176,
+          "model_bytes_per_archive": 94404.0,
+          "bpb_with_model_at_mean_input_size": 56.384952978056425
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 175665,
+          "model_bytes_per_archive": 7867.0,
+          "bpb_with_model_at_mean_input_size": 8.158133054684779
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 162122,
+          "model_bytes_per_archive": 9440.4,
+          "bpb_with_model_at_mean_input_size": 9.034984326018808
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 771579,
+          "model_bytes_per_archive": 944.04,
+          "bpb_with_model_at_mean_input_size": 4.299987460815047
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 6866154,
+          "model_bytes_per_archive": 94.404,
+          "bpb_with_model_at_mean_input_size": 3.826487774294671
+        }
+      ]
+    },
+    {
+      "codec": "neural",
+      "sample_count": 12,
+      "original_bytes": 172260,
+      "payload_bytes": 37595,
+      "bits_per_byte": 1.745965401137815,
+      "decoder_model_bytes": 1180716,
+      "model_cross_entropy_bpb": 1.7032510215550865,
+      "compression_seconds": 19.71923699999934,
+      "decompression_seconds": 20.853977399998257,
+      "peak_sampled_rss_bytes": 81166336,
+      "overhead": [
+        {
+          "archive_count": 1,
+          "total_bytes_at_mean_payload_size": 1183849,
+          "model_bytes_per_archive": 1180716.0,
+          "bpb_with_model_at_mean_input_size": 659.7555787762684
+        },
+        {
+          "archive_count": 12,
+          "total_bytes_at_mean_payload_size": 1218311,
+          "model_bytes_per_archive": 98393.0,
+          "bpb_with_model_at_mean_input_size": 56.58009984906537
+        },
+        {
+          "archive_count": 10,
+          "total_bytes_at_mean_payload_size": 1212045,
+          "model_bytes_per_archive": 118071.6,
+          "bpb_with_model_at_mean_input_size": 67.54692673865088
+        },
+        {
+          "archive_count": 100,
+          "total_bytes_at_mean_payload_size": 1494008,
+          "model_bytes_per_archive": 11807.16,
+          "bpb_with_model_at_mean_input_size": 8.32606153488912
+        },
+        {
+          "archive_count": 1000,
+          "total_bytes_at_mean_payload_size": 4313633,
+          "model_bytes_per_archive": 1180.716,
+          "bpb_with_model_at_mean_input_size": 2.4039750145129455
+        }
+      ]
+    }
+  ]
+}

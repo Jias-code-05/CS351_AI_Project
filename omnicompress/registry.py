@@ -57,3 +57,17 @@ def register_audio_model(artifact: bytes) -> str:
     codec = LearnedAudioCompressor(AudioModel.deserialize(artifact))
     register(codec)
     return codec.name
+
+
+def register_neural_model(artifact: bytes, *, adaptive: bool) -> str:
+    """Register one trusted ONQ1 model with an explicit wire-format identity."""
+    if adaptive:
+        from .neural_adaptive import AdaptiveNeuralTextCompressor
+
+        codec = AdaptiveNeuralTextCompressor(artifact)
+    else:
+        from .neural_text import NeuralTextCompressor
+
+        codec = NeuralTextCompressor(artifact)
+    register(codec)
+    return codec.name

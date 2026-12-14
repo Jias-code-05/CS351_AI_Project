@@ -2,16 +2,17 @@ FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PREFECT_HOME=/prefect
 WORKDIR /srv/omni
-COPY pyproject.toml README.md requirements-worker.lock.txt ./
+COPY pyproject.toml requirements-worker.lock.txt ./
+RUN python -m pip install --no-cache-dir -r requirements-worker.lock.txt \
+    && useradd --create-home --uid 10001 omni \
+    && mkdir -p /prefect /artifacts/registry /artifacts/experiments \
+    && chown -R omni:omni /prefect /artifacts
 COPY datasets datasets
 COPY features features
 COPY ml ml
 COPY monitoring monitoring
 COPY omnicompress omnicompress
 COPY pipelines pipelines
-RUN python -m pip install --no-cache-dir -r requirements-worker.lock.txt \
-    && useradd --create-home --uid 10001 omni \
-    && mkdir -p /prefect /artifacts/registry /artifacts/experiments \
-    && chown -R omni:omni /srv/omni /prefect /artifacts
+COPY scripts scripts
 USER omni
 CMD ["python", "-m", "pipelines.training_flow", "--input-root", "/data/raw", "--output-root", "/artifacts/registry"]

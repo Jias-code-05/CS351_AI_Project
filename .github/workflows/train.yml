@@ -26,7 +26,7 @@ jobs:
       - name: Lint and tests
         run: |
           python -m ruff check app datasets features ml monitoring omnicompress pipelines scripts tests
-          python -m unittest -v tests.test_compression tests.test_data_features tests.test_learned_audio tests.test_learned_text tests.test_ml_pipeline tests.test_quality tests.test_notifications tests.test_phase2_foundations tests.test_integrated_pipeline tests.test_integrated_quality
+          python -m unittest -v tests.test_compression tests.test_data_features tests.test_learned_audio tests.test_learned_text tests.test_ml_pipeline tests.test_quality tests.test_notifications tests.test_phase2_foundations tests.test_integrated_pipeline tests.test_integrated_quality tests.test_neural_integration
       - name: Acquire pinned real multimedia corpus
         run: |
           python scripts/acquire_pilot.py --output-root data/raw
@@ -40,6 +40,12 @@ jobs:
         run: python -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2
       - name: Validate approved artifact
         run: python scripts/validate_artifact.py artifacts/registry
+      - name: Install verified neural codecs for manual experiments
+        run: |
+          python -m scripts.install_neural neural_assets/best.onq \
+            --decoder-dir artifacts/registry/decoders \
+            --sha256 2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602 \
+            --approve
       - name: Generate measured experiment reports
         run: |
           python -m scripts.run_experiments

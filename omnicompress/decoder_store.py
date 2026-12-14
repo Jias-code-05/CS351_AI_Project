@@ -12,11 +12,16 @@ from hashlib import sha256
 from pathlib import Path
 
 from .exceptions import CodecError
-from .registry import register_audio_model, register_text_model
+from .registry import register_audio_model, register_neural_model, register_text_model
 
 _HASH = re.compile(r"[0-9a-f]{64}\Z")
 _STATES = {"candidate", "approved", "decode_only"}
-_KINDS = {"text", "audio"}
+_KINDS = {"text", "audio", "neural_fixed", "neural_adaptive"}
+
+
+def _artifact_path(root: Path, kind: str, digest: str) -> Path:
+    extension = ".onq" if kind.startswith("neural_") else ".json"
+    return root / f"{kind}-{digest}{extension}"
 
 
 def _manifest(root: Path) -> Path:
@@ -39,9 +44,9 @@ def _read(root: Path) -> list[dict[str, str]]:
                     or not _HASH.fullmatch(row["sha256"])
                     or not isinstance(row["codec"], str)
                     or row["state"] not in _STATES
-                    or row["sha256"] in seen):
+                    or (row["kind"], row["sha256"]) in seen):
                 raise ValueError("invalid registry entry")
-            seen.add(row["sha256"])
+            seen.add((row["kind"], row["sha256"]))
         return value["models"]
     except (OSError, KeyError, TypeError, ValueError) as exc:
         raise CodecError("invalid decoder registry manifest") from exc
@@ -71,6 +76,10 @@ def _register(kind: str, artifact: bytes) -> str:
         return register_text_model(artifact)
     if kind == "audio":
         return register_audio_model(artifact)
+    if kind == "neural_fixed":
+        return register_neural_model(artifact, adaptive=False)
+    if kind == "neural_adaptive":
+        return register_neural_model(artifact, adaptive=True)
     raise CodecError("invalid decoder kind")
 
 
@@ -81,9 +90,9 @@ def publish_candidate(root: Path, kind: str, artifact: bytes) -> tuple[str, Path
     codec = _register(kind, artifact)
     digest = sha256(artifact).hexdigest()
     root = root.resolve()
-    path = root / f"{kind}-{digest}.json"
+    path = _artifact_path(root, kind, digest)
     rows = _read(root)
-    existing = next((row for row in rows if row["sha256"] == digest), None)
+    existing = next((row for row in rows if row["kind"] == kind and row["sha256"] == digest), None)
     if path.exists():
         if path.read_bytes() != artifact:
             raise CodecError("immutable decoder artifact changed")
@@ -101,16 +110,20 @@ def publish_candidate(root: Path, kind: str, artifact: bytes) -> tuple[str, Path
     return codec, path
 
 
-def set_state(root: Path, digest: str, state: str) -> None:
+def set_state(root: Path, digest: str, state: str, *, kind: str | None = None) -> None:
     """Promote or retire a decoder; retirement preserves old-archive decoding."""
     if state not in {"approved", "decode_only"} or not _HASH.fullmatch(digest):
         raise CodecError("invalid decoder state or hash")
     root = root.resolve()
     rows = _read(root)
-    row = next((item for item in rows if item["sha256"] == digest), None)
-    if row is None:
+    matches = [item for item in rows if item["sha256"] == digest
+               and (kind is None or item["kind"] == kind)]
+    if len(matches) != 1:
+        if len(matches) > 1:
+            raise CodecError("decoder hash has multiple codec kinds; specify kind")
         raise CodecError("decoder is not in registry")
-    path = root / f"{row['kind']}-{digest}.json"
+    row = matches[0]
+    path = _artifact_path(root, row["kind"], digest)
     if not path.is_file() or sha256(path.read_bytes()).hexdigest() != digest:
         raise CodecError("decoder artifact missing or corrupted")
     _register(row["kind"], path.read_bytes())
@@ -125,7 +138,7 @@ def discover(root: Path) -> tuple[list[str], list[str]]:
     for row in _read(root):
         if row["state"] == "candidate":
             continue
-        path = root / f"{row['kind']}-{row['sha256']}.json"
+        path = _artifact_path(root, row["kind"], row["sha256"])
         try:
             artifact = path.read_bytes()
         except OSError as exc:

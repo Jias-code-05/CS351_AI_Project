@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="352" viewBox="0 0 850 352">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="34" font-size="18" font-family="sans-serif">E15 complete archive ratio on four held-out source families</text>
+<text x="20" y="75" font-size="13" font-family="sans-serif">text_zero_647dcba09b37532e</text>
+<rect x="255" y="60" width="480.0" height="21" fill="#286aa5"/>
+<text x="745.0" y="75" font-size="13" font-family="sans-serif">0.708</text>
+<text x="20" y="109" font-size="13" font-family="sans-serif">text_bigram_952d71db7d2d84e3</text>
+<rect x="255" y="94" width="409.9" height="21" fill="#286aa5"/>
+<text x="674.9" y="109" font-size="13" font-family="sans-serif">0.604</text>
+<text x="20" y="143" font-size="13" font-family="sans-serif">text_neural_2a228cbc2672e63e</text>
+<rect x="255" y="128" width="415.9" height="21" fill="#286aa5"/>
+<text x="680.9" y="143" font-size="13" font-family="sans-serif">0.613</text>
+<text x="20" y="177" font-size="13" font-family="sans-serif">text_neural_adaptive_2a228cbc2672e63e</text>
+<rect x="255" y="162" width="380.8" height="21" fill="#286aa5"/>
+<text x="645.8" y="177" font-size="13" font-family="sans-serif">0.561</text>
+<text x="20" y="211" font-size="13" font-family="sans-serif">gzip</text>
+<rect x="255" y="196" width="383.2" height="21" fill="#286aa5"/>
+<text x="648.2" y="211" font-size="13" font-family="sans-serif">0.565</text>
+<text x="20" y="245" font-size="13" font-family="sans-serif">bzip2</text>
+<rect x="255" y="230" width="377.2" height="21" fill="#286aa5"/>
+<text x="642.2" y="245" font-size="13" font-family="sans-serif">0.556</text>
+<text x="20" y="279" font-size="13" font-family="sans-serif">lzma</text>
+<rect x="255" y="264" width="407.8" height="21" fill="#286aa5"/>
+<text x="672.8" y="279" font-size="13" font-family="sans-serif">0.601</text>
+<text x="20" y="313" font-size="13" font-family="sans-serif">zstd</text>
+<rect x="255" y="298" width="392.1" height="21" fill="#286aa5"/>
+<text x="657.1" y="313" font-size="13" font-family="sans-serif">0.578</text>
+</svg>

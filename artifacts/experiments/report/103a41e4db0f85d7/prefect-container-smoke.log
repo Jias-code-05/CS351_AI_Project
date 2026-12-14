@@ -1,0 +1,111 @@
+﻿docker :  Container omnicompress-ai-prefect-1 Recreate 
+At line:2 char:1
++ docker compose --profile training run --rm trainer python -m scripts. ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container omni...ect-1 Recreate :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container omnicompress-ai-prefect-1 Recreated 
+ Container omnicompress-ai-prefect-1 Starting 
+ Container omnicompress-ai-prefect-1 Started 
+ Container omnicompress-ai-prefect-1 Waiting 
+ Container omnicompress-ai-prefect-1 Healthy 
+ Container omnicompress-ai-trainer-run-1c6ca9caf652 Creating 
+ Container omnicompress-ai-trainer-run-1c6ca9caf652 Created 
+10:41:27.830 | INFO    | Flow run 'soft-dingo' - Beginning flow run 'soft-dingo' for flow 
+'omni-container-operational-smoke'
+10:41:27.838 | INFO    | Flow run 'soft-dingo' - View at 
+http://prefect:4200/runs/flow-run/0426a15f-d59b-4855-a9c0-9656075086a9
+10:41:27.868 | INFO    | Task run 'ingest_with_retry-7c7' - Task run failed with exception: RuntimeError('controlled 
+transient ingestion failure') - Retry 1/1 will start immediately
+10:41:32.489 | INFO    | Task run 'ingest_with_retry-7c7' - Finished in state Completed()
+10:41:32.522 | INFO    | Task run 'validate_sources-ed8' - Finished in state Completed()
+10:41:32.951 | INFO    | Task run 'engineer-cdb' - Finished in state Completed()
+10:41:32.980 | INFO    | Task run 'fit_small_classifier-c0f' - Finished in state Completed()
+10:41:33.204 | INFO    | Task run 'evaluate_and_gate-dbc' - Finished in state Completed()
+10:41:33.217 | INFO    | Task run 'persist_isolated-bec' - Finished in state Completed()
+10:41:33.260 | INFO    | Flow run 'soft-dingo' - Running hook 'on_success' in response to entering state 'Completed'
+{"backend": "log", "delivery_status": "recorded_locally", "notification": {"dataset_summary": null, "error_summary": 
+null, "flow_name": "omni-container-operational-smoke", "model_version": null, "project": "OmniCompress AI", 
+"publication_status": "not_reported", "quality_gate": "not_reported", "retry_information": null, "run_id": 
+"0426a15f-d59b-4855-a9c0-9656075086a9", "status": "completed", "timestamp_utc": "2026-12-14T10:41:33.260988+00:00"}}
+10:41:33.261 | INFO    | Flow run 'soft-dingo' - Hook 'on_success' finished running successfully
+10:41:33.262 | INFO    | Flow run 'soft-dingo' - Finished in state Completed()
+10:41:33.369 | INFO    | Flow run 'masterful-barracuda' - Beginning flow run 'masterful-barracuda' for flow 
+'omni-container-operational-smoke'
+10:41:33.370 | INFO    | Flow run 'masterful-barracuda' - View at 
+http://prefect:4200/runs/flow-run/a99db9c9-b5cf-445c-a861-202e345bed25
+10:41:37.318 | INFO    | Task run 'ingest_with_retry-aee' - Finished in state Completed()
+10:41:37.348 | INFO    | Task run 'validate_sources-4b9' - Finished in state Completed()
+10:41:37.766 | INFO    | Task run 'engineer-749' - Finished in state Completed()
+10:41:37.786 | INFO    | Task run 'fit_small_classifier-99c' - Finished in state Completed()
+10:41:38.008 | ERROR   | Task run 'evaluate_and_gate-661' - Task run failed with exception: ValueError('controlled 
+quality-gate rejection')
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1072, in run_context
+    yield self
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "/usr/local/lib/python3.14/site-packages/prefect/utilities/callables/__init__.py", line 404, in 
+call_with_parameters
+    return fn(*args, **kwargs)
+  File "/srv/omni/scripts/container_prefect_smoke.py", line 83, in evaluate_and_gate
+    raise ValueError("controlled quality-gate rejection")
+ValueError: controlled quality-gate rejection
+10:41:38.012 | ERROR   | Task run 'evaluate_and_gate-661' - Finished in state Failed('Task run encountered an 
+exception ValueError: controlled quality-gate rejection')
+10:41:38.014 | ERROR   | Flow run 'masterful-barracuda' - Encountered exception during execution: 
+ValueError('controlled quality-gate rejection')
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/site-packages/prefect/flow_engine.py", line 1462, in run_context
+    yield self
+  File "/usr/local/lib/python3.14/site-packages/prefect/flow_engine.py", line 2340, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/prefect/flow_engine.py", line 1484, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File "/usr/local/lib/python3.14/site-packages/prefect/utilities/callables/__init__.py", line 404, in 
+call_with_parameters
+    return fn(*args, **kwargs)
+  File "/srv/omni/scripts/container_prefect_smoke.py", line 107, in operational_flow
+    outcome = evaluate_and_gate(model, selected, force_fail)
+  File "/usr/local/lib/python3.14/site-packages/prefect/tasks.py", line 1240, in __call__
+    return run_task(
+        task=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 2046, in run_task
+    return run_task_sync(**kwargs)
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1780, in run_task_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 636, in result
+    raise self._raised
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1072, in run_context
+    yield self
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.14/site-packages/prefect/task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "/usr/local/lib/python3.14/site-packages/prefect/utilities/callables/__init__.py", line 404, in 
+call_with_parameters
+    return fn(*args, **kwargs)
+  File "/srv/omni/scripts/container_prefect_smoke.py", line 83, in evaluate_and_gate
+    raise ValueError("controlled quality-gate rejection")
+ValueError: controlled quality-gate rejection
+10:41:38.065 | INFO    | Flow run 'masterful-barracuda' - Running hook 'on_failure' in response to entering state 
+'Failed'
+{"backend": "log", "delivery_status": "recorded_locally", "notification": {"dataset_summary": null, "error_summary": 
+"flow failed; inspect Prefect logs", "flow_name": "omni-container-operational-smoke", "model_version": null, 
+"project": "OmniCompress AI", "publication_status": "not_reported", "quality_gate": "not_reported", 
+"retry_information": "see Prefect task history", "run_id": "a99db9c9-b5cf-445c-a861-202e345bed25", "status": "failed", 
+"timestamp_utc": "2026-12-14T10:41:38.066592+00:00"}}
+10:41:38.066 | INFO    | Flow run 'masterful-barracuda' - Hook 'on_failure' finished running successfully
+10:41:38.067 | INFO    | Flow run 'masterful-barracuda' - Finished in state Failed('Flow run encountered an exception: 
+ValueError: controlled quality-gate rejection')
+{"failed_gate_blocked_publication": true, "output_root": "/artifacts/operational-smoke/4fdd16c85d5c427e822192d0144276d0", "scope": "isolated operational smoke; not a scientific model", "successful_run": {"artifact": "candidate.joblib", "model_sha256": "b67eab34c84bed25dc9973533dc72b4b7abc866d41cb89534a574cdea6405524", "outcome": {"exact_validation_archives": 5, "gate": "passed_integrity_only", "scientific_evaluation": false, "tiny_classifier_labels": [["text", "text"], ["audio", "audio"], ["image", "audio"], ["video", "video"], ["mixed_binary", "video"]]}, "production_registry_unchanged": true, "status": "operational_smoke_only"}, "successful_run_ingestion_attempts": 2}

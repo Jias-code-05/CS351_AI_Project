@@ -13,4 +13,4 @@ The API listens on `127.0.0.1:$DEPLOY_PORT` on the host. A public deployment nee
 
 ## Local checks currently available
 
-The repository's YAML parses and `scripts/remote_deploy.sh` passes Bash syntax checking. The model artifact validator, full 42-test suite, Ruff, corpus validator and current-model HTTP smoke pass on Windows. Docker is absent from this workspace, so the image build, Compose health checks, runner behavior and remote rollback remain unverified.
+The repository's YAML parses and `scripts/remote_deploy.sh` passes Bash syntax checking. The model artifact validator, full 47-test suite, Ruff, corpus validator and current-model HTTP smoke pass on Windows. Docker Desktop 29.10.1 runs and `hello-world` passed. The integrated Linux API image loaded the approved model, passed ten real archive round trips, rejected corruption and restored all ten after a Compose restart. The optimized Prefect worker image and Compose server ran an actual mounted-corpus retry/failure smoke; both Prefect flow states survived server restart. GitHub runner behavior and remote rollback remain unverified.

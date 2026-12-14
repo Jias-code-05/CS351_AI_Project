@@ -14,6 +14,8 @@ def main() -> None:
     parser.add_argument("action", choices=("list", "approve", "retire"))
     parser.add_argument("--decoder-dir", type=Path, default=Path("artifacts/registry/decoders"))
     parser.add_argument("--sha256", help="full artifact SHA-256 for approve/retire")
+    parser.add_argument("--kind", choices=("text", "audio", "neural_fixed", "neural_adaptive"),
+                        help="required if one neural model has fixed and adaptive codec entries")
     args = parser.parse_args()
     if args.action == "list":
         active, retained = discover(args.decoder_dir)
@@ -22,7 +24,7 @@ def main() -> None:
         if not args.sha256:
             parser.error("--sha256 is required")
         set_state(args.decoder_dir, args.sha256,
-                  "approved" if args.action == "approve" else "decode_only")
+                  "approved" if args.action == "approve" else "decode_only", kind=args.kind)
         print(f"{args.action}: {args.sha256}")
 
 

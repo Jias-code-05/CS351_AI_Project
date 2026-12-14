@@ -1,0 +1,37 @@
+{
+  "architecture": {
+    "model": "mlp",
+    "context_bytes": 16,
+    "hidden": 192,
+    "embedding": 0,
+    "layers": 0
+  },
+  "parameter_count": 839104,
+  "training": {
+    "batch_bytes": 768,
+    "steps": 75000,
+    "validation_every": 2500,
+    "validation_batches": 48,
+    "seed": 351,
+    "optimizer": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "loss": "next-byte cross-entropy"
+  },
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "driver": "617.42",
+  "backend": "OpenCL 1.2",
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.4.4",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "allocated_device_buffers_bytes": 15447040,
+  "manifest_sha256": "67fbdc312a1a44a1767b8157d274a4e6bf427f11bb6ea02a90a5d3a85a2d2f41",
+  "best_step": 72500,
+  "wall_seconds": 203.18389920000027,
+  "gpu_train_pipeline_seconds": 186.2174999999679,
+  "best_validation_bpb": 3.0312742901298946,
+  "float_checkpoint_sha256": "c10c53b061e3c4f2b5efd983480f32a037ef16906caba8958e50f7e0c312b802",
+  "integer_model_sha256": "2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602"
+}

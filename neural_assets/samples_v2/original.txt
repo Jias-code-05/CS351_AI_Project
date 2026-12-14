@@ -1,0 +1,10 @@
+OmniCompress AI portable decoder sample
+A byte-level model reads the previously decoded text and predicts a distribution
+for the next byte. Integer counts define the intervals of an arithmetic stream.
+The receiver reconstructs each byte with the same predictor and updates its state.
+Both computers use the model identified by the full SHA-256 stored in the payload.
+
+The demo also includes punctuation, whitespace, and Unicode.
+UTF-8 examples: café, naïve, résumé, کراچی, 日本語.
+The next line begins with a tab and ends with spaces.
+	The spaces are part of the source.   
