@@ -4,8 +4,9 @@ import io
 import json
 import logging
 import os
+import struct
 import zipfile
-from collections import Counter
+from collections import Counter, deque
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from hashlib import sha256
@@ -30,7 +31,7 @@ from omnicompress.archive import MAX_HEADER, MAX_OUTPUT, MAX_PAYLOAD
 from omnicompress.decision import maximize, zip_bytes
 from omnicompress.decoder_store import discover
 from omnicompress.exceptions import CodecError
-from omnicompress.learned_audio import _wav_data_region
+from omnicompress.learned_audio import AudioModel, _wav_data_region
 from omnicompress.registry import codec_names, get_codec
 from omnicompress.stream_archive import MAX_FILE, STREAM_CODECS, pack_stream, unpack_stream
 
@@ -502,6 +503,24 @@ def _eligible(data: bytes, approved_learned: list[str] | None = None) -> list[st
     return names
 
 
+def _forecast_audio_preview(data: bytes, model: AudioModel) -> dict:
+    """Use the immutable codec predictor on at most 96 real PCM samples."""
+    start, size = _wav_data_region(data)
+    count = min(size // 2, 96)
+    actual = [sample for (sample,) in struct.iter_unpack("<h", data[start:start + count * 2])]
+    history: deque[int] = deque(maxlen=len(model.weights))
+    predicted = []
+    for sample in actual:
+        predicted.append(model.predict(history))
+        history.append(sample)
+    residuals = [sample - estimate for sample, estimate in zip(actual, predicted)]
+    return {"model_sha256": model.sha256, "model_kind": model.kind,
+            "sample_count": count, "source_sample_count": size // 2,
+            "actual_samples": actual, "predicted_samples": predicted,
+            "residual_samples": residuals,
+            "preview_mae": sum(abs(value) for value in residuals) / count if count else 0.0}
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -544,8 +563,22 @@ async def analyze(request: Request, file: Annotated[UploadFile, File()]):
             else:
                 with jobs.stage(job_id, "legacy_model_inference"):
                     prediction = await run_in_threadpool(bundle.predict, data)
-        jobs.record(job_id, "audio_time_series", "skipped",
-                    details={"reason": "no time-series forecast runs during file analysis"})
+        audio_forecast = None
+        audio_codecs = sorted((name for name in eligible if name.startswith("audio_") and
+                               hasattr(get_codec(name), "model")),
+                              key=lambda name: ("trained" not in name, name))
+        if media_type == "audio/wav" and audio_codecs:
+            codec_name = audio_codecs[0]
+            with jobs.stage(job_id, "audio_time_series") as forecast_details:
+                audio_forecast = _forecast_audio_preview(data, get_codec(codec_name).model)
+                forecast_details.update({"codec": codec_name,
+                                         "model_sha256": audio_forecast["model_sha256"],
+                                         "sample_count": audio_forecast["sample_count"],
+                                         "preview_mae": audio_forecast["preview_mae"]})
+        else:
+            jobs.record(job_id, "audio_time_series", "skipped",
+                        details={"reason": "unsupported WAV or no approved audio predictor"
+                                 if media_type == "audio/wav" else "not a supported audio file"})
         counts = Counter(data[:1 << 20])
         result = {"filename": filename, "size": total_size,
                   "detected_type": media_type, "features": dict(zip(FEATURE_NAMES, features)),
@@ -556,6 +589,7 @@ async def analyze(request: Request, file: Annotated[UploadFile, File()]):
                       "video/mp4", "video/webm", "video/ogg", "audio/flac"} or
                       media_type.startswith("application/vnd.openxmlformats"),
                   "experimental_neural_codecs": neural, "sampled_feature_bytes": len(data),
+                  "audio_forecast_preview": audio_forecast,
                   "prediction": prediction,
                   "prediction_warning": "large-file extrapolation from first 1 MiB" if total_size > MAX_IN_MEMORY else None,
                   "model_status": "ready" if bundle is not None else "unavailable", "job_id": job_id}

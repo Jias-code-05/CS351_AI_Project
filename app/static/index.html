@@ -39,7 +39,7 @@
       <pre id="source-result" aria-live="polite">Choose a source file to begin.</pre>
       <pre id="compression-report" aria-live="polite">Actual size and timing will appear after compression.</pre>
       <details><summary>File intelligence</summary><pre id="file-intelligence">Analyze a file to view measured features.</pre><div id="byte-bars"></div></details>
-      <details><summary>AI decision inspector</summary><pre id="ai-inspector">Analyze or recommend to view the served model's actual outputs.</pre></details>
+      <details><summary>AI decision inspector</summary><pre id="ai-inspector">Analyze or recommend to view the served model's actual outputs.</pre><div id="audio-forecast" role="img" aria-label="Audio forecast preview"></div></details>
       <details><summary>Neural compression inspector</summary><pre id="neural-inspector">Select a manual neural codec to view bounded diagnostic probabilities.</pre></details>
     </section>
     <section class="card" aria-labelledby="monitor-title">
@@ -107,7 +107,41 @@
     function renderAi(result) {
       if (!result) { $('ai-inspector').textContent = 'Approved model unavailable.'; return; }
       const probabilities = Object.entries(result.classifier_probabilities || {});
-      $('ai-inspector').textContent = `Online inference only; upload does not retrain the model.\nPCA coordinates: ${JSON.stringify(result.pca_coordinates)}\nKMeans cluster: ${result.cluster}\nCluster distances: ${JSON.stringify(result.cluster_distances)}\nClassifier outputs (uncalibrated probabilities): ${JSON.stringify(probabilities)}\nPredicted complete archive bytes: ${JSON.stringify(result.predicted_archive_bytes)}\nPredicted encode milliseconds: ${JSON.stringify(result.predicted_encode_ms)}\nPredicted decode milliseconds: ${JSON.stringify(result.predicted_decode_ms)}\nRanked eligible codecs: ${JSON.stringify(result.top_codecs)}\nRanking scores (lower is favored): ${JSON.stringify(result.ranking_scores)}\nRanking objective: ${result.preference || 'size'}\nMatched association rules: ${JSON.stringify(result.association_rules || [])}\nAssociation changed top choice: ${result.association_rule_effect_on_top_choice ?? 'not reported'}\nTime-series forecast: not run for this upload.\n${result.prediction_warning || ''}`;
+      $('ai-inspector').textContent = `Online inference only; upload does not retrain the model.\nPCA coordinates: ${JSON.stringify(result.pca_coordinates)}\nKMeans cluster: ${result.cluster}\nCluster distances: ${JSON.stringify(result.cluster_distances)}\nClassifier outputs (uncalibrated probabilities): ${JSON.stringify(probabilities)}\nPredicted complete archive bytes: ${JSON.stringify(result.predicted_archive_bytes)}\nPredicted encode milliseconds: ${JSON.stringify(result.predicted_encode_ms)}\nPredicted decode milliseconds: ${JSON.stringify(result.predicted_decode_ms)}\nRanked eligible codecs: ${JSON.stringify(result.top_codecs)}\nRanking scores (lower is favored): ${JSON.stringify(result.ranking_scores)}\nRanking objective: ${result.preference || 'size'}\nMatched association rules: ${JSON.stringify(result.association_rules || [])}\nAudio forecast: measured preview below when supported.\n${result.prediction_warning || ''}`;
+    }
+    function renderAudioForecast(preview) {
+      const panel = $('audio-forecast');
+      panel.replaceChildren();
+      if (!preview) { panel.textContent = 'Audio forecast: skipped for this file or no approved predictor is available.'; return; }
+      const description = document.createElement('p');
+      description.textContent = `Actual audio model ${preview.model_kind} (${preview.model_sha256.slice(0, 16)}…); first ${preview.sample_count} of ${preview.source_sample_count} PCM samples. Preview MAE: ${preview.preview_mae.toFixed(1)} PCM units. Predictions use previous actual samples.`;
+      panel.append(description);
+      if (!preview.sample_count) return;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 640 220');
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('aria-label', 'Measured waveform, model prediction and residual');
+      const bounds = [...preview.actual_samples, ...preview.predicted_samples, ...preview.residual_samples];
+      const lo = Math.min(...bounds), hi = Math.max(...bounds);
+      const span = Math.max(1, hi - lo);
+      for (const [samples, color, label] of [
+        [preview.actual_samples, '#154a83', 'Actual waveform'],
+        [preview.predicted_samples, '#dc6b21', 'Predicted waveform'],
+        [preview.residual_samples, '#31815a', 'Residual']]) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke', color);
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('points', samples.map((value, index) => `${10 + index * 620 / Math.max(1, samples.length - 1)},${205 - (value - lo) * 190 / span}`).join(' '));
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = label;
+        line.append(title);
+        svg.append(line);
+      }
+      panel.append(svg);
+      const legend = document.createElement('p');
+      legend.textContent = 'Blue: actual waveform · Orange: predicted waveform · Green: residual';
+      panel.append(legend);
     }
     async function request(path, file, extra = {}) {
       const body = new FormData();
@@ -176,7 +210,7 @@
       const bytes = await file.arrayBuffer();
       return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
     }
-    $('source').addEventListener('change', () => { localArchive = null; localSource = null; $('archive').value = ''; });
+    $('source').addEventListener('change', () => { localArchive = null; localSource = null; $('archive').value = ''; renderAudioForecast(null); });
     $('archive').addEventListener('change', () => { localArchive = null; localSource = null; });
     $('analyze').addEventListener('click', () => run($('source-result'), async () => {
       const data = await (await request('/api/v1/analyze', sourceFile())).json();
@@ -189,6 +223,7 @@
       show($('source-result'), data);
       renderIntelligence(data);
       renderAi(data.prediction);
+      renderAudioForecast(data.audio_forecast_preview);
     }));
     $('recommend').addEventListener('click', () => run($('source-result'), async () => {
       const data = await (await request('/api/v1/recommend', sourceFile(), { preference: $('preference').value })).json();

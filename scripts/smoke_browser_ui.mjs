@@ -127,7 +127,31 @@ try {
   if (!maxReport.includes('Mode: maximum') || !maxReport.includes('Measured trials:')) {
     throw new Error('large-file maximum mode did not show measured trials');
   }
-  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows, large_streamed_save_bytes: largeState.saved, large_maximum: !!maximum }));
+  await evaluate(`(() => {
+    const bytes = new Uint8Array(44 + 64 * 2);
+    const view = new DataView(bytes.buffer);
+    const ascii = (offset, text) => [...text].forEach((letter, index) => { bytes[offset + index] = letter.charCodeAt(0); });
+    ascii(0, 'RIFF'); view.setUint32(4, bytes.length - 8, true); ascii(8, 'WAVE');
+    ascii(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, 8000, true);
+    view.setUint32(28, 16000, true); view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true); ascii(36, 'data'); view.setUint32(40, 128, true);
+    for (let index = 0; index < 64; index++) view.setInt16(44 + 2 * index, index, true);
+    const input = document.getElementById('source');
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([bytes], 'forecast-smoke.wav', { type: 'audio/wav' }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await clickAndWait('analyze', 'source-result', text => text.includes('audio_forecast_preview'));
+  const audioPreview = await evaluate(`({ lines: document.querySelectorAll('#audio-forecast svg polyline').length,
+    text: document.getElementById('audio-forecast').textContent,
+    stages: document.getElementById('job-events').textContent })`);
+  if (audioPreview.lines !== 3 || !audioPreview.text.includes('Preview MAE') ||
+      !audioPreview.stages.includes('audio_time_series: completed')) {
+    throw new Error(`audio forecast visualization missing: ${JSON.stringify(audioPreview).slice(0, 400)}`);
+  }
+  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows, large_streamed_save_bytes: largeState.saved, large_maximum: !!maximum, audio_forecast_chart: true }));
 } finally {
   ws?.close();
   child.kill();

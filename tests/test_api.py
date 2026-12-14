@@ -80,6 +80,36 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/v1/decompress", files={
             "file": ("large-max.omni", compressed.content)}).content, data)
 
+    def test_supported_wav_emits_measured_audio_forecast_preview(self):
+        import io
+        import struct
+        import wave
+
+        from app.main import app
+        from omnicompress.learned_audio import AudioModel
+        from omnicompress.registry import register_audio_model
+
+        codec = register_audio_model(AudioModel.persistence().serialize())
+        audio = io.BytesIO()
+        with wave.open(audio, "wb") as output:
+            output.setnchannels(1)
+            output.setsampwidth(2)
+            output.setframerate(8000)
+            output.writeframes(struct.pack("<hhhh", 100, 200, 300, 400))
+        original = app.state.encoder_names
+        try:
+            app.state.encoder_names = [*original, codec]
+            response = self.client.post("/api/v1/analyze", files={"file": ("sound.wav", audio.getvalue())})
+            self.assertEqual(response.status_code, 200, response.text[:300])
+            preview = response.json()["audio_forecast_preview"]
+            self.assertEqual(preview["actual_samples"], [100, 200, 300, 400])
+            self.assertEqual(preview["predicted_samples"], [0, 100, 200, 300])
+            stages = self.client.get(f"/api/v1/jobs/{response.json()['job_id']}").json()["events"]
+            self.assertTrue(any(item["stage"] == "audio_time_series" and item["status"] == "completed"
+                                for item in stages))
+        finally:
+            app.state.encoder_names = original
+
     def test_measured_maximum_and_zip_report(self):
         import json
         from uuid import uuid4
