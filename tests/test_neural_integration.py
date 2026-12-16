@@ -1,6 +1,7 @@
 """Real supplied ONT1/ONA1 fixtures and persistent registry integration."""
 
 import json
+import random
 import shutil
 import struct
 import unittest
@@ -13,7 +14,11 @@ from omnicompress.archive import MAGIC, PREFIX, VERSION
 from omnicompress.decoder_store import discover, set_state
 from omnicompress.exceptions import CodecError
 from omnicompress.neural_adaptive import AdaptiveNeuralTextCompressor
-from omnicompress.neural_text import MAX_NEURAL_BYTES, NeuralTextCompressor
+from omnicompress.neural_text import (
+    MAX_NEURAL_BYTES,
+    NEURAL_ENCODE_LIMIT_BYTES,
+    NeuralTextCompressor,
+)
 from scripts.backup_decoders import backup, restore
 from scripts.install_neural import install
 
@@ -23,6 +28,23 @@ BEST_SHA256 = "2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602"
 
 
 class NeuralIntegrationTests(unittest.TestCase):
+    def test_cpu_dot_acceleration_preserves_probability_tables_and_archive_bytes(self):
+        artifact = (ASSETS / "best.onq").read_bytes()
+        optimized = NeuralTextCompressor(artifact)
+        reference = NeuralTextCompressor(artifact)
+        reference.model.out_w_float = None
+        reference_predictor = reference.predictor()
+        optimized_predictor = optimized.predictor()
+        rng = random.Random(351)
+        sample = bytes(rng.randrange(256) for _ in range(512))
+        for symbol in sample:
+            self.assertEqual(reference_predictor.table().cumul, optimized_predictor.table().cumul)
+            reference_predictor.observe(symbol)
+            optimized_predictor.observe(symbol)
+        data = (ASSETS / "samples" / "original.txt").read_bytes()
+        self.assertEqual(reference.compress(data), optimized.compress(data))
+        self.assertEqual(data, optimized.decompress(reference.compress(data), len(data)))
+
     def test_supplied_payloads_decode_and_versions_do_not_mix(self):
         cases = (("samples", "best.onq", "compressed.ont", NeuralTextCompressor),
                  ("samples_v2", "selected_v2.onq", "compressed.ont", NeuralTextCompressor),
@@ -42,7 +64,7 @@ class NeuralIntegrationTests(unittest.TestCase):
         with self.assertRaises(CodecError):
             fixed.decompress(adaptive.compress(original), len(original))
         with self.assertRaises(CodecError):
-            fixed.compress(b"x" * (MAX_NEURAL_BYTES + 1))
+            fixed.compress(b"x" * (NEURAL_ENCODE_LIMIT_BYTES + 1))
         with self.assertRaises(CodecError):
             fixed.decompress(fixed.compress(original)[:4] + struct.pack(">Q", MAX_NEURAL_BYTES + 1)
                              + fixed.compress(original)[12:], MAX_NEURAL_BYTES + 1)

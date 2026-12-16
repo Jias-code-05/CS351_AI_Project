@@ -490,9 +490,9 @@ def _eligible(data: bytes, approved_learned: list[str] | None = None) -> list[st
     names = []
     for name in codec_names():
         if name.startswith("text_neural_"):
-            from omnicompress.neural_text import MAX_NEURAL_BYTES
+            from omnicompress.neural_text import NEURAL_ENCODE_LIMIT_BYTES
 
-            if len(data) > MAX_NEURAL_BYTES:
+            if len(data) > NEURAL_ENCODE_LIMIT_BYTES:
                 continue
         if (name.startswith(("audio_", "text_")) and approved_learned is not None
                 and name not in approved_learned):
@@ -901,12 +901,48 @@ async def _verify_impl(file: UploadFile, job_id: str):
 
 @app.get("/api/v1/models")
 def models(request: Request):
+    from omnicompress.neural_text import NEURAL_ENCODE_LIMIT_BYTES
+
+    neural = []
+    for name in request.app.state.encoder_names:
+        if not name.startswith("text_neural_"):
+            continue
+        codec = get_codec(name)
+        model = codec.model
+        neural.append({"codec": name, "architecture": model.kind,
+                       "model_version": codec.model_version,
+                       "context_bytes": model.span, "hidden_units": model.hidden,
+                       "parameter_count": sum(array.size for key, array in model.weights.items()
+                                              if key not in {"exp", "sigmoid", "tanh"}),
+                       "artifact_bytes": codec.model_bytes,
+                       "model_sha256": codec.model_sha256,
+                       "max_input_bytes": NEURAL_ENCODE_LIMIT_BYTES,
+                       "inference_device": "CPU"})
+    training_report = None
+    if neural:
+        assets = Path(__file__).resolve().parent.parent / "neural_assets"
+        config_path = assets / "config.json"
+        history_path = assets / "history.json"
+        if config_path.is_file() and history_path.is_file():
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            if config.get("integer_model_sha256") == neural[0]["model_sha256"]:
+                history = json.loads(history_path.read_text(encoding="utf-8"))
+                training_report = {"source": "teammate-reported training handoff",
+                                   "device": config.get("device"),
+                                   "steps": config.get("training", {}).get("steps"),
+                                   "best_step": config.get("best_step"),
+                                   "best_validation_bits_per_byte": config.get("best_validation_bpb"),
+                                   "history": [{"step": row["step"],
+                                                "validation_bits_per_byte": row["validation_bpb"]}
+                                               for row in history if row.get("validation_bpb") is not None]}
     return {"tabular_model_ready": request.app.state.bundle is not None,
             "approved_encoders": request.app.state.encoder_names,
             "retained_decoders": request.app.state.decoder_names,
             "max_upload_bytes": MAX_UPLOAD,
             "in_memory_bytes": MAX_IN_MEMORY,
             "approved_model_sha256": (request.app.state.manifest_metadata or {}).get("sha256"),
+            "neural_models": neural,
+            "neural_training_report": training_report,
             "codec_levels": {name: get_codec(name).levels for name in codec_names()},
             "decoder_model_sha256": {name: get_codec(name).model_sha256
                                      for name in request.app.state.decoder_names
@@ -967,6 +1003,11 @@ def _published_experiments(directory: Path, digest: str):
         measurements = json.loads(scalability.read_text(encoding="utf-8"))
         if isinstance(measurements, list) and all(row.get("byte_exact") is True for row in measurements):
             published["E16"]["scalability"] = measurements
+    neural_scale = report_path.with_name("e15-neural-scale.json")
+    if published and "E15" in published and neural_scale.is_file():
+        measurements = json.loads(neural_scale.read_text(encoding="utf-8"))
+        if measurements.get("model_sha256") == digest:
+            published["E15"]["scale"] = measurements
     return published
 
 

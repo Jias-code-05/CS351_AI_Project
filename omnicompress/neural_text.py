@@ -1,4 +1,5 @@
 """Versioned byte predictor and lossless arithmetic codec. Inference uses integers."""
+import os
 import struct
 from hashlib import sha256
 from io import BytesIO
@@ -16,7 +17,12 @@ BOS = 256
 TOTAL = 32768
 HEADER = struct.Struct(">4sQ32s32s")
 MAGIC = b"ONT1"
-MAX_NEURAL_BYTES = 64 * 1024
+MAX_NEURAL_BYTES = 256 * 1024
+DEFAULT_NEURAL_ENCODE_LIMIT_BYTES = 64 * 1024
+NEURAL_ENCODE_LIMIT_BYTES = int(os.getenv("OMNI_NEURAL_ENCODE_LIMIT_BYTES",
+                                        str(DEFAULT_NEURAL_ENCODE_LIMIT_BYTES)))
+if not 1 <= NEURAL_ENCODE_LIMIT_BYTES <= MAX_NEURAL_BYTES:
+    raise ValueError("OMNI_NEURAL_ENCODE_LIMIT_BYTES must be between 1 and 262144")
 MAX_MODEL_BYTES = 8 * 1024 * 1024
 
 
@@ -110,6 +116,13 @@ class IntegerModel:
                 self.weights["exp"] = self.weights["exp"].astype(np.int64)
                 if self.kind == "mlp":
                     self.weights["out_w"] = self.weights["out_w"].astype(np.int64)
+                    # All terms and partial sums are exact binary64 integers:
+                    # hidden <= 256, span <= 64, quantized weights <= 4095.
+                    # The worst dot product is below 2**39, well under 2**53.
+                    # BLAS-backed matrix-vector multiply is faster on the CPU
+                    # while yielding the identical integer probability table.
+                    self.out_w_float = self.weights["out_w"].astype(np.float64)
+                    self.out_w_float.flags.writeable = False
                 w = self.weights
                 for array in w.values():
                     array.flags.writeable = False
@@ -146,7 +159,11 @@ class Predictor:
             inputs = np.maximum(w["embedding"][self.lags, self.context].sum(axis=0, dtype=np.int32)
                                 + w["bias"], 0)
             # The MLP's unbounded ReLU may reach 65 * 4095 per unit.
-            logits = _affine(w["out_w"], w["out_b"], inputs)
+            if self.model.out_w_float is None:
+                logits = _affine(w["out_w"], w["out_b"], inputs)
+            else:
+                exact_dot = (self.model.out_w_float @ inputs.astype(np.float64)).astype(np.int64)
+                logits = (exact_dot + Q // 2) // Q + w["out_b"]
         else:
             if self.position % model.span == 0:
                 self.states.fill(0)
@@ -204,7 +221,7 @@ class NeuralTextCompressor(BaseCompressor):
     def _encode(self, data, level=None, measure=False):
         from math import log2
         self.validate_level(level)
-        if len(data) > MAX_NEURAL_BYTES:
+        if len(data) > NEURAL_ENCODE_LIMIT_BYTES:
             raise CodecError("neural text input exceeds experimental limit")
         predictor = self.predictor()
         encoder = ArithmeticEncoder()

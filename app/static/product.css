@@ -118,6 +118,16 @@ td { max-width: 26rem; }
 .metric-tip { margin-left: .4rem; cursor: help; font-size: .95rem; color: var(--accent-dark); }
 .disclosure { margin-top: 1rem; }
 .disclosure > summary { font-size: 1.12rem; color: var(--accent-dark); }
+.neural-architecture { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; align-items: stretch; }
+.neural-architecture span { flex: 1 1 9rem; min-width: 0; padding: .8rem; border: 1px solid #c9d2ef; border-radius: .7rem; background: #eef1ff; color: #182957; font-weight: 650; text-align: center; }
+.neural-loss-figure { max-width: 36rem; margin: 1rem 0; }
+.neural-loss-figure svg { width: 100%; height: auto; border: 1px solid #c9d2ef; border-radius: .6rem; background: #f8f9ff; }
+.batch-row { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .65rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.batch-row span:first-child { flex: 1 1 12rem; min-width: 0; font-weight: 600; }
+.batch-row .fine { flex: 1 1 10rem; min-width: 0; }
+.batch-row button { min-height: 2.2rem; margin: 0; }
+#batch-compress, #batch-restore { margin-top: 1rem; }
+#batch-compress > input, #batch-restore > input { display: block; max-width: 100%; margin: .5rem 0 1rem; }
 .summary-hint { display: inline; margin-left: .45rem; color: var(--muted); font-size: .85rem; font-weight: 400; }
 #ai-method > .grid { margin-top: 1rem; }
 #ai-method > section { margin-top: 1.1rem; }

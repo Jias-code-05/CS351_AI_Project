@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/ui/assets/product.css">
   <script defer src="/ui/assets/product.js"></script>
   <script defer src="/ui/assets/evidence.js"></script>
+  <script defer src="/ui/assets/batch.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -60,12 +61,14 @@
               <label><input type="radio" name="mode" value="maximum"><span><strong>Maximum</strong><small>Pick the smallest tested archive.</small></span></label>
             </div>
           </fieldset>
+          <p id="neural-intro" class="fine">Checking neural text availability.</p>
           <details id="advanced">
             <summary>Advanced options</summary>
             <label class="check"><input type="checkbox" id="manual"> Choose an algorithm manually</label>
             <div id="manual-fields" hidden>
               <label for="codec">Algorithm</label>
               <select id="codec"><option value="">Analyze a file to see eligible algorithms</option></select>
+              <p id="neural-availability" class="fine" aria-live="polite">Neural text availability appears after file analysis.</p>
               <label for="level">Compression level</label><select id="level"><option value="">Default</option></select>
             </div>
             <label class="check"><input type="checkbox" id="compare-zip"> Measure standard ZIP (up to 8 MiB)</label>
@@ -91,6 +94,14 @@
           <a href="#insights">See AI Insights <span aria-hidden="true">→</span></a>
         </div>
       </section>
+      <section class="card" id="batch-compress" aria-labelledby="batch-compress-title">
+        <h2 id="batch-compress-title">Compress several files</h2>
+        <p class="fine">Choose up to 20 files (8 MiB each, 32 MiB total). Each gets its own verified .omni archive and download button. The selected preference above applies to all files.</p>
+        <label for="batch-files">Choose files</label><input id="batch-files" type="file" multiple>
+        <div id="batch-file-list" aria-live="polite"></div>
+        <button id="batch-start" type="button" disabled>Compress selected files</button>
+        <p id="batch-status" class="notice" role="status" hidden></p>
+      </section>
     </section>
     <section data-view="restore" hidden>
       <header class="page"><h1 tabindex="-1">Restore</h1><p>Recover the original file from an .omni archive.</p></header>
@@ -108,6 +119,14 @@
         </section>
         <section class="card process"><h2>Processing</h2><p class="fine" id="restore-empty">Verification and restoration stages appear here.</p><div id="restore-process"></div></section>
       </div>
+      <section class="card" id="batch-restore" aria-labelledby="batch-restore-title">
+        <h2 id="batch-restore-title">Restore several archives</h2>
+        <p class="fine">Choose up to 20 small .omni archives (32 MiB total). Each is checked and restored separately, with its own download button.</p>
+        <label for="batch-archives">Choose archives</label><input id="batch-archives" type="file" multiple accept=".omni">
+        <div id="batch-archive-list" aria-live="polite"></div>
+        <button id="batch-restore-start" type="button" disabled>Verify and restore selected archives</button>
+        <p id="batch-restore-status" class="notice" role="status" hidden></p>
+      </section>
     </section>
     <section data-view="insights" hidden>
       <header class="page"><h1 tabindex="-1">AI Insights</h1><p>See the recommended choice and expected size first. Open the method only when you need it.</p></header>
@@ -132,6 +151,9 @@
         <section><h2>Model steps and complete ranking</h2><div id="ai-inspector" class="fine">Analyze or rank a file to view model outputs.</div></section>
         <details id="audio-panel" hidden><summary>Audio forecast and residual</summary><div id="audio-forecast"></div></details>
         <details id="neural-panel" hidden><summary>Neural next-byte diagnostic</summary><div id="neural-inspector"></div></details>
+      </details>
+      <details class="card disclosure" id="neural-studio"><summary>Neural Compression Studio <span class="summary-hint">GPU-trained model, CPU inference</span></summary>
+        <div id="neural-studio-content" class="fine">Loading the approved neural model details.</div>
       </details>
     </section>
     <section data-view="experiments" hidden>

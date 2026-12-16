@@ -164,7 +164,10 @@ function studyInterpretation(id, result, fallback) {
         ' on the recorded host. This is a local performance sample, not a live-service guarantee.';
     case 'E15':
       return result.rows?.every(row => row.byte_exact) ?
-        'All ' + result.rows.length + ' saved archive comparisons restored their excerpt exactly. The short excerpts and shared model cost limit the result.' : fallback;
+        'All ' + result.rows.length + ' saved archive comparisons restored their excerpt exactly. ' +
+        (result.scale?.results?.some(row => row.size_bytes === 1024 * 1024 && row.status === 'timed_out') ?
+          'A separate CPU study timed out at 90 seconds on 1 MiB. ' : '') +
+        'The shared model cost and CPU time limit practical use.' : fallback;
     case 'E16':
       return 'The smallest measured Omni archive beat ZIP on ' + result.maximum_wins +
         ' of ' + result.sources.length + ' tested files and lost on ' + result.maximum_losses + '. Your own file may differ.';
@@ -197,7 +200,11 @@ function showExperiment() {
   detail.append(node('summary', 'Technical metrics and methods'), node('p', method, 'fine'),
     node('p', 'Reproduce: ' + (id === 'E11' ? 'powershell -File scripts/measure-e11-local.ps1' :
       (script ? 'python -m scripts.' + script : 'Pending approved measurement and publication')), 'fine'));
-  if (id === 'E15') renderEvidenceRows(detail, result.rows, ['codec', 'archive_bytes', 'original_bytes', 'encode_ms', 'byte_exact']);
+  if (id === 'E15') {
+    renderEvidenceRows(detail, result.rows, ['codec', 'archive_bytes', 'original_bytes', 'encode_ms', 'byte_exact']);
+    renderEvidenceRows(detail, result.scale?.results, ['size_bytes', 'variant', 'method', 'status',
+      'archive_bytes', 'encode_seconds', 'decode_seconds', 'peak_process_rss_bytes', 'byte_exact']);
+  }
   if (id === 'E11') renderEvidenceRows(detail, result.trials, ['method', 'repetition', 'deployment_seconds', 'verification_seconds', 'total_seconds', 'byte_exact']);
   if (id === 'E16') {
     renderEvidenceRows(detail, result.sources?.map(row => ({
@@ -277,11 +284,69 @@ function renderEvidenceRows(target, rows, fields) {
 async function loadModels() {
   try {
     ui.models = await getJson('/api/v1/models');
+    renderNeuralStudio();
     status('service', ui.models.tabular_model_ready ? 'AI model ready' : 'Service ready · AI model unavailable');
     if (ui.models.max_upload_bytes) $('upload-limit').textContent = 'Server upload limit: ' + size(ui.models.max_upload_bytes) + '.';
     if (ui.archiveInfo) showArchiveInfo();
   } catch { status('service', 'Service connection unavailable', 'error'); }
   updateControls();
+}
+function renderNeuralStudio() {
+  const models = ui.models?.neural_models || [];
+  const content = $('neural-studio-content');
+  content.replaceChildren();
+  if (!models.length) {
+    $('neural-intro').textContent = 'Neural text is unavailable until its approved model and decoder are installed.';
+    content.append(node('p', 'No approved neural decoder is available. Traditional and other approved methods remain usable.'));
+    return;
+  }
+  const model = models[0];
+  $('neural-intro').textContent = 'GPU-trained neural text is available in Advanced for eligible UTF-8 files up to ' +
+    size(model.max_input_bytes) + '. Fixed and adaptive modes run on this CPU and can take longer.';
+  content.append(node('p', 'This model predicts the next byte from earlier bytes. Arithmetic coding stores those predictions losslessly. Both neural modes share frozen weights; adaptive mode also uses temporary context counts from the current file.'));
+  const architecture = node('div', undefined, 'neural-architecture');
+  for (const label of ['Previous ' + model.context_bytes + ' bytes',
+    model.hidden_units + ' hidden units', '256 next-byte scores', 'Lossless arithmetic archive']) {
+    architecture.append(node('span', label));
+  }
+  content.append(architecture, facts([
+    ['Verified architecture', model.architecture.toUpperCase() + ', ' + number(model.parameter_count, 0) + ' parameters'],
+    ['Decoder version', model.model_version],
+    ['Shared model file', size(model.artifact_bytes)],
+    ['Current inference', model.inference_device + ', bounded to ' + size(model.max_input_bytes)],
+    ['Decoder integrity', 'Approved hash checked (' + model.model_sha256.slice(0, 12) + '…)'],
+  ]));
+  const training = ui.models.neural_training_report;
+  if (training) {
+    content.append(node('h3', 'Recorded training history'),
+      node('p', 'The teammate handoff reports ' + number(training.steps, 0) + ' GPU training steps on ' +
+        training.device + '. The supplied history reports its best validation result at step ' +
+        number(training.best_step, 0) + '. These training claims are from the handoff; local archive and model checks are independently verified.', 'fine'));
+    const rows = training.history || [];
+    if (rows.length > 1) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 480 150');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Teammate-reported validation bits per byte by training step');
+      const maxStep = rows[rows.length - 1].step || 1;
+      const high = Math.max(...rows.map(row => row.validation_bits_per_byte));
+      const low = Math.min(...rows.map(row => row.validation_bits_per_byte));
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      path.setAttribute('points', rows.map(row =>
+        (20 + 440 * row.step / maxStep).toFixed(1) + ',' +
+        (130 - 110 * (high - row.validation_bits_per_byte) / Math.max(high - low, .001)).toFixed(1)).join(' '));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#4658c6');
+      path.setAttribute('stroke-width', '3');
+      svg.append(path);
+      const figure = node('figure', undefined, 'neural-loss-figure');
+      figure.append(svg, node('figcaption', 'Reported validation bits per byte: ' +
+        number(rows[0].validation_bits_per_byte, 2) + ' at step 0 to ' +
+        number(rows[rows.length - 1].validation_bits_per_byte, 2) + ' at the final recorded step.', 'fine'));
+      content.append(figure);
+    }
+  }
+  content.append(node('p', 'To see actual next-byte probabilities, compress an eligible text file with a neural method, then open “How the AI decided” above. The independent E15 study compares complete archives and processing costs.', 'fine'));
 }
 async function loadWorkflows() {
   ui.loadedWorkflows = true;

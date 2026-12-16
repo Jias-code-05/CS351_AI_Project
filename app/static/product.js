@@ -310,9 +310,26 @@ async function analyze() {
   ui.analysis = await (await post('/api/v1/analyze', ui.source)).json();
   ui.prediction = ui.analysis.prediction;
   const selected = $('codec').value;
+  const label = codec => (codec.startsWith('text_neural_') ? 'Neural: ' :
+    codec.startsWith('text_') || codec.startsWith('audio_') ? 'Learned: ' : 'Traditional: ') + codecName(codec);
   $('codec').replaceChildren(new Option('Choose an algorithm', ''),
-    ...ui.analysis.eligible_codecs.map(codec => new Option(codecName(codec) +
-      (codec.startsWith('text_neural_') ? ' · experimental · up to 64 KiB' : ''), codec)));
+    ...ui.analysis.eligible_codecs.map(codec => new Option(label(codec), codec)));
+  const availableNeural = ui.models?.neural_models || [];
+  for (const entry of availableNeural) {
+    if (ui.analysis.eligible_codecs.includes(entry.codec)) continue;
+    const reason = ui.source.size > entry.max_input_bytes ? 'file exceeds ' + size(entry.max_input_bytes) :
+      'UTF-8 text files only';
+    const option = new Option(label(entry.codec) + ' · unavailable: ' + reason, entry.codec);
+    option.disabled = true;
+    $('codec').append(option);
+  }
+  $('neural-availability').textContent = !availableNeural.length ?
+    'Neural model unavailable. Traditional methods remain available.' :
+    availableNeural.some(entry => ui.analysis.eligible_codecs.includes(entry.codec)) ?
+      'Fixed and adaptive neural text are available here. They use CPU inference and may take longer.' :
+      'Neural text is unavailable for this file: ' +
+        (ui.source.size > availableNeural[0].max_input_bytes ?
+          'it exceeds ' + size(availableNeural[0].max_input_bytes) : 'only UTF-8 text is supported') + '.';
   if (ui.analysis.eligible_codecs.includes(selected)) $('codec').value = selected;
   refreshLevels();
   if (ui.analysis.likely_precompressed_container) {

@@ -141,6 +141,35 @@ try {
     catch { await sleep(100); }
   }
   if (!actualDownload?.equals(expectedDownload)) throw new Error('The browser did not write the exact restored file');
+  await nav('compress');
+  await evaluate("(() => { const t=new DataTransfer(); t.items.add(new File(['Batch alpha\\n'.repeat(40)], 'batch-alpha.txt')); t.items.add(new File(['Batch beta\\n'.repeat(35)], 'batch-beta.txt')); const e=document.getElementById('batch-files'); e.files=t.files; e.dispatchEvent(new Event('change',{bubbles:true})); })()");
+  await click('batch-start');
+  await waitFor('two exact batch archives', includes('batch-status', '2 of 2 completed'));
+  if (!await evaluate("batches.compress.every(item => item.state==='completed' && item.output?.size > 0)"))
+    throw new Error('Batch compression did not verify both archives');
+  await evaluate("document.getElementById('batch-compress').scrollIntoView({block:'center'})");
+  await capture('after-batch-compress-desktop', 1440, 960);
+  await evaluate("document.querySelector('#batch-file-list .batch-row button').click()");
+  let batchArchive = null;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try { batchArchive = await readFile(resolve(downloads, 'batch-alpha.txt.omni')); break; }
+    catch { await sleep(100); }
+  }
+  if (!batchArchive?.length) throw new Error('Batch archive was not downloaded');
+  await nav('restore');
+  await evaluate("(() => { const t=new DataTransfer(); t.items.add(batches.compress[0].output); const e=document.getElementById('batch-archives'); e.files=t.files; e.dispatchEvent(new Event('change',{bubbles:true})); })()");
+  await click('batch-restore-start');
+  await waitFor('exact batch restore', includes('batch-restore-status', '1 of 1 completed'));
+  await evaluate("document.querySelector('#batch-archive-list .batch-row button').click()");
+  let batchRestored = null;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try { batchRestored = await readFile(resolve(downloads, 'batch-alpha.txt')); break; }
+    catch { await sleep(100); }
+  }
+  if (!batchRestored?.equals(Buffer.from('Batch alpha\n'.repeat(40))))
+    throw new Error('Batch restore did not download the exact source bytes');
+  await evaluate("document.getElementById('batch-restore').scrollIntoView({block:'center'})");
+  await capture('after-batch-restore-desktop', 1440, 960);
   await putFile('archive', "new File(['invalid archive'], 'corrupt.omni')");
   await waitFor('invalid archive error', "document.getElementById('archive-result').dataset.tone === 'error'");
   let wordDocument = false;
@@ -188,6 +217,13 @@ try {
   await capture('after-insights-desktop', 1440, 960);
   await capture('after-insights-mobile', 390, 844, true);
   if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('AI Insights overflows mobile width');
+  if (ready) {
+    await evaluate("document.getElementById('neural-studio').open=true; document.getElementById('neural-studio').scrollIntoView({block:'start'})");
+    if (!await evaluate("document.getElementById('neural-studio-content').textContent.includes('parameters') && document.getElementById('neural-studio-content').textContent.includes('Recorded training history')"))
+      throw new Error('Neural studio is missing verified architecture or reported training history');
+    await capture('after-neural-studio-desktop', 1440, 960);
+    await evaluate("document.getElementById('neural-studio').open=false");
+  }
   await evaluate("document.getElementById('ai-method').open = true");
   const sevenTasks = await evaluate("['Classification choice','Est. archive','PCA coordinates','Assigned cluster','Similar examples','Matched association rules','Ranked algorithms'].every(text => document.getElementById('ai-method').textContent.includes(text))");
   if (ready && !sevenTasks) throw new Error('Advanced AI details omit a model task');
