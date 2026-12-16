@@ -39,6 +39,7 @@ class NotificationTests(unittest.TestCase):
                "OMNI_SMTP_SECURITY": "starttls", "OMNI_SMTP_USERNAME": "user",
                "OMNI_SMTP_PASSWORD": "super-secret"}
         smtp = MagicMock()
+        smtp.__enter__.return_value.send_message.return_value = {}
         with (patch.dict(os.environ, env),
               patch("pipelines.notifications.smtplib.SMTP", return_value=smtp)):
             self.assertTrue(_notify("completed", "run-351"))
@@ -56,6 +57,22 @@ class NotificationTests(unittest.TestCase):
         with patch.dict(os.environ, {"OMNI_NOTIFICATION_BACKEND": "smtp",
                                    "OMNI_SMTP_HOST": "", "OMNI_SMTP_FROM": ""}):
             self.assertFalse(_notify("failed", "run-123"))
+
+    def test_smtp_recipient_refusal_is_not_reported_as_accepted(self):
+        env = {"OMNI_NOTIFICATION_BACKEND": "smtp", "OMNI_SMTP_HOST": "mail.example.invalid",
+               "OMNI_SMTP_FROM": "omni@example.invalid",
+               "OMNI_NOTIFICATION_EMAIL_TO": "team@example.invalid",
+               "OMNI_SMTP_SECURITY": "starttls", "OMNI_SMTP_USERNAME": "user",
+               "OMNI_SMTP_PASSWORD": "super-secret"}
+        smtp = MagicMock()
+        smtp.__enter__.return_value.send_message.return_value = {
+            "team@example.invalid": (550, b"refused")}
+        with (patch.dict(os.environ, env),
+              patch("pipelines.notifications.smtplib.SMTP", return_value=smtp),
+              self.assertLogs("omnicompress.prefect", level="INFO") as logs):
+            self.assertFalse(_notify("failed", "run-refused"))
+        self.assertIn("\"delivery_status\": \"failed\"", " ".join(logs.output))
+        self.assertNotIn("accepted_by_backend", " ".join(logs.output))
 
 
 if __name__ == "__main__":

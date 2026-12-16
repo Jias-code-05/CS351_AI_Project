@@ -59,14 +59,16 @@ def _smtp(message: dict) -> None:
         with smtplib.SMTP_SSL(host, port, timeout=10, context=ssl.create_default_context()) as smtp:
             if username:
                 smtp.login(username, password)
-            smtp.send_message(email)
+            refused = smtp.send_message(email)
     else:
         with smtplib.SMTP(host, port, timeout=10) as smtp:
             if security == "starttls":
                 smtp.starttls(context=ssl.create_default_context())
             if username:
                 smtp.login(username, password)
-            smtp.send_message(email)
+            refused = smtp.send_message(email)
+    if refused:
+        raise RuntimeError("SMTP rejected one or more recipients")
 
 
 def _discord(message: dict) -> None:
