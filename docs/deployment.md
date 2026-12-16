@@ -1,16 +1,30 @@
-# Deployment prerequisites and verification
+# Local deployment and verification
 
-This is a procedure for an authorized Linux host; no production deployment has been executed. A passing GitHub Actions definition or published image alone is not evidence of a running service.
+The supported delivery target is a local Docker host. No public hosting is required by the CS351 statement. The owner will publish this branch to GitHub; until the new workflow runs there, runner execution is unverified.
 
-## Host and repository setup
+## Start on Windows from a clone
 
-1. Configure a GitHub remote, allow Actions, and run `Model training` on the commit intended for deployment. The workflow reacquires the pinned corpus, validates provenance, trains and gates a fresh model, and uploads both model and experiment artifacts. Record the successful training run ID and its commit SHA.
-2. Provision an SSH-accessible Linux host with Docker, `bash`, `curl`, `gzip`, `cmp`, `scp` support on the runner, and a user authorized to run Docker. Create writable `/srv/omni/models` and `/srv/omni/experiments` for that user. Reserve a host loopback port for the API.
-3. In the repository's protected `production` environment, set `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_PORT` variables. `DEPLOY_PORT` is the host's API port, not the SSH port; SSH uses its default port. Set `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` secrets. Pin the host key out of band. The workflow does not accept an unknown host key automatically.
-4. Dispatch `Production deployment` on `main` or `master` with the successful `training_run_id`. It downloads artifact names containing the exact commit SHA, validates the model, builds and starts the image on the runner, publishes the image only after the runtime check, transfers the exact image and artifacts to the host, then starts the service. The remote smoke checks readiness, UI, experiment endpoint, recommendation, compression, archive verification and byte-for-byte restoration. A failed smoke attempts rollback to the prior container image and manifest.
+Install Docker Desktop with Linux containers and Python 3.14. The committed `release/registry` contains the approved model, source manifest, and retained immutable decoders; raw training data and private `.env` values are not included. Use `python -m scripts.release_model verify` to check the complete file set and SHA-256 digests before serving it.
 
-The API listens on `127.0.0.1:$DEPLOY_PORT` on the host. A public deployment needs a separately managed TLS reverse proxy, access controls and operational monitoring. None are configured or claimed here. Keep the model, decoder registry and report directories together in backups; [decoder recovery](decoder_recovery.md) covers local hash-checked restoration. A deployment must be marked verified only after recording the actual workflow URL/run ID, host smoke result, image digest and date.
+```powershell
+.\scripts\setup.ps1 -Python python
+.\.venv-api\Scripts\python.exe -m scripts.release_model verify
+.\scripts\start-local.ps1
+```
 
-## Local checks currently available
+The startup script chooses `artifacts/registry` if an approved development registry exists, otherwise `release/registry`. It builds and starts the API and Prefect containers, then waits for both to respond. It prints the URL; it uses loopback port 8000, or 18080 when 8000 is occupied. Set `OMNI_API_PORT` and `PREFECT_PORT` before starting if other ports are needed. The Compose service uses `OMNI_MODEL_DIR` as a read-only `/models` mount. It does not change the model pointer or the frozen weights.
 
-The repository's YAML and `scripts/remote_deploy.sh` passed local syntax checks. The final HCI integration passed 57 tests, Ruff, JavaScript syntax, API and worker image builds, and an Edge workflow against the approved model and local Prefect service on 2026-12-16. The Linux API restored a 32 MiB maximum-mode archive byte exactly; Prefect returned four stored runs. Earlier ten-archive and retry/failure Compose checks remain recorded in PROJECT_PROGRESS.md. The GitHub remote is configured, but the user will publish the integrated branch; no integrated Actions run, authorized remote deployment, external notification receipt or E11 timing has been recorded. GitHub runner behavior and remote rollback remain unverified.
+```powershell
+.\.venv-api\Scripts\python.exe -m scripts.smoke_release --base-url http://127.0.0.1:18080
+.\scripts\stop-local.ps1
+```
+
+Use the port printed by the startup script in the smoke command. The smoke checks model readiness, the UI, experiment evidence, Prefect availability and recommendation eligibility. It creates six archives (Gzip, learned zero-order text, learned bigram text, trained audio and both neural text modes), verifies and restores each byte for byte, and checks corrupt archive rejection. `stop-local.ps1` removes containers but preserves the approved bundle and Prefect volume. The API and Prefect published ports are bound to `127.0.0.1`.
+
+## Fresh-clone and runner evidence
+
+A clean clone of commit `d46f7c5`, with no `.env`, raw corpus or ignored model registry, built both images and served the release model through the API and Prefect. The six-archive smoke passed before and after container restart. The release integrity test was subsequently updated to use a workspace test directory because Windows sandbox permissions denied its default temporary directory. The corrected full suite passed in the main workspace; a clean-clone retest of that correction remains to be recorded.
+
+`.github/workflows/deploy.yml` builds the images on an ephemeral GitHub runner, starts both services on loopback, runs the same release smoke, restarts both containers, reruns the smoke and uploads sanitized JSON evidence. `ci.yml` also validates the committed release bundle before tests. These workflow definitions are locally parsed; they have **not** run on the integrated commit. A published image or workflow file alone is not deployment evidence. Record the workflow run URL, commit, job result and attached smoke JSON after the owner pushes.
+
+The approved model was trained on Python 3.14. Its serialized optimizer requires the compatible pinned environment. The local benchmark and clean-clone checks do not establish public availability, off-host recovery, human usability or GitHub runner success. See [progress](../PROJECT_PROGRESS.md), [requirements](../REQUIREMENTS_MATRIX.md) and [audit](../AUDIT_REPORT.md).

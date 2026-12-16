@@ -6,7 +6,7 @@
 
 The application has seven views: Overview, Compress, Restore, AI Insights, Experiments, MLOps, and Settings & Help. The interface uses real API events and evidence. [Desktop screenshot](docs/hci-evidence/integrated/after-result-desktop.png) · [Mobile screenshot](docs/hci-evidence/integrated/after-compress-mobile.png) · [HCI task protocol](docs/hci_evaluation.md).
 
-**Current verification:** 57 local tests, Ruff, JavaScript syntax, both Docker image builds, a clean-clone API image build, a real approved-model and Prefect Compose run, Edge interaction checks, and a 32 MiB maximum-mode HTTP archive/restore passed on 2026-12-16. The clean-clone image also served the UI, historical evidence and exact manual Gzip restoration without a model. The configured upload cap is 256 MiB; the largest recorded browser upload is 9 MiB and the largest complete container HTTP round trip is 32 MiB. A separate direct v3 stress check reached 256 MiB. GitHub Actions, remote deployment, external notification receipt, E11, and human usability testing remain unverified. The academic verdict is **NOT PASSING**. See [requirements](REQUIREMENTS_MATRIX.md), [audit](AUDIT_REPORT.md), and [progress](PROJECT_PROGRESS.md).
+**Current verification:** 59 local tests pass. Both Docker images built, and a clean clone started the API and Prefect services from the committed, SHA-256-checked approved model bundle. Six traditional and learned codec archives restored byte for byte, including after restart; malformed archives were rejected. Edge checks at 100% zoom and a 32 MiB maximum-mode HTTP round trip also passed. The configured upload cap is 256 MiB; the largest recorded browser upload is 9 MiB. Two real Gmail completion/failure notifications were accepted by SMTP, and the user confirmed both arrived. A local warm-image E11 timing comparison ran; the new GitHub workflow and human usability study remain unverified. The academic verdict is **NOT PASSING**. See [requirements](REQUIREMENTS_MATRIX.md), [audit](AUDIT_REPORT.md), and [progress](PROJECT_PROGRESS.md).
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ $env:OPENBLAS_NUM_THREADS = '1'
 
 On Linux, run `bash scripts/setup.sh`, then use `.venv-api/bin/python` and `.venv-worker/bin/python`.
 
-The approved model and raw corpus live in ignored local directories. A fresh clone can serve standard-codec and historical-evidence views, but AI Balanced needs a validated model and decoder registry. To acquire the pinned corpus and train a new model, follow the source/license notes in [ML testing](docs/ml_testing.md) and run:
+The approved model and retained decoder registry are also packaged in committed `release/registry`; `python -m scripts.release_model verify` checks its file set and SHA-256 values. The raw corpus and development registry remain ignored local directories. A fresh clone can start AI Balanced without retraining. To acquire the pinned corpus and train a new model, follow the source/license notes in [ML testing](docs/ml_testing.md) and run:
 
 ```powershell
 .\.venv-api\Scripts\python.exe scripts/acquire_pilot.py --output-root data/raw
@@ -71,33 +71,29 @@ Open `http://127.0.0.1:8000/ui`. `/ready` returns 503 when the approved model is
 
 ## Docker and Prefect
 
-Keep the approved registry under `artifacts/registry/`. Set `OMNI_CONTAINER_MANIFEST` to the immutable manifest path inside the container, **not** to `current.json`, which is a pointer:
+Use the local startup script. It selects a validated development registry when present, otherwise the committed release bundle, starts API and Prefect on loopback, and waits for both to be ready. It chooses port 18080 if 8000 is occupied:
 
 ```powershell
-$manifestName = (Get-Content artifacts/registry/current.json | ConvertFrom-Json).manifest
-$env:OMNI_CONTAINER_MANIFEST = "/models/$manifestName"
-docker compose build api
-docker compose --profile orchestration build prefect
-docker compose --profile orchestration up -d prefect api
-.\.venv-api\Scripts\python.exe -m scripts.smoke_large_container --size-mib 32 --mode maximum
-node scripts/smoke_browser_ui.mjs
+.\scripts\start-local.ps1
+.\.venv-api\Scripts\python.exe -m scripts.smoke_release --base-url http://127.0.0.1:18080
+.\scripts\stop-local.ps1
 ```
 
-The API mounts `artifacts/registry` and experiment reports. Its image also includes committed reports for the evidence fallback. The browser script needs Microsoft Edge; set `OMNI_BROWSER_PATH` if it is installed elsewhere. For a representative DOCX browser check, provide a legally usable local file through `OMNI_BROWSER_DOCX_PATH`. Integrated approved-model screenshots are under [HCI evidence](docs/hci-evidence/integrated/). See [architecture](docs/architecture.md), [ML testing](docs/ml_testing.md), and [deployment](docs/deployment.md) for training and operations.
+Use the URL printed by the startup script in the smoke command. The API mounts the selected model registry and experiment reports. Its image also includes committed reports for the evidence fallback. The browser script needs Microsoft Edge; set `OMNI_BROWSER_PATH` if it is installed elsewhere. For a representative DOCX browser check, provide a legally usable local file through `OMNI_BROWSER_DOCX_PATH`. Integrated approved-model screenshots are under [HCI evidence](docs/hci-evidence/integrated/). See [architecture](docs/architecture.md), [ML testing](docs/ml_testing.md), and [deployment](docs/deployment.md) for training and operations.
 
 ## Experiments and limits
 
 The frozen pilot used 87 codec-training, 37 optimizer-training, 36 validation, and 26 test source files, with 629 measured source/codec rows. Validation accuracy was 0.528 and macro F1 was 0.548 under policy v4; final-test accuracy was 0.577. See [experiment evidence](artifacts/experiments/report/103a41e4db0f85d7/) and [method notes](docs/ml_testing.md). E16 compared five held-out or derived files: Maximum beat ZIP on two and lost on three. The generated DOCX and the user's original Word document are distinct; the latter was unavailable. A 32 MiB high-entropy HTTP input expanded by 637 bytes in its verified v3 archive.
 
-Use `python -m scripts.run_experiments` and `python -m scripts.run_model_comparisons` for E01–E05; `python -m scripts.run_ablations` and `python -m scripts.run_recommendation_experiments` for E06–E10; and `python -m scripts.run_e16` for the practical comparison. E11 requires actual CI/CD and deployment timing and remains pending. The [neural pilot](docs/neural_integration.md) and [decoder recovery guide](docs/decoder_recovery.md) explain model overhead and historical compatibility.
+Use `python -m scripts.run_experiments` and `python -m scripts.run_model_comparisons` for E01–E05; `python -m scripts.run_ablations` and `python -m scripts.run_recommendation_experiments` for E06–E10; and `python -m scripts.run_e16` for the practical comparison. E11 now reports a four-trial warm-image local Docker comparison; GitHub runner timing remains pending. The [neural pilot](docs/neural_integration.md) and [decoder recovery guide](docs/decoder_recovery.md) explain model overhead and historical compatibility.
 
 Large-file browser downloads use direct save when supported; the fallback can buffer the file. Maximum checks its time budget between trials, so an individual codec call may exceed it. Aggregate disk reservation and multi-worker load remain unverified. Neural models are never forced into automatic selection.
 
 ## Delivery and group information
 
-The configured repository remote is [CS351_AI_Project](https://github.com/Jias-code-05/CS351_AI_Project). The owner will publish the integrated branch and confirm the default branch. GitHub workflows have not run on this integrated commit; an authorized deployment host is not configured. Follow [deployment instructions](docs/deployment.md) after publication and record actual run links, image digest, host smoke, notification receipts, and E11 timing.
+The configured repository remote is [CS351_AI_Project](https://github.com/Jias-code-05/CS351_AI_Project). The owner will publish the integrated branch. Local Docker deployment is verified; the new Actions workflow defines an ephemeral runner deployment and exact restore smoke, but has not run on the integrated commit. Follow [deployment instructions](docs/deployment.md) after publication and record actual run links and outcomes.
 
-Notifications default to structured local logs. Optional SMTP uses variables in [.env.example](.env.example); keep values in ignored `.env` or a secret store. Local SMTP capture verified completion and failure messages. External delivery is pending configuration. Discord is optional.
+Notifications default to structured local logs. Optional SMTP uses variables in [.env.example](.env.example); keep values in ignored `.env` or a secret store. Two isolated Prefect flows sent real Gmail completion and failure messages; SMTP accepted both, and the user confirmed inbox receipt. Discord is optional.
 
 Group member names, registration numbers, and individual responsibilities must be verified by the team in [CONTRIBUTIONS.md](CONTRIBUTIONS.md) before submission. The academic report is maintained separately by the team. No identities or percentages are inferred from Git history.
 

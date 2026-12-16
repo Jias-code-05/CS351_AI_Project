@@ -951,7 +951,8 @@ def _published_experiments(directory: Path, digest: str):
             candidate = json.loads(path.read_text(encoding="utf-8"))
             if candidate.get("model_sha256") == digest:
                 published = {**(published or {}), **{key: candidate[key] for key in ids}}
-    for identifier, filename in (("E12", "e12-prefect-reliability.json"),
+    for identifier, filename in (("E11", "e11-local-deployment.json"),
+                                 ("E12", "e12-prefect-reliability.json"),
                                  ("E13", "e13-decoder-recovery.json"),
                                  ("E14", "e14-service-latency.json"),
                                  ("E15", "e15-neural-pilot.json"),

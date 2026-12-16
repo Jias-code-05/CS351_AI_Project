@@ -1,5 +1,9 @@
 # Architecture decisions
 
+## Final local delivery, 2026-12-16
+
+The approved model and all retained decoders are shipped in a committed, hash-checked release bundle so a clean clone can serve AI recommendations without retraining or distributing the raw corpus. Compose mounts the bundle read-only and binds service ports to loopback. `scripts/start-local.ps1` selects the development registry when available or the release bundle otherwise, and waits for both model and Prefect readiness. The GitHub deployment workflow uses an ephemeral local runner target because the CS351 PDF does not require public hosting and the user excluded cloud hosting. Runner execution remains unverified until publication. E11 uses the same exact archive smoke for both warm-image methods and reports the observed script slowdown without a speed-gain claim.
+
 | Decision | Alternative | Rationale and consequence |
 | --- | --- | --- |
 | Python 3.14 runtime target for current model | Preserve the initial 3.11 target after local interpreter disappeared | The locally verified model and lockfile environments use Python 3.14.4. Docker and GitHub Actions now specify 3.14; their execution remains unverified. |

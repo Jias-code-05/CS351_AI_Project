@@ -215,7 +215,8 @@ try {
   await waitFor('published experiment', "document.querySelector('#experiment-detail img')");
   await capture('after-experiment-detail-desktop', 1440, 960);
   await evaluate("document.getElementById('experiment-select').value='E11'; document.getElementById('experiment-select').dispatchEvent(new Event('change'))");
-  await waitFor('pending E11', includes('experiment-detail', 'No E11 measurements'));
+  await waitFor('measured E11', "document.querySelectorAll('#experiment-detail .measured-chart .bar').length === 2");
+  await capture('after-e11-local-deployment-desktop', 1440, 960);
   await evaluate("document.getElementById('experiment-select').value='E16'; document.getElementById('experiment-select').dispatchEvent(new Event('change'))");
   await waitFor('practical comparison chart', "document.querySelectorAll('#experiment-detail .measured-chart .bar').length === 10");
   await capture('after-practical-study-desktop', 1440, 960);

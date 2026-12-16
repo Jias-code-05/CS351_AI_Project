@@ -11,7 +11,7 @@ const experiments = [
   ['E08', 'Recommendation and association', 'Recommendation ranking', 'Does the ranking recover measured good choices?', 'Compare rank and regret measures by objective and split.', 'Pilot validation and held-out cases with measured eligible codecs.', 'Lower regret means the chosen archive is nearer the measured best.', 'The tested choices bound the comparison.', 'run_recommendation_experiments', ['e08-size-regret.svg']],
   ['E09', 'Recommendation and association', 'Association rule ablation', 'How often do mined rules affect the recommendation?', 'Compare the full ranker against the same ranker with rules omitted.', 'Reported validation set and mined training rules.', 'Coverage and changed top choices describe different aspects of rule impact.', 'Rules capture relationships in this sample.', 'run_recommendation_experiments', ['e09-rule-ablation.svg']],
   ['E10', 'Data drift and quality gates', 'Drift and publication gates', 'Does the gate respond to a controlled distribution shift?', 'Compare unshifted features, a controlled shift, and the recorded gate.', 'Integrated pilot and a controlled five-feature shift.', 'The gate records which candidates pass the configured checks.', 'Controlled shifts do not represent all live drift.', 'run_ablations', ['e10-drift.svg']],
-  ['E11', 'CI/CD and deployment', 'CI/CD or deployment measurement', 'What measured operational evidence is available for E11?', 'Execute the separately approved measurement protocol and attach its evidence.', 'Pending measured runs.', 'No measurements published.', 'Requires the appropriate service and authorized execution.', null, []],
+  ['E11', 'CI/CD and deployment', 'Local deployment timing', 'How long does local Docker startup and verification take?', 'Compare two warm-image starts with the same release model and six-archive smoke.', 'Four timed runs on one Windows Docker Desktop host.', 'The startup script includes model and Prefect readiness checks.', 'Scripted replay, warm images and persistent Prefect state; human and GitHub runner time were not measured.', 'measure-e11-local.ps1', []],
   ['E12', 'Prefect reliability and recovery', 'Prefect retries and gates', 'How does orchestration handle transient and validation failures?', 'Compare runs with and without retry, and a publication gate failure.', 'A bounded operational smoke exercise.', 'Review task attempts and publication outcomes separately from notification delivery.', 'Local hooks do not demonstrate external receipt.', 'run_prefect_reliability', ['e12-retry-attempts.svg']],
   ['E13', 'Prefect reliability and recovery', 'Decoder recovery', 'Can historical archives be recovered after decoder backup and restore?', 'Restore saved decoder artifacts in a fresh process and verify archived bytes.', 'Saved text and audio decoder recovery cases.', 'The report records byte checks and rejection of corrupt input.', 'Coverage is scoped to the tested archives and decoder versions.', 'run_decoder_recovery', []],
   ['E14', 'Service performance', 'Service latency', 'How long do the measured API operations take?', 'Measure startup, model load, request latency and sequential throughput.', 'Pilot media categories served by the recorded transport.', 'Compare times only under similar host and transport conditions.', 'Warm requests and the host configuration affect results.', 'run_latency', ['e14-recommend-latency.svg', 'e14-compress-latency.svg']],
@@ -91,7 +91,8 @@ async function loadExperiments() {
     status('experiments-result', (useLive ? 'Approved-model measurements' : 'Saved project measurements') +
       ' · ' + Object.keys(reportData.data || {}).length + ' studies with saved results.' +
       (e16 ? ' The practical archive study covers ' + e16.sources.length + ' files.' : '') +
-      ' Deployment timing remains pending.');
+      (reportData.data?.E11 ? ' Local deployment timing is measured; GitHub runner timing is pending.' :
+        ' Deployment timing remains pending.'));
     renderExperimentCards();
     if (!$('experiment-detail-view').hidden) showExperiment();
   } catch (error) { status('experiments-result', error.message, 'error'); }
@@ -149,6 +150,10 @@ function studyInterpretation(id, result, fallback) {
     case 'E10':
       return result.controlled_shift_blocked_publication ?
         'The controlled five-feature shift was detected, and the quality gate blocked publication in this test.' : fallback;
+    case 'E11':
+      return 'In two warm-image trials each, the scripted manual sequence averaged ' +
+        number(result.summary.manual.mean_total_seconds, 2) + ' seconds and the startup script averaged ' +
+        number(result.summary.automated.mean_total_seconds, 2) + ' seconds. Both passed the same byte-exact smoke. This does not measure human effort or GitHub Actions.';
     case 'E12':
       return 'A transient failure recovered on attempt ' + result.with_retry.attempts +
         ' with retry enabled. A separate validation failure blocked publication.';
@@ -184,13 +189,16 @@ function showExperiment() {
     return;
   }
   if (plots.length) addExperimentChart(output, title, plots[0]);
+  else if (id === 'E11') addDeploymentChart(output, result);
   else if (id === 'E16') addPracticalChart(output, result);
   else if (id === 'E13') addRecoveryChart(output, result);
   else output.append(node('p', 'This study has saved measurements but no published chart.', 'fine'));
   const detail = node('details', undefined, 'technical-metrics');
   detail.append(node('summary', 'Technical metrics and methods'), node('p', method, 'fine'),
-    node('p', 'Reproduce: ' + (script ? 'python -m scripts.' + script : 'Pending approved measurement and publication'), 'fine'));
+    node('p', 'Reproduce: ' + (id === 'E11' ? 'powershell -File scripts/measure-e11-local.ps1' :
+      (script ? 'python -m scripts.' + script : 'Pending approved measurement and publication')), 'fine'));
   if (id === 'E15') renderEvidenceRows(detail, result.rows, ['codec', 'archive_bytes', 'original_bytes', 'encode_ms', 'byte_exact']);
+  if (id === 'E11') renderEvidenceRows(detail, result.trials, ['method', 'repetition', 'deployment_seconds', 'verification_seconds', 'total_seconds', 'byte_exact']);
   if (id === 'E16') {
     renderEvidenceRows(detail, result.sources?.map(row => ({
       source: row.source_id ?? row.label ?? row.filename ?? row.source, original_bytes: row.original_bytes,
@@ -218,6 +226,17 @@ function addExperimentChart(target, title, name) {
   image.addEventListener('error', () => image.replaceWith(node('p', 'This chart is unavailable.', 'fine')), {once: true});
   image.src = reportData.plotPrefix + name;
   figure.append(image, node('figcaption', label[0].toUpperCase() + label.slice(1), 'fine'));
+  target.append(figure);
+}
+function addDeploymentChart(target, result) {
+  const figure = node('figure', undefined, 'measured-chart');
+  figure.append(node('h3', 'Startup and verification, warm local images'));
+  const manual = result.summary?.manual?.mean_total_seconds;
+  const automated = result.summary?.automated?.mean_total_seconds;
+  const scale = Math.max(manual || 0, automated || 0, 1);
+  bar(figure, 'Manual sequence', manual, scale, number(manual, 2) + ' seconds');
+  bar(figure, 'Startup script', automated, scale, number(automated, 2) + ' seconds');
+  figure.append(node('figcaption', 'Shorter bars mean less elapsed time in two scripted trials each. Human interaction and cold builds were excluded.', 'fine'));
   target.append(figure);
 }
 function addPracticalChart(target, result) {

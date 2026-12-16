@@ -1,5 +1,6 @@
 param(
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [string]$ModelDir
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,12 +31,17 @@ try {
     }
     if ($env:OMNI_API_PORT -notmatch '^[0-9]{2,5}$') { throw 'OMNI_API_PORT must be a TCP port.' }
 
-    $modelDir = if (Test-Path -LiteralPath 'artifacts/registry/current.json') {
+    $modelDir = if ($ModelDir) {
+        $ModelDir
+    } elseif (Test-Path -LiteralPath 'artifacts/registry/current.json') {
         './artifacts/registry'
     } elseif (Test-Path -LiteralPath 'release/registry/current.json') {
         './release/registry'
     } else {
         throw 'No approved model bundle found. Restore artifacts/registry or use the committed release/registry.'
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $modelDir 'current.json'))) {
+        throw 'Selected model directory has no current.json pointer.'
     }
     $pointer = Get-Content -LiteralPath (Join-Path $modelDir 'current.json') -Raw | ConvertFrom-Json
     $manifestName = [string]$pointer.manifest
@@ -65,6 +71,18 @@ try {
         } catch { Start-Sleep -Seconds 2 }
     }
     if (-not $ready) { throw 'API did not become model-ready; inspect docker compose logs api.' }
+    $prefectReady = $false
+    for ($attempt = 0; $attempt -lt 45; $attempt++) {
+        try {
+            $workflow = Invoke-RestMethod -Uri "$base/api/v1/workflows" -TimeoutSec 5
+            if ($workflow.status -eq 'available') {
+                $prefectReady = $true
+                break
+            }
+        } catch { }
+        Start-Sleep -Seconds 2
+    }
+    if (-not $prefectReady) { throw 'Prefect did not become available to the API; inspect docker compose logs prefect.' }
     Write-Output "OmniCompress is ready at $base/ui"
     Write-Output "Prefect is at http://127.0.0.1:$(if ($env:PREFECT_PORT) {$env:PREFECT_PORT} else {'4200'})"
     Write-Output "Model source: $modelDir"

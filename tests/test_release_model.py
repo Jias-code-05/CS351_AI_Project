@@ -1,9 +1,9 @@
 import shutil
-import tempfile
 import unittest
 from pathlib import Path
 
 from scripts.release_model import verify
+from tests.support import workspace_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,8 +13,7 @@ class ReleaseModelTests(unittest.TestCase):
         original = ROOT / "release" / "registry"
         result = verify(original)
         self.assertGreater(result["artifact_files"], 5)
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+        with workspace_directory() as root:
             shutil.copytree(original, root / "registry")
             shutil.copyfile(original.parent / "manifest.json", root / "manifest.json")
             decoder = next((root / "registry" / "decoders").glob("text-*.json"))

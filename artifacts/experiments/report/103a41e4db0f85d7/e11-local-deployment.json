@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "automated": {
+      "runs": 2,
+      "mean_total_seconds": 9.277
+    },
+    "manual": {
+      "runs": 2,
+      "mean_total_seconds": 8.838
+    }
+  },
+  "trials": [
+    {
+      "smoke": "passed",
+      "deployment_seconds": 6.888,
+      "verification_seconds": 1.885,
+      "byte_exact": true,
+      "method": "manual",
+      "total_seconds": 8.773,
+      "repetition": 1
+    },
+    {
+      "smoke": "passed",
+      "deployment_seconds": 7.419,
+      "verification_seconds": 1.856,
+      "byte_exact": true,
+      "method": "automated",
+      "total_seconds": 9.275,
+      "repetition": 1
+    },
+    {
+      "smoke": "passed",
+      "deployment_seconds": 7.424,
+      "verification_seconds": 1.855,
+      "byte_exact": true,
+      "method": "automated",
+      "total_seconds": 9.279,
+      "repetition": 2
+    },
+    {
+      "smoke": "passed",
+      "deployment_seconds": 6.913,
+      "verification_seconds": 1.991,
+      "byte_exact": true,
+      "method": "manual",
+      "total_seconds": 8.904,
+      "repetition": 2
+    }
+  ],
+  "environment": "Windows 11, Docker Desktop WSL2, Ryzen 5 5500U, 16 GB RAM",
+  "initial_conditions": "containers stopped; API and worker images already built; same release model and smoke",
+  "warmup": {
+    "smoke": "passed",
+    "deployment_seconds": 7.116,
+    "verification_seconds": 1.911,
+    "byte_exact": true,
+    "method": "manual",
+    "total_seconds": 9.027,
+    "repetition": 0
+  },
+  "scope": "warm local images and persistent Prefect volume; no GitHub runner or public host",
+  "procedure": {
+    "manual": "docker compose up, poll model and Prefect readiness, run identical smoke, docker compose down",
+    "operator_command_count_manual": 4,
+    "operator_command_count_automated": 3,
+    "automated": "start-local.ps1 -NoBuild, run identical smoke, docker compose down",
+    "human_time_measured": false
+  },
+  "timestamp_utc": "2026-12-16T12:55:57.9811809Z",
+  "limitations": "Shell-driven manual procedure replay; operator elapsed time and cold image builds not measured.",
+  "experiment": "E11 local deployment",
+  "model_sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e"
+}

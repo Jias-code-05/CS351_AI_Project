@@ -1,5 +1,13 @@
 # OmniCompress AI session handover
 
+## Latest final-development checkpoint, 2026-12-16
+
+Branch `hci-integration` includes checkpoint `d46f7c5` packaging the immutable approved release model and defining a local GitHub runner Docker deployment. Current uncommitted work adds a reliable startup wait for Prefect, the corrected release test, E11 timing, E11 API/UI display and updated documentation. The development `artifacts/registry/current.json` still names approved `103a41e4...`; model weights and archive formats were not changed. Do not rerun expensive training or acquisition.
+
+The committed release bundle has 17 SHA-256-checked files (3,118,587 bytes). A clean clone at `d46f7c5` without `.env`, corpus or ignored registry built both images and passed six-codec exact HTTP smoke before/after restart; its old checkpoint release test failed only because the Windows sandbox denied the default temp directory. The current test now uses `tests.support.workspace_directory`; main suite passed 59 tests. A corrected clean-clone test rerun and a Docker API rebuild for the new E11 endpoint/UI remain. The primary local Compose project serves the development model on port 18080 and Prefect on 4200; the isolated E11 and clone projects were stopped. `scripts/start-local.ps1` auto-falls back from occupied 8000 to 18080 and now waits for Prefect availability.
+
+E11 local warm-image experiment has one warmup and four passing timed trials in `artifacts/experiments/report/103a41e4db0f85d7/e11-local-deployment.json`: manual mean 8.838 s, startup script mean 9.277 s. Do not claim a speed gain or human-time measurement. Next: validate the E11 API/UI and corrected clean clone, rerun suite/Ruff/JS, commit this follow-up. The user will push to GitHub; no integrated Actions run exists, so overall verdict remains NOT PASSING. The user will write the academic report separately.
+
 ## Latest HCI milestone, 2026-12-16
 
 Progressive disclosure is implemented in the existing AI Insights, Experiments and MLOps pages. The final Docker API was rebuilt with approved `103a41e4...` model; Edge passed at 100% zoom with desktop/full-page mobile captures under `docs/hci-evidence/progressive/`. All seven ML details remain expandable. The latest 58-test suite, Ruff, JS syntax and Edge end-to-end smoke passed; exact commands and limitations are at the top of PROJECT_PROGRESS.md. MLOps shows scoped, user-confirmed local SMTP receipt via a sanitized read-only API record and excludes the two email-only runs from training counts. The model registry, decoder artifacts and archive compatibility were not changed. No remote CI/deployment or human participant evaluation exists, so no overall PASS.
