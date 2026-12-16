@@ -1,5 +1,9 @@
 # OmniCompress AI session handover
 
+## Latest HCI milestone, 2026-12-16
+
+Progressive disclosure is implemented in the existing AI Insights, Experiments and MLOps pages. The final Docker API was rebuilt with approved `103a41e4...` model; Edge passed at 100% zoom with desktop/full-page mobile captures under `docs/hci-evidence/progressive/`. All seven ML details remain expandable. The latest 58-test suite, Ruff, JS syntax and Edge end-to-end smoke passed; exact commands and limitations are at the top of PROJECT_PROGRESS.md. MLOps shows scoped, user-confirmed local SMTP receipt via a sanitized read-only API record and excludes the two email-only runs from training counts. The model registry, decoder artifacts and archive compatibility were not changed. No remote CI/deployment or human participant evaluation exists, so no overall PASS.
+
 ## Latest SMTP verification, 2026-12-16
 
 The user configured Gmail SMTP privately in ignored `.env`. Compose trainer already receives it via `env_file`. `pipelines/notifications.py` now rejects a nonempty SMTP recipient-refusal result, with a focused regression test. `scripts/verify_prefect_smtp.py` ran two isolated real Prefect flows: completed `34dd72d0-7fdd-4baa-9f60-fb375b6a8693` and intentionally failed `25d4dddb-990f-474c-9027-0649412112a3`. Both hooks were accepted by Gmail SMTP; the user explicitly confirmed both emails arrived. Sanitized evidence is `artifacts/operational-smoke/smtp-verification-a37b845ff1174e4380be08e42d1096f9/summary.json`. The approved `current.json` pointer remains on `103a41e4...`. Full local suite: 58 passing tests; focused Ruff passed. Details and exact commands are at the top of PROJECT_PROGRESS.md. External CI and deployment remain unfinished; no overall PASS.

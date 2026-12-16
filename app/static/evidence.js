@@ -36,11 +36,44 @@ function listExperiments() {
   const rows = experiments.filter(row => !group || row[1] === group);
   $('experiment-select').replaceChildren(...rows.map(row => new Option(row[0] + ' · ' + row[2], row[0])));
   if (rows.some(row => row[0] === current)) $('experiment-select').value = current;
-  showExperiment();
+  renderExperimentCards();
 }
 $('experiment-group').addEventListener('change', listExperiments);
 $('experiment-select').addEventListener('change', showExperiment);
 $('load-experiments').addEventListener('click', loadExperiments);
+$('back-experiments').addEventListener('click', () => {
+  $('experiment-detail-view').hidden = true;
+  $('experiment-overview').hidden = false;
+  $('experiment-categories').querySelector('button')?.focus();
+});
+function renderExperimentCards() {
+  const categories = $('experiment-categories');
+  const cards = $('experiment-cards');
+  const selected = $('experiment-group').value;
+  categories.replaceChildren();
+  cards.replaceChildren();
+  const all = node('button', 'All topics', 'category-button');
+  all.type = 'button';
+  all.setAttribute('aria-pressed', String(!selected));
+  all.addEventListener('click', () => { $('experiment-group').value = ''; listExperiments(); });
+  categories.append(all);
+  for (const category of [...new Set(experiments.map(row => row[1]))]) {
+    const count = experiments.filter(row => row[1] === category).length;
+    const button = node('button', category + ' · ' + count, 'category-button');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(selected === category));
+    button.addEventListener('click', () => { $('experiment-group').value = category; listExperiments(); });
+    categories.append(button);
+  }
+  for (const [id, category, title, question] of experiments.filter(row => !selected || row[1] === selected)) {
+    const card = node('article', undefined, 'experiment-card');
+    const open = node('button', title + ' →', 'experiment-open');
+    open.type = 'button';
+    open.addEventListener('click', () => { $('experiment-select').value = id; showExperiment(); });
+    card.append(node('span', category, 'eyebrow'), node('h3', title), node('p', question), open);
+    cards.append(card);
+  }
+}
 async function loadExperiments() {
   ui.loadedExperiments = true;
   $('load-experiments').disabled = true;
@@ -55,9 +88,12 @@ async function loadExperiments() {
     reportData.plotPrefix = useLive ? '/api/v1/experiment-plots/' : '/api/v1/evidence/plots/';
     if (!data) throw new Error('Measured evidence could not be loaded. Try refreshing the evidence.');
     const e16 = reportData.data?.E16;
-    status('experiments-result', (useLive ? 'Measurements for the approved model.' : 'Committed Phase 4.5 evidence.') +
-      ' E11 is pending.' + (e16 ? ' E16 compares ' + e16.sources.length + ' inputs against ZIP.' : ''));
-    showExperiment();
+    status('experiments-result', (useLive ? 'Approved-model measurements' : 'Saved project measurements') +
+      ' · ' + Object.keys(reportData.data || {}).length + ' studies with saved results.' +
+      (e16 ? ' The practical archive study covers ' + e16.sources.length + ' files.' : '') +
+      ' Deployment timing remains pending.');
+    renderExperimentCards();
+    if (!$('experiment-detail-view').hidden) showExperiment();
   } catch (error) { status('experiments-result', error.message, 'error'); }
   finally { $('load-experiments').disabled = false; }
 }
@@ -74,52 +110,144 @@ function flattenSummary(data, prefix = '', level = 0) {
   }
   return pairs;
 }
+function studyInterpretation(id, result, fallback) {
+  if (!result) return 'No measured result has been published for this question.';
+  const percent = value => number(100 * value, 1) + '%';
+  switch (id) {
+    case 'E01': {
+      const rows = Object.values(result);
+      const smaller = rows.filter(row => row?.median_archive_ratio < 1).length;
+      return smaller + ' of ' + rows.length + ' measured media/algorithm groups had a median complete archive smaller than the source. Results vary by file type.';
+    }
+    case 'E02':
+      return 'Bzip2 made the smallest complete archive for ' + (result.new_book_smallest_codec_counts?.bzip2 ?? 0) +
+        ' of ' + result.new_book_files + ' new books. The trained text codecs did compress, but did not win this comparison.';
+    case 'E03':
+      return 'The trained audio codec made the smallest archive on ' + result.trained_codec_smallest_on_test_files +
+        ' of ' + result.test_audio_files + ' held-out audio files. This covers the supported speech sample, not all audio.';
+    case 'E04':
+      return 'On ' + result.test.random_forest_champion.sources + ' test files, the classifier chose the measured best codec ' +
+        percent(result.test.random_forest_champion.accuracy) + ' of the time, compared with ' +
+        percent(result.test.majority.accuracy) + ' for the simple baseline.';
+    case 'E05':
+      return 'The served size predictor missed the measured archive size by ' +
+        size(result.size.test.hybrid_champion.overall.mae) + ' on average across test rows. Predictions are useful estimates, not guarantees.';
+    case 'E06':
+      return 'Using only reduced features reached ' + percent(result.pca.validation.classification_accuracy) +
+        ' validation accuracy, compared with ' + percent(result.original.validation.classification_accuracy) +
+        ' for the original features. Reduction did not improve this accuracy check.';
+    case 'E07':
+      return 'One learned file group contains only ' + Math.min(...Object.values(result.cluster_quality.cluster_counts)) +
+        ' training example. The groups are exploratory and do not prove a reliable compression advantage.';
+    case 'E08':
+      return 'For the size goal, the full ranker’s test choices were ' +
+        percent(result.test.size.full_hybrid.size_regret) + ' larger than the measured best on average, compared with ' +
+        percent(result.test.size.fixed_zstd.size_regret) + ' for always choosing Zstandard.';
+    case 'E09':
+      return 'The mined rules matched ' + result.rule_coverage_files + ' files but changed the top recommendation for ' +
+        result.full_vs_no_rules_changed_top_choice + '. Their effect on the final choice was not demonstrated here.';
+    case 'E10':
+      return result.controlled_shift_blocked_publication ?
+        'The controlled five-feature shift was detected, and the quality gate blocked publication in this test.' : fallback;
+    case 'E12':
+      return 'A transient failure recovered on attempt ' + result.with_retry.attempts +
+        ' with retry enabled. A separate validation failure blocked publication.';
+    case 'E13':
+      return result.fresh_process_exact ? 'The tested historical archives restored byte for byte after decoder recovery in a fresh process.' : fallback;
+    case 'E14':
+      return 'The measured model load took ' + milliseconds(result.model_load_ms) +
+        ' on the recorded host. This is a local performance sample, not a live-service guarantee.';
+    case 'E15':
+      return result.rows?.every(row => row.byte_exact) ?
+        'All ' + result.rows.length + ' saved archive comparisons restored their excerpt exactly. The short excerpts and shared model cost limit the result.' : fallback;
+    case 'E16':
+      return 'The smallest measured Omni archive beat ZIP on ' + result.maximum_wins +
+        ' of ' + result.sources.length + ' tested files and lost on ' + result.maximum_losses + '. Your own file may differ.';
+    default:
+      return fallback;
+  }
+}
 function showExperiment() {
   const record = experiments.find(row => row[0] === $('experiment-select').value);
   if (!record) return;
   const [id, category, title, question, method, dataset, reading, limitations, script, plots] = record;
   const output = $('experiment-detail');
   const result = reportData.data?.[id];
-  output.replaceChildren(node('h3', id + ' · ' + title), facts([
-    ['Research question', question], ['Method', method], ['Dataset', dataset], ['Interpretation', reading],
-    ['Limitations', limitations], ['Reproduce', script ? 'python -m scripts.' + script : 'Pending approved measurement and publication'],
-  ]));
+  $('experiment-overview').hidden = true;
+  $('experiment-detail-view').hidden = false;
+  output.replaceChildren(node('span', category, 'eyebrow'), node('h2', title),
+    node('h3', 'Research question'), node('p', question),
+    node('h3', 'What the result means'), node('p', studyInterpretation(id, result, reading)),
+    node('h3', 'Data and limits'), node('p', dataset + ' ' + limitations));
   if (!result) {
     output.append(node('p', id === 'E11' ? 'Pending. No E11 measurements are published.' : 'Measurements unavailable for this experiment.', 'notice'));
     return;
   }
-  if (id === 'E15') renderEvidenceRows(output, result.rows, ['codec', 'archive_bytes', 'original_bytes', 'encode_ms', 'byte_exact']);
+  if (plots.length) addExperimentChart(output, title, plots[0]);
+  else if (id === 'E16') addPracticalChart(output, result);
+  else if (id === 'E13') addRecoveryChart(output, result);
+  else output.append(node('p', 'This study has saved measurements but no published chart.', 'fine'));
+  const detail = node('details', undefined, 'technical-metrics');
+  detail.append(node('summary', 'Technical metrics and methods'), node('p', method, 'fine'),
+    node('p', 'Reproduce: ' + (script ? 'python -m scripts.' + script : 'Pending approved measurement and publication'), 'fine'));
+  if (id === 'E15') renderEvidenceRows(detail, result.rows, ['codec', 'archive_bytes', 'original_bytes', 'encode_ms', 'byte_exact']);
   if (id === 'E16') {
-    renderEvidenceRows(output, result.sources?.map(row => ({
+    renderEvidenceRows(detail, result.sources?.map(row => ({
       source: row.source_id ?? row.label ?? row.filename ?? row.source, original_bytes: row.original_bytes,
       maximum_bytes: row.maximum?.archive_bytes ?? row.maximum_archive_bytes,
       zip_bytes: row.zip?.archive_bytes ?? row.zip_archive_bytes,
     })), ['source', 'original_bytes', 'maximum_bytes', 'zip_bytes']);
-    renderEvidenceRows(output, result.scalability, ['size_mib', 'codec', 'archive_bytes', 'byte_exact']);
+    renderEvidenceRows(detail, result.scalability, ['size_mib', 'codec', 'archive_bytes', 'byte_exact']);
   }
   const summary = flattenSummary(result);
-  if (summary.length) {
-    const detail = node('details');
-    detail.open = plots.length === 0;
-    detail.append(node('summary', 'Measured values'), table(['Metric', 'Measured value'], summary));
-    output.append(detail);
-  }
-  for (const name of plots) {
-    const figure = node('figure');
-    const image = node('img');
-    const label = name.replace(/^[^-]+-/, '').replace('.svg', '').replaceAll('-', ' ');
-    image.alt = title + ' · ' + label;
-    image.loading = 'lazy';
-    image.addEventListener('error', () => image.replaceWith(node('p', 'This chart is unavailable.', 'fine')), {once: true});
-    image.src = reportData.plotPrefix + name;
-    figure.append(image, node('figcaption', label[0].toUpperCase() + label.slice(1), 'fine'));
-    output.append(figure);
-  }
+  if (summary.length) detail.append(table(['Metric', 'Measured value'], summary));
+  for (const name of plots.slice(1)) addExperimentChart(detail, title, name);
   const downloadButton = node('button', 'Download raw JSON', 'secondary');
   downloadButton.type = 'button';
   downloadButton.addEventListener('click', () =>
     download(new Blob([JSON.stringify(result, null, 2)], {type: 'application/json'}), id + '-measurements.json'));
-  output.append(downloadButton);
+  detail.append(downloadButton);
+  output.append(detail);
+}
+function addExperimentChart(target, title, name) {
+  const figure = node('figure');
+  const image = node('img');
+  const label = name.replace(/^[^-]+-/, '').replace('.svg', '').replaceAll('-', ' ');
+  image.alt = title + ' · ' + label;
+  image.loading = 'lazy';
+  image.addEventListener('error', () => image.replaceWith(node('p', 'This chart is unavailable.', 'fine')), {once: true});
+  image.src = reportData.plotPrefix + name;
+  figure.append(image, node('figcaption', label[0].toUpperCase() + label.slice(1), 'fine'));
+  target.append(figure);
+}
+function addPracticalChart(target, result) {
+  const figure = node('figure', undefined, 'measured-chart');
+  figure.append(node('h3', 'Complete archive size: Omni compared with ZIP'));
+  for (const row of result.sources || []) {
+    const label = String(row.source_id || 'File').split('/').pop()
+      .replace(':derived-docx', ' · Word document').replace(':4KiB', ' · 4 KiB excerpt');
+    const group = node('div', undefined, 'chart-group');
+    group.append(node('strong', label));
+    const omni = row.maximum_archive_bytes;
+    const zip = row.zip_archive_bytes;
+    const scale = Math.max(omni || 0, zip || 0, 1);
+    bar(group, 'Omni', omni, scale, size(omni));
+    bar(group, 'ZIP', zip, scale, size(zip));
+    figure.append(group);
+  }
+  figure.append(node('figcaption', 'Shorter bars mean smaller measured complete archives for the same file.', 'fine'));
+  target.append(figure);
+}
+function addRecoveryChart(target, result) {
+  const figure = node('figure', undefined, 'measured-chart');
+  const total = result.fresh_process_archives?.length || 0;
+  figure.append(node('h3', 'Historical archive recovery checks'));
+  bar(figure, 'Exact restores', result.fresh_process_exact ? total : 0, Math.max(total, 1),
+    (result.fresh_process_exact ? total : 0) + ' of ' + total);
+  bar(figure, 'Corrupt input rejected', result.corrupt_archive_rejected ? 1 : 0, 1,
+    result.corrupt_archive_rejected ? 'Yes' : 'No');
+  figure.append(node('figcaption', 'Counts come from the saved fresh-process recovery test.', 'fine'));
+  target.append(figure);
 }
 function renderEvidenceRows(target, rows, fields) {
   if (!rows?.length) return;
@@ -141,38 +269,66 @@ async function loadWorkflows() {
   $('load-workflows').disabled = true;
   status('workflow-result', 'Reading workflow state…');
   try {
-    const [workflows, live, committed] = await Promise.allSettled([
-      getJson('/api/v1/workflows'), getJson('/api/v1/experiments'), getJson('/api/v1/evidence'), loadModels(),
+    const [workflows, live, notification] = await Promise.allSettled([
+      getJson('/api/v1/workflows'), getJson('/api/v1/experiments'),
+      getJson('/api/v1/notification-status'), loadModels(),
     ]);
     const model = ui.models;
+    const state = workflows.status === 'fulfilled' ? workflows.value : null;
+    const runs = state?.status === 'available' ? state.runs : [];
+    const training = runs.filter(run => !run.flow_name?.startsWith('omni-smtp-verification-'));
+    const completed = training.filter(run => run.state === 'COMPLETED').length;
+    const failed = training.filter(run => run.state === 'FAILED').length;
+    const gate = live.status === 'fulfilled' && model?.tabular_model_ready ? live.value.quality_gate?.status : null;
+    const delivery = notification.status === 'fulfilled' ? notification.value : null;
+    const emailVerified = delivery?.status === 'verified' &&
+      delivery.smtp_acceptance === 'both_messages_accepted' &&
+      delivery.recipient_receipt === 'both_messages_user_confirmed';
+    $('mlops-summary').replaceChildren(
+      insightCard('AI model', model?.tabular_model_ready ? 'Ready' : 'Unavailable',
+        model?.tabular_model_ready ? 'An approved model is loaded for recommendations.' : 'The service has no approved model loaded.',
+        model?.tabular_model_ready ? 'mint' : 'gold'),
+      insightCard('Model validation', gate === 'passed' ? 'Passed' : gate === 'failed' ? 'Failed' : 'Unknown',
+        gate === 'passed' ? 'The loaded model passed its recorded publication checks.' :
+          gate === 'failed' ? 'The recorded checks rejected this model.' : 'No validation result is available for the loaded model.',
+        gate === 'passed' ? 'mint' : 'gold', 'Validation is the recorded gate for the currently loaded model, not a past training run.'),
+      insightCard('Training history', state?.status === 'available' ?
+        completed + ' completed · ' + failed + ' failed' : 'Unavailable',
+      state?.status === 'available' ? 'Counts cover ' + training.length + ' training checks among the latest ' +
+        runs.length + ' workflows. A past failure does not mean the current app is broken.' :
+        'The training service has not returned recent run states.', 'blue'),
+      insightCard('Email notifications', emailVerified ? 'Verified' : 'Not verified',
+        emailVerified ? 'A completion and a failure email arrived in the ' + delivery.scope +
+          ' test on ' + delivery.verified_date + '. This does not verify a different deployment.' :
+          'No confirmed email-delivery record is available for this build.', emailVerified ? 'violet' : 'gold'),
+    );
     $('model-status').replaceChildren(facts([
       ['Approved optimizer', model?.approved_model_sha256 || 'Unavailable'],
       ['Approved encoders', model?.approved_encoders?.length ? model.approved_encoders.map(codecName).join(', ') : 'None reported'],
       ['Retained learned decoders', model?.retained_decoders?.length ?? 'Unavailable'],
-      ['Candidate quality gate', live.status === 'fulfilled' ? live.value.quality_gate?.status : 'Unavailable from live model'],
+      ['Current model gate', gate || 'Unavailable from live model'],
     ]));
-    const state = workflows.status === 'fulfilled' ? workflows.value : null;
-    status('workflow-result', state?.status === 'available' ? state.runs.length + ' recent Prefect runs.' :
-      state?.reason || 'Prefect status could not be read.');
-    const runs = $('workflow-runs');
-    runs.replaceChildren();
-    for (const run of state?.runs || []) {
+    status('workflow-result', state?.status === 'available' ?
+      'Showing the latest ' + runs.length + ' workflows. Earlier failures are historical.' :
+      state?.reason || 'Training history could not be read.');
+    const trace = $('workflow-runs');
+    trace.replaceChildren(node('h2', 'Recent training runs'));
+    for (const run of runs) {
       const item = node('details');
-      item.append(node('summary', run.name + ' · ' + run.state), facts([
+      item.append(node('summary', (run.flow_name || run.name) + ' · ' + (run.state === 'COMPLETED' ? 'Completed' : run.state === 'FAILED' ? 'Failed' : run.state)), facts([
         ['Run identifier', run.run_id], ['Start', run.started], ['End', run.ended],
         ['Run quality gate', run.quality_gate === 'not_reported_by_prefect_state' ? 'Unavailable from Prefect' : run.quality_gate],
         ['Run notification delivery', run.notification_delivery === 'not_reported_by_prefect_state' ? 'Unavailable from Prefect' : run.notification_delivery],
       ]));
       item.append(table(['Task', 'State', 'Attempts', 'Configured retries'], run.tasks.map(task =>
         [task.name, task.state, task.run_count, task.configured_retries])));
-      runs.append(item);
+      trace.append(item);
     }
-    const prior = committed.status === 'fulfilled' ? committed.value.published_experiments?.E12 : null;
     $('delivery-evidence').replaceChildren(facts([
-      ['Live publication result', 'Unavailable from Prefect flow state'],
-      ['Recorded gate-failure smoke', prior?.validation_failure ?
-        (prior.validation_failure.publication_marker_written ? 'Publication marker written' : 'Blocked publication') : 'Unavailable'],
-      ['External notification evidence', prior?.external_notification_delivery || 'Unavailable'],
+      ['Notification method tested', emailVerified ? delivery.provider.toUpperCase() : 'No verified method'],
+      ['Verification scope', emailVerified ? delivery.scope : 'Unavailable'],
+      ['Completion run', emailVerified ? delivery.completed_run_id : 'Unavailable'],
+      ['Failure run', emailVerified ? delivery.failed_run_id : 'Unavailable'],
     ]));
   } finally { $('load-workflows').disabled = false; }
 }

@@ -110,40 +110,44 @@
       </div>
     </section>
     <section data-view="insights" hidden>
-      <header class="page"><h1 tabindex="-1">AI Insights</h1><p>Explore observed file characteristics and the model’s estimates.</p></header>
+      <header class="page"><h1 tabindex="-1">AI Insights</h1><p>See the recommended choice and expected size first. Open the method only when you need it.</p></header>
       <section class="card">
         <h2>File analysis</h2>
         <p id="insight-file">Choose a source in Compress to begin.</p>
         <div class="actions">
           <a href="#compress">Choose source file</a>
           <button id="insight-analyze" type="button">Analyze selected file</button>
-          <button id="recommend" class="secondary" type="button" data-endpoint="/api/v1/recommend">Refresh ranking</button>
-          <label>Ranking objective <select id="preference"><option value="size">Smaller archive</option><option value="speed">Faster encoding</option><option value="balanced">Balanced</option></select></label>
+          <button id="recommend" class="secondary" type="button" data-endpoint="/api/v1/recommend">Update recommendation</button>
+          <label>My priority <select id="preference"><option value="size">Save more space</option><option value="speed">Finish sooner</option><option value="balanced">Balance size and speed</option></select></label>
         </div>
         <p id="insight-status" class="notice" role="status" hidden></p>
       </section>
-      <div class="grid two">
-        <section class="card"><h2>File characteristics</h2><div id="file-intelligence" class="fine">Analysis is available after selecting a file.</div></section>
-        <section class="card"><h2>Byte distribution</h2><div id="byte-bars" class="fine">Frequency counts appear after analysis.</div></section>
-      </div>
-      <section class="card"><h2>Recommendation and predictions</h2><div id="ai-inspector" class="fine">Analyze or rank a file to view model outputs.</div></section>
-      <details class="card" id="audio-panel" hidden><summary>Audio forecast and residual</summary><div id="audio-forecast"></div></details>
-      <details class="card" id="neural-panel" hidden><summary>Neural next-byte diagnostic</summary><div id="neural-inspector"></div></details>
+      <div id="insight-summary" class="summary-grid" aria-live="polite"></div>
+      <details class="card disclosure" id="ai-method"><summary>How the AI decided <span class="summary-hint">Seven model steps and file measurements</span></summary>
+        <p class="fine">These details support the recommendation. Predicted sizes and times are estimates until a file is compressed.</p>
+        <div class="grid two">
+          <section><h2>File measurements</h2><div id="file-intelligence" class="fine">Analysis is available after selecting a file.</div></section>
+          <section><h2>Byte distribution</h2><div id="byte-bars" class="fine">Frequency counts appear after analysis.</div></section>
+        </div>
+        <section><h2>Model steps and complete ranking</h2><div id="ai-inspector" class="fine">Analyze or rank a file to view model outputs.</div></section>
+        <details id="audio-panel" hidden><summary>Audio forecast and residual</summary><div id="audio-forecast"></div></details>
+        <details id="neural-panel" hidden><summary>Neural next-byte diagnostic</summary><div id="neural-inspector"></div></details>
+      </details>
     </section>
     <section data-view="experiments" hidden>
-      <header class="page"><h1 tabindex="-1">Experiments</h1><p>Browse the methods, measured results, and limitations behind each experiment.</p></header>
+      <header class="page"><h1 tabindex="-1">Experiments</h1><p>Explore what the project measured, one research question at a time.</p></header>
       <section class="card">
-        <div class="heading-row"><h2>Evidence browser</h2><button class="secondary" id="load-experiments" type="button">Refresh evidence</button></div>
-        <p id="experiments-result" role="status" class="fine">Select an experiment to inspect its evidence.</p>
-        <div class="grid two filters"><label>Category<select id="experiment-group"></select></label><label>Experiment<select id="experiment-select"></select></label></div>
-        <div id="experiment-detail"></div>
+        <div class="heading-row"><h2>Research overview</h2><button class="secondary" id="load-experiments" type="button">Refresh evidence</button></div>
+        <p id="experiments-result" role="status" class="fine">Loading measured evidence…</p>
+        <div id="experiment-overview"><div id="experiment-categories" class="category-grid"></div><div id="experiment-cards" class="experiment-grid"></div></div>
+        <div id="experiment-detail-view" hidden><button id="back-experiments" class="secondary" type="button">← All experiments</button><div id="experiment-detail"></div></div>
+        <details class="filters"><summary>Find an experiment by name</summary><div class="grid two"><label>Category<select id="experiment-group"></select></label><label>Experiment<select id="experiment-select"></select></label></div></details>
       </section>
     </section>
     <section data-view="mlops" hidden>
-      <header class="page"><h1 tabindex="-1">MLOps</h1><p>Review approved models and reported training operations.</p></header>
-      <section class="card"><div class="heading-row"><h2>Service and model</h2><button class="secondary" id="load-workflows" type="button">Refresh status</button></div><div id="model-status"></div></section>
-      <section class="card"><h2>Prefect runs</h2><p id="workflow-result" role="status" class="fine">Open this view to load the latest runs.</p><div id="workflow-runs"></div></section>
-      <section class="card"><h2>Publication and delivery</h2><div id="delivery-evidence"></div><p id="workflow-gaps" class="fine">External notification delivery and CI/CD evidence are unavailable through this service.</p></section>
+      <header class="page"><h1 tabindex="-1">MLOps</h1><p>Is the AI ready, and what do the recorded checks say?</p></header>
+      <section class="card"><div class="heading-row"><h2>Current status</h2><button class="secondary" id="load-workflows" type="button">Refresh status</button></div><div id="mlops-summary" class="summary-grid"></div><p id="workflow-result" role="status" class="fine"></p></section>
+      <details class="card disclosure" id="mlops-advanced"><summary>Advanced details <span class="summary-hint">Model identifiers, training runs and technical checks</span></summary><div id="model-status"></div><div id="workflow-runs"></div><div id="delivery-evidence"></div><p id="workflow-gaps" class="fine">A past failed training run does not change the current approved model. Check each run and validation result separately.</p></details>
     </section>
     <section data-view="help" hidden>
       <header class="page"><h1 tabindex="-1">Settings &amp; Help</h1><p>Understand compression modes, compatibility, and verification.</p></header>

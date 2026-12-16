@@ -1,0 +1,10 @@
+{
+  "status": "verified",
+  "scope": "local Compose trainer and Prefect server",
+  "provider": "smtp",
+  "verified_date": "2026-12-16",
+  "smtp_acceptance": "both_messages_accepted",
+  "recipient_receipt": "both_messages_user_confirmed",
+  "completed_run_id": "34dd72d0-7fdd-4baa-9f60-fb375b6a8693",
+  "failed_run_id": "25d4dddb-990f-474c-9027-0649412112a3"
+}

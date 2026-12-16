@@ -78,10 +78,12 @@ try {
   const downloads = resolve('.test-hci-downloads', 'run-' + process.pid + '-' + Date.now());
   await mkdir(downloads, { recursive: true });
   await command('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
-  async function capture(name, width, height) {
+  async function capture(name, width, height, full = false) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    await command('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+    await evaluate('document.activeElement?.blur(); true');
     await sleep(200);
-    const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full });
     await writeFile(resolve(evidence, name + '.png'), Buffer.from(shot.data, 'base64'));
   }
 
@@ -181,6 +183,15 @@ try {
     recommendations = await evaluate(includes('ai-inspector', 'Assigned cluster'));
     if (!recommendations) throw new Error('Missing model explanations');
   }
+  if (await evaluate("document.getElementById('ai-method').open")) throw new Error('AI method should be closed by default');
+  if (!await evaluate(includes('insight-summary', 'Possible space saving'))) throw new Error('Missing plain-language estimate');
+  await capture('after-insights-desktop', 1440, 960);
+  await capture('after-insights-mobile', 390, 844, true);
+  if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('AI Insights overflows mobile width');
+  await evaluate("document.getElementById('ai-method').open = true");
+  const sevenTasks = await evaluate("['Classification choice','Est. archive','PCA coordinates','Assigned cluster','Similar examples','Matched association rules','Ranked algorithms'].every(text => document.getElementById('ai-method').textContent.includes(text))");
+  if (ready && !sevenTasks) throw new Error('Advanced AI details omit a model task');
+  await evaluate("document.getElementById('ai-method').open = false");
   const availableCodecs = await evaluate("Array.from(document.getElementById('codec').options,x=>x.value)");
   let neural = false;
   const neuralCodec = availableCodecs.find(codec => codec.startsWith('text_neural_adaptive_'));
@@ -195,13 +206,33 @@ try {
     if (!neural) throw new Error('Missing real next-byte diagnostic');
   }
   await nav('experiments');
+  await waitFor('research overview', "document.querySelectorAll('#experiment-cards .experiment-card').length > 0");
+  if (!await evaluate("document.getElementById('experiment-detail-view').hidden")) throw new Error('Experiment chart should be closed by default');
+  await capture('after-experiments-desktop', 1440, 960);
+  await capture('after-experiments-mobile', 390, 844, true);
+  if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('Experiments overflows mobile width');
+  await evaluate("document.querySelector('#experiment-cards .experiment-open').click()");
   await waitFor('published experiment', "document.querySelector('#experiment-detail img')");
+  await capture('after-experiment-detail-desktop', 1440, 960);
   await evaluate("document.getElementById('experiment-select').value='E11'; document.getElementById('experiment-select').dispatchEvent(new Event('change'))");
   await waitFor('pending E11', includes('experiment-detail', 'No E11 measurements'));
+  await evaluate("document.getElementById('experiment-select').value='E16'; document.getElementById('experiment-select').dispatchEvent(new Event('change'))");
+  await waitFor('practical comparison chart', "document.querySelectorAll('#experiment-detail .measured-chart .bar').length === 10");
+  await capture('after-practical-study-desktop', 1440, 960);
+  await evaluate("document.getElementById('experiment-select').value='E13'; document.getElementById('experiment-select').dispatchEvent(new Event('change'))");
+  await waitFor('recovery chart', "document.querySelectorAll('#experiment-detail .measured-chart .bar').length === 2");
   await nav('mlops');
   await waitFor('Prefect status outcome', "!document.getElementById('load-workflows').disabled");
+  if (await evaluate("document.getElementById('mlops-advanced').open")) throw new Error('MLOps advanced details should be closed by default');
+  if (!await evaluate(includes('mlops-summary', 'Email notifications'))) throw new Error('Missing delivery status');
+  await capture('after-mlops-desktop', 1440, 960);
+  await capture('after-mlops-mobile', 390, 844, true);
+  if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('MLOps overflows mobile width');
+  await evaluate("document.getElementById('mlops-advanced').open = true");
+  if (!await evaluate(includes('model-status', 'Approved optimizer'))) throw new Error('Advanced model details are unavailable');
+  await evaluate("document.getElementById('mlops-advanced').open = false");
   const prefect = await evaluate("document.getElementById('workflow-result').textContent");
-  if (!/recent Prefect runs|not configured|unavailable|failed|could not be read/i.test(prefect)) throw new Error('Missing Prefect result');
+  if (!/latest \d+ workflows|not configured|unavailable|failed|could not be read/i.test(prefect)) throw new Error('Missing Prefect result');
   await nav('compress');
   await evaluate("window.__savedBytes = 0; Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: async () => ({" +
     "createWritable: async () => ({write: async chunk => { window.__savedBytes += chunk.byteLength; }, close: async () => {}, abort: async () => {} })" +
@@ -223,7 +254,7 @@ try {
   const forecasts = await evaluate("document.querySelectorAll('#audio-forecast svg polyline').length");
   if (forecasts && forecasts !== 3) throw new Error('Incomplete forecast chart');
   console.log(JSON.stringify({ready, normal: true, maximum: true, restored: true, browserDownloadBytes: actualDownload.length, wordDocument, corruptArchive: true,
-    recommendations, neural, prefect, streamedBytes: streamed, measuredAudioSeries: forecasts,
+    recommendations, neural, prefect, sevenTasks, streamedBytes: streamed, measuredAudioSeries: forecasts,
     keyboard: true, responsive: true}));
 } finally {
   ws?.close();

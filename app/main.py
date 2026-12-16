@@ -222,6 +222,8 @@ async def workflows():
             response.raise_for_status()
             runs = []
             for flow in response.json():
+                flow_response = await client.get(f"{endpoint.rstrip('/')}/flows/{flow['flow_id']}")
+                flow_response.raise_for_status()
                 tasks_response = await client.post(f"{endpoint.rstrip('/')}/task_runs/filter",
                     json={"flow_runs": {"id": {"any_": [flow["id"]]}}, "limit": 100})
                 tasks_response.raise_for_status()
@@ -230,6 +232,7 @@ async def workflows():
                           "configured_retries": task.get("empirical_policy", {}).get("max_retries")}
                          for task in tasks_response.json()]
                 runs.append({"run_id": flow["id"], "name": flow["name"],
+                             "flow_name": flow_response.json()["name"],
                              "state": flow["state_type"], "started": flow.get("start_time"),
                              "ended": flow.get("end_time"), "tasks": tasks,
                              "quality_gate": "not_reported_by_prefect_state",
@@ -914,6 +917,19 @@ def models(request: Request):
 _REFERENCE_MODEL = "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e"
 _REFERENCE_REPORT = (Path(__file__).resolve().parent.parent / "artifacts" / "experiments"
                      / "report" / _REFERENCE_MODEL[:16])
+
+
+@app.get("/api/v1/notification-status")
+def notification_status():
+    """Report scoped, sanitized delivery evidence; never expose SMTP settings."""
+    path = _REFERENCE_REPORT / "smtp-notification-verification.json"
+    if not path.is_file():
+        return {"status": "not_verified", "scope": "no saved delivery evidence"}
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    if (evidence.get("smtp_acceptance") != "both_messages_accepted" or
+            evidence.get("recipient_receipt") != "both_messages_user_confirmed"):
+        return {"status": "not_verified", "scope": "saved evidence is incomplete"}
+    return evidence
 
 
 def _published_experiments(directory: Path, digest: str):

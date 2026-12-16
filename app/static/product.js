@@ -537,9 +537,71 @@ async function hash(file) {
 }
 
 
+function insightCard(label, value, explanation, tone = 'blue', help = '') {
+  const card = node('article', undefined, 'summary-card');
+  card.dataset.color = tone;
+  const heading = node('h2', label);
+  if (help) {
+    const tip = node('span', 'ⓘ', 'metric-tip');
+    tip.title = help;
+    tip.setAttribute('aria-label', help);
+    tip.tabIndex = 0;
+    heading.append(tip);
+  }
+  card.append(heading, node('strong', value, 'summary-value'), node('p', explanation, 'fine'));
+  return card;
+}
+function friendlyType(type) {
+  if (!type) return 'Waiting for analysis';
+  if (type.includes('wordprocessingml')) return 'Word document';
+  if (type.includes('pdf')) return 'PDF document';
+  if (type.startsWith('text/')) return 'Text file';
+  if (type.startsWith('audio/')) return 'Audio file';
+  if (type.startsWith('image/')) return 'Image file';
+  if (type.startsWith('video/')) return 'Video file';
+  return type === 'application/octet-stream' ? 'Binary file' : type.replace('application/', '').replaceAll('-', ' ');
+}
+function renderInsightSummary(file, prediction, report) {
+  const target = $('insight-summary');
+  target.replaceChildren();
+  if (!file) {
+    target.append(ui.source ?
+      insightCard('Your file', 'Ready to analyze', ui.source.name + ' · ' + size(ui.source.size) +
+        '. Analyze it to identify the type and recommendation.', 'blue') :
+      insightCard('Your file', 'Choose a file', 'Select a source in Compress, then analyze it to see a recommendation.', 'blue'));
+    return;
+  }
+  const choice = prediction?.recommended_codec;
+  const estimatedBytes = choice && prediction.predicted_archive_bytes?.[choice];
+  const saved = Number.isFinite(estimatedBytes) ? file.size - estimatedBytes : null;
+  const priority = {size: 'space saving', speed: 'encoding speed', balanced: 'size and speed'}[prediction?.preference] || 'your selected goal';
+  const why = !prediction ? 'A recommendation needs the approved AI model.' :
+    file.likely_precompressed_container ?
+      'This file already looks compressed, so extra lossless savings may be small. The model ranked eligible options for ' + priority + '.' :
+      'The model compared eligible algorithms using this file’s measured characteristics and ranked them for ' + priority + '.';
+  target.append(
+    insightCard('Your file', friendlyType(file.detected_type), size(file.size) + ' uploaded · detected from file content.', 'blue'),
+    insightCard('Recommended algorithm', codecName(choice), why, 'violet'),
+    insightCard('Possible space saving', saved === null ? 'Estimate unavailable' :
+      saved > 0 ? size(saved) + ' less' : saved < 0 ? size(-saved) + ' more' : 'About the same size',
+    saved === null ? 'No trustworthy size estimate is available.' :
+      'Estimated complete archive: ' + size(estimatedBytes) + '. This is a model prediction, not a measured result.', saved > 0 ? 'mint' : 'gold',
+    'Predicted saving is the uploaded file size minus the model’s estimated complete archive size.'),
+  );
+  if (report) {
+    const actual = report.bytes_saved;
+    target.append(insightCard('After compression · measured',
+      actual > 0 ? size(actual) + ' saved' : actual < 0 ? size(-actual) + ' larger' : 'Same size',
+      codecName(report.selected_codec) + ' produced a ' + size(report.archive_bytes) +
+      ' complete archive. This is the actual result for your file.' +
+      (choice && choice !== report.selected_codec ? ' The chosen compression mode used a different algorithm from the AI recommendation.' : ''),
+      'mint'));
+  }
+}
 function renderInsights(report = ui.report) {
   ui.report = report || null;
   const file = ui.analysis;
+  renderInsightSummary(file, ui.prediction, report);
   const insight = $('file-intelligence');
   const bytes = $('byte-bars');
   insight.replaceChildren();
@@ -603,6 +665,8 @@ function renderInsights(report = ui.report) {
       ['PCA coordinates', p.pca_coordinates?.map(value => number(value, 3)).join(', ') || 'Unavailable'],
       ['Assigned cluster', p.cluster], ['Distances to clusters', p.cluster_distances?.map(value => number(value, 3)).join(', ') || 'Unavailable'],
     ]));
+    const neighbors = section(panel, 'Similar examples', 'The recommendation model also looks up nearby training examples before ranking codecs. This is the nearest-neighbor task.');
+    neighbors.append(node('p', 'Its measured examples help estimate encoding time and support the final ranking.', 'fine'));
     const rules = section(panel, 'Matched association rules', 'Rules describe patterns previously observed in training data. They can influence the ranking.');
     if (p.association_rules?.length) {
       rules.append(table(['Observed condition', 'Associated choice', 'Support', 'Confidence'],

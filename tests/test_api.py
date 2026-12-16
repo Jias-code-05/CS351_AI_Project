@@ -48,10 +48,17 @@ class ApiTests(unittest.TestCase):
         evidence = self.client.get("/api/v1/evidence")
         self.assertEqual(evidence.status_code, 200, evidence.text[:300])
         self.assertIn("E16", evidence.json()["published_experiments"])
+        delivery = self.client.get("/api/v1/notification-status")
+        self.assertEqual(delivery.status_code, 200)
+        self.assertEqual(delivery.json()["status"], "verified")
+        self.assertEqual(delivery.json()["scope"], "local Compose trainer and Prefect server")
+        self.assertNotIn("password", delivery.text.lower())
         with patch.object(main, "_REFERENCE_REPORT", Path("missing-hci-evidence-directory")):
             unavailable = self.client.get("/api/v1/evidence")
+            no_delivery = self.client.get("/api/v1/notification-status")
         self.assertEqual(unavailable.status_code, 503)
         self.assertIn("unavailable", unavailable.json()["detail"])
+        self.assertEqual(no_delivery.json()["status"], "not_verified")
 
     def test_manual_archive_round_trip_over_http(self):
         data = b"Entertainment and Media\n" * 200
