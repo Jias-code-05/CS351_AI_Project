@@ -3,7 +3,7 @@ name: Local Docker deployment verification
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [main, master, hci-integration]
     paths:
       - '.github/workflows/deploy.yml'
       - 'app/**'

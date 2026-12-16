@@ -334,7 +334,7 @@ function renderNeuralStudio() {
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
       path.setAttribute('points', rows.map(row =>
         (20 + 440 * row.step / maxStep).toFixed(1) + ',' +
-        (130 - 110 * (high - row.validation_bits_per_byte) / Math.max(high - low, .001)).toFixed(1)).join(' '));
+        (20 + 110 * (high - row.validation_bits_per_byte) / Math.max(high - low, .001)).toFixed(1)).join(' '));
       path.setAttribute('fill', 'none');
       path.setAttribute('stroke', '#4658c6');
       path.setAttribute('stroke-width', '3');

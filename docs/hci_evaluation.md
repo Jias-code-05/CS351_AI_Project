@@ -1,5 +1,9 @@
 # OmniCompress Phase 4.6 HCI evaluation and demo
 
+## Final interface evidence, 2026-12-16
+
+Microsoft Edge at 100% browser zoom completed the seven-view journey against the rebuilt local Docker API. The browser script exercised AI Balanced, Maximum, manual neural, invalid archive handling, two selected files through independent verified archives, and restoration/download of one exact batch file. It checked keyboard skip navigation and mobile horizontal overflow. Saved captures: [AI Insights](hci-evidence/final/after-insights-desktop.png), [Neural Studio](hci-evidence/final/after-neural-studio-desktop.png), [Experiments](hci-evidence/final/after-experiments-desktop.png), [local E11 study](hci-evidence/final/after-e11-local-deployment-desktop.png), [MLOps](hci-evidence/final/after-mlops-desktop.png), [multi-file compression](hci-evidence/final/after-batch-compress-desktop.png), [multi-archive restoration](hci-evidence/final/after-batch-restore-desktop.png) and mobile captures in the same directory. This is browser automation evidence, not a human participant study or SUS score. Folder recovery, combined archives and reliable server-side cancellation remain open product requirements.
+
 ## Integrated application check, 2026-12-16
 
 The final integration branch was checked against the original approved `103a41e4...` optimizer and the real local Prefect service in Docker Compose. [Integrated desktop overview](hci-evidence/integrated/after-overview-desktop.png), [desktop result](hci-evidence/integrated/after-result-desktop.png), [mobile overview](hci-evidence/integrated/after-overview-mobile.png), and [mobile Compress](hci-evidence/integrated/after-compress-mobile.png) were captured from that running application. These are separate from the teammate's in-process transport screenshots.

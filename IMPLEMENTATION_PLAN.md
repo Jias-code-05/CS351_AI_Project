@@ -1,5 +1,11 @@
 # Implementation plan
 
+## Current execution status, 2026-12-16
+
+Mandatory local delivery is implemented and verified from an exact clean clone: committed approved model/decoder bundle, both Docker services, startup/shutdown, six-codec smoke before/after restart, and 59 clean-clone tests. The latest main workspace has 60 passing tests, Ruff and Edge browser verification after a bounded multi-file and neural studio milestone. Local E11 has four timed warm-image trials; the startup script was 0.439 s slower than the scripted manual sequence. The new GitHub runner workflow is unexecuted until the user publishes the branch. The academic report is for the user to write.
+
+Neural CPU inference is faster with an archive-compatible exact-range dot operation. Fixed/adaptive 16/64 KiB archive SHA-256 values match reference, 256 KiB restored exactly, and 1 MiB timed out at 90 s. Default manual encode remains 64 KiB, with a tested 256 KiB opt-in. The frozen recommender cannot validly select neural codecs without new source-separated training/cost evidence, so no promotion is planned for this release. The UI now supports bounded separate-file compression and restoration. A combined archive, directory-path recovery and reliable cancellation need a safe new design and remain unimplemented. Next: finish documentation and screenshots, secret/history scan, final gates and latest clean-clone run; then give the owner exact publication commands. No overall PASS before integrated GitHub Actions evidence and report completion.
+
 ## Final submission phase, 2026-12-16
 
 Baseline: clean `hci-integration` at `fd008bf`, 58 local tests passing, approved model pointer `103a41e4...`, healthy local API/Prefect Compose. The official three-page CS351 PDF confirms local Docker deployment is a valid deployment target; public hosting is not specified. The public GitHub repository currently remains at `1dbf11d` with one failed CI run and no publicly readable failure log. The user will push the final branch.

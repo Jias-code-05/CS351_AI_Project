@@ -92,6 +92,8 @@ async function processBatch(kind) {
   const elements = batchElements[kind];
   const mode = document.querySelector('input[name=mode]:checked').value;
   let completed = 0;
+  let restoredTotal = 0;
+  const restoredNames = new Set();
   for (const [index, item] of items.entries()) {
     item.state = 'running';
     item.message = 'Processing ' + (index + 1) + ' of ' + items.length;
@@ -116,6 +118,10 @@ async function processBatch(kind) {
       } else {
         const info = await peekArchive(item.file);
         if (info.original_size > 8 * MiB) throw new Error('Restored file exceeds the 8 MiB batch limit.');
+        const nameKey = info.filename.toLocaleLowerCase();
+        if (restoredNames.has(nameKey)) throw new Error('Another archive restores the same filename. Choose unique outputs.');
+        if (restoredTotal + info.original_size > 32 * MiB)
+          throw new Error('Restored batch would exceed the 32 MiB aggregate limit.');
         const check = await (await post('/api/v1/verify', item.file, {}, 'restore')).json();
         if (!check.valid || check.archive.original_sha256 !== info.original_sha256)
           throw new Error('Archive integrity check failed.');
@@ -126,6 +132,8 @@ async function processBatch(kind) {
         item.output = blob;
         item.outputName = info.filename;
         item.message = 'Verified · ' + size(blob.size);
+        restoredTotal += blob.size;
+        restoredNames.add(nameKey);
       }
       item.state = 'completed';
       completed++;

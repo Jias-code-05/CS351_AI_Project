@@ -142,13 +142,17 @@ try {
   }
   if (!actualDownload?.equals(expectedDownload)) throw new Error('The browser did not write the exact restored file');
   await nav('compress');
-  await evaluate("(() => { const t=new DataTransfer(); t.items.add(new File(['Batch alpha\\n'.repeat(40)], 'batch-alpha.txt')); t.items.add(new File(['Batch beta\\n'.repeat(35)], 'batch-beta.txt')); const e=document.getElementById('batch-files'); e.files=t.files; e.dispatchEvent(new Event('change',{bubbles:true})); })()");
+  await evaluate("(() => { const t=new DataTransfer(); t.items.add(new File(['Batch alpha\\n'.repeat(40)], 'batch-alpha.txt')); t.items.add(new File(['Batch beta\\n'.repeat(35)], 'batch-beta.txt')); t.items.add(new File(['Remove me'], 'remove-me.txt')); const e=document.getElementById('batch-files'); e.files=t.files; e.dispatchEvent(new Event('change',{bubbles:true})); })()");
+  await evaluate("document.querySelectorAll('#batch-file-list .batch-row button')[2].click()");
+  if (!await evaluate("batches.compress.length === 2")) throw new Error('Removing a selected batch file failed');
   await click('batch-start');
   await waitFor('two exact batch archives', includes('batch-status', '2 of 2 completed'));
   if (!await evaluate("batches.compress.every(item => item.state==='completed' && item.output?.size > 0)"))
     throw new Error('Batch compression did not verify both archives');
   await evaluate("document.getElementById('batch-compress').scrollIntoView({block:'center'})");
   await capture('after-batch-compress-desktop', 1440, 960);
+  await capture('after-batch-compress-mobile', 390, 844, true);
+  if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('Multi-file compression overflows mobile width');
   await evaluate("document.querySelector('#batch-file-list .batch-row button').click()");
   let batchArchive = null;
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -170,6 +174,8 @@ try {
     throw new Error('Batch restore did not download the exact source bytes');
   await evaluate("document.getElementById('batch-restore').scrollIntoView({block:'center'})");
   await capture('after-batch-restore-desktop', 1440, 960);
+  await capture('after-batch-restore-mobile', 390, 844, true);
+  if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('Multi-file restoration overflows mobile width');
   await putFile('archive', "new File(['invalid archive'], 'corrupt.omni')");
   await waitFor('invalid archive error', "document.getElementById('archive-result').dataset.tone === 'error'");
   let wordDocument = false;
@@ -222,6 +228,8 @@ try {
     if (!await evaluate("document.getElementById('neural-studio-content').textContent.includes('parameters') && document.getElementById('neural-studio-content').textContent.includes('Recorded training history')"))
       throw new Error('Neural studio is missing verified architecture or reported training history');
     await capture('after-neural-studio-desktop', 1440, 960);
+    await capture('after-neural-studio-mobile', 390, 844, true);
+    if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('Neural studio overflows mobile width');
     await evaluate("document.getElementById('neural-studio').open=false");
   }
   await evaluate("document.getElementById('ai-method').open = true");
