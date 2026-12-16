@@ -6,6 +6,7 @@ COPY pyproject.toml requirements-api.lock.txt ./
 RUN python -m pip install --no-cache-dir -r requirements-api.lock.txt \
     && useradd --create-home --uid 10001 omni
 COPY app app
+COPY artifacts/experiments/report/ artifacts/experiments/report/
 COPY datasets datasets
 COPY features features
 COPY ml ml

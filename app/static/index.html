@@ -2,363 +2,168 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OmniCompress AI</title>
-  <style>
-    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; background: #f4f7fb; color: #142238; }
-    body { margin: 0 auto; max-width: 880px; padding: 1.5rem; }
-    h1 { margin-bottom: .1rem; } h2 { margin-top: 0; font-size: 1.2rem; }
-    .card { background: white; border: 1px solid #dce3ed; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; box-shadow: 0 2px 8px #1422380a; }
-    label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
-    input, select, button { font: inherit; max-width: 100%; }
-    input[type=file], select { box-sizing: border-box; width: 100%; padding: .5rem; }
-    button { background: #154a83; border: 0; border-radius: 7px; color: white; cursor: pointer; padding: .55rem .85rem; margin: .5rem .4rem .2rem 0; }
-    button:disabled { opacity: .5; cursor: wait; }
-    button.secondary { background: #40546d; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f5fa; padding: .75rem; border-radius: 7px; }
-    .error { color: #a21d31; } .ok { color: #17623e; }
-    .small { color: #40546d; font-size: .9rem; }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Overview · OmniCompress AI</title>
+  <link rel="stylesheet" href="/ui/assets/product.css">
+  <script defer src="/ui/assets/product.js"></script>
+  <script defer src="/ui/assets/evidence.js"></script>
 </head>
 <body>
-  <header><h1>OmniCompress AI</h1><p>Inspect, compress, and restore files with the local service.</p><p id="service" role="status">Checking service…</p></header>
-  <main>
-    <section class="card" aria-labelledby="source-title">
-      <h2 id="source-title">Source file</h2>
-      <label for="source">Choose a file (up to 256 MiB locally)</label>
-      <input id="source" type="file">
-      <label for="mode">Compression mode</label>
-      <select id="mode"><option value="ai_balanced">AI balanced</option><option value="fast">Fast</option><option value="maximum">Maximum, measured shortlist</option><option value="manual">Manual or experimental</option></select>
-      <label><input id="compare-zip" type="checkbox"> Measure standard ZIP for files up to 8 MiB</label>
-      <label for="preference">Recommendation preference</label>
-      <select id="preference"><option value="size">Smaller archive</option><option value="speed">Faster encoding</option><option value="balanced">Balanced</option></select>
-      <button id="analyze">Analyze</button><button id="recommend">Recommend</button>
-      <label for="codec">Compression codec</label>
-      <select id="codec"><option value="auto">Automatic recommendation</option></select>
-      <button id="compress">Compress and download .omni</button>
-      <pre id="source-result" aria-live="polite">Choose a source file to begin.</pre>
-      <pre id="compression-report" aria-live="polite">Actual size and timing will appear after compression.</pre>
-      <details><summary>File intelligence</summary><pre id="file-intelligence">Analyze a file to view measured features.</pre><div id="byte-bars"></div></details>
-      <details><summary>AI decision inspector</summary><pre id="ai-inspector">Analyze or recommend to view the served model's actual outputs.</pre><div id="audio-forecast" role="img" aria-label="Audio forecast preview"></div></details>
-      <details><summary>Neural compression inspector</summary><pre id="neural-inspector">Select a manual neural codec to view bounded diagnostic probabilities.</pre></details>
+  <a class="skip" href="#content">Skip to content</a>
+  <aside class="sidebar">
+    <a href="#overview" class="brand"><span class="mark" aria-hidden="true">◇</span> OmniCompress <small>AI</small></a>
+    <nav aria-label="Primary">
+      <a href="#overview"><span aria-hidden="true">⌂</span>Overview</a>
+      <a href="#compress"><span aria-hidden="true">↓</span>Compress</a>
+      <a href="#restore"><span aria-hidden="true">↑</span>Restore</a>
+      <a href="#insights"><span aria-hidden="true">◎</span>AI Insights</a>
+      <a href="#experiments"><span aria-hidden="true">▥</span>Experiments</a>
+      <a href="#mlops"><span aria-hidden="true">◉</span>MLOps</a>
+      <a href="#help"><span aria-hidden="true">?</span>Settings &amp; Help</a>
+    </nav>
+    <p class="service" id="service" role="status">Checking service…</p>
+  </aside>
+  <main id="content" tabindex="-1">
+    <section data-view="overview">
+      <header class="page">
+        <h1 tabindex="-1">Overview</h1>
+        <p>Create lossless archives, restore files, and see how compression decisions were made.</p>
+      </header>
+      <div class="intro">
+        <h2>Compress a file</h2>
+        <p>Keep every original byte. Choose speed, AI-assisted selection, or the smallest archive among measured options.</p>
+        <a class="button primary" href="#compress">Select a file</a>
+      </div>
+      <div class="grid two">
+        <article class="card"><h2>Restore an archive</h2><p>Inspect an .omni archive, verify it, and download the recovered file.</p><a href="#restore">Open Restore <span aria-hidden="true">→</span></a></article>
+        <article class="card"><h2>Explore the evidence</h2><p>Review measured compression performance, model experiments, and service checks.</p><a href="#experiments">Browse experiments <span aria-hidden="true">→</span></a></article>
+      </div>
     </section>
-    <section class="card" aria-labelledby="monitor-title">
-      <h2 id="monitor-title">Live processing monitor</h2>
-      <p class="small">Stages below come from measured backend events. Upload transfer is indeterminate until the server receives the file.</p>
-      <pre id="job-events" role="status" aria-live="polite">No processing job yet.</pre>
+    <section data-view="compress" hidden>
+      <header class="page"><h1 tabindex="-1">Compress</h1><p>Save a lossless .omni archive. All modes preserve the original bytes.</p></header>
+      <div class="grid workspace">
+        <form class="card" id="compress-form" action="/api/v1/compress" method="post" enctype="multipart/form-data">
+          <h2>Source file</h2>
+          <div class="drop" id="source-drop">
+            <label for="source">Choose or drop a file</label>
+            <input id="source" name="file" type="file" aria-describedby="upload-limit">
+            <p id="upload-limit" class="fine">Up to 256 MiB on the default server configuration.</p>
+          </div>
+          <p id="source-file" class="file-info" hidden></p>
+          <p id="media-warning" class="notice" hidden></p>
+          <fieldset>
+            <legend>Compression preference</legend>
+            <div class="choices">
+              <label><input type="radio" name="mode" value="fast"><span><strong>Fast</strong><small>Prioritize speed.</small></span></label>
+              <label><input type="radio" name="mode" value="ai_balanced" checked><span><strong>AI Balanced</strong><small>Use model-assisted selection.</small></span></label>
+              <label><input type="radio" name="mode" value="maximum"><span><strong>Maximum</strong><small>Pick the smallest tested archive.</small></span></label>
+            </div>
+          </fieldset>
+          <details id="advanced">
+            <summary>Advanced options</summary>
+            <label class="check"><input type="checkbox" id="manual"> Choose an algorithm manually</label>
+            <div id="manual-fields" hidden>
+              <label for="codec">Algorithm</label>
+              <select id="codec"><option value="">Analyze a file to see eligible algorithms</option></select>
+              <label for="level">Compression level</label><select id="level"><option value="">Default</option></select>
+            </div>
+            <label class="check"><input type="checkbox" id="compare-zip"> Measure standard ZIP (up to 8 MiB)</label>
+            <p class="fine">Analysis opens AI Insights and identifies eligible experimental codecs.</p>
+            <button type="button" class="secondary" id="analyze" data-endpoint="/api/v1/analyze">Analyze file</button>
+          </details>
+          <div class="actions"><button id="compress">Compress file</button></div>
+          <p id="source-result" class="notice" role="status" hidden></p>
+        </form>
+        <section class="card process" aria-labelledby="process-title">
+          <h2 id="process-title">Processing</h2>
+          <p id="process-empty" class="fine">Processing stages appear here once a file operation starts.</p>
+          <div id="compress-process"></div>
+        </section>
+      </div>
+      <section class="card" id="results" hidden aria-labelledby="result-title">
+        <h2 id="result-title" tabindex="-1">Archive result</h2>
+        <div id="compression-report"></div>
+        <div class="actions">
+          <button id="download-archive" type="button">Download archive</button>
+          <button id="result-verify" class="secondary" type="button">Verify archive</button>
+          <button id="result-restore" class="secondary" type="button">Restore file</button>
+          <a href="#insights">See AI Insights <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
     </section>
-    <section class="card" aria-labelledby="archive-title">
-      <h2 id="archive-title">Archive</h2>
-      <label for="archive">Choose an .omni archive</label>
-      <input id="archive" type="file" accept=".omni">
-      <button id="verify" class="secondary">Verify archive</button><button id="restore" class="secondary">Restore and download</button>
-      <pre id="archive-result" aria-live="polite">Choose an archive or compress a source file.</pre>
+    <section data-view="restore" hidden>
+      <header class="page"><h1 tabindex="-1">Restore</h1><p>Recover the original file from an .omni archive.</p></header>
+      <div class="grid workspace">
+        <section class="card">
+          <h2>Archive file</h2>
+          <div class="drop" id="archive-drop"><label for="archive">Choose or drop an .omni archive</label><input id="archive" type="file" accept=".omni"></div>
+          <div id="archive-metadata"></div>
+          <div class="actions">
+            <button type="button" class="secondary" id="verify" data-endpoint="/api/v1/verify">Verify integrity</button>
+            <button type="button" id="restore" data-endpoint="/api/v1/decompress">Restore &amp; download</button>
+          </div>
+          <p class="fine">Your browser handles the download and any file replacement prompt.</p>
+          <p id="archive-result" class="notice" role="status" hidden></p>
+        </section>
+        <section class="card process"><h2>Processing</h2><p class="fine" id="restore-empty">Verification and restoration stages appear here.</p><div id="restore-process"></div></section>
+      </div>
     </section>
-    <section class="card" aria-labelledby="experiments-title">
-      <h2 id="experiments-title">Current model and experiments</h2>
-      <button id="load-experiments" class="secondary">Load measured results</button>
-      <pre id="experiments-result" aria-live="polite">Results are loaded from the approved model artifact.</pre>
-      <div id="experiment-charts"></div>
+    <section data-view="insights" hidden>
+      <header class="page"><h1 tabindex="-1">AI Insights</h1><p>Explore observed file characteristics and the model’s estimates.</p></header>
+      <section class="card">
+        <h2>File analysis</h2>
+        <p id="insight-file">Choose a source in Compress to begin.</p>
+        <div class="actions">
+          <a href="#compress">Choose source file</a>
+          <button id="insight-analyze" type="button">Analyze selected file</button>
+          <button id="recommend" class="secondary" type="button" data-endpoint="/api/v1/recommend">Refresh ranking</button>
+          <label>Ranking objective <select id="preference"><option value="size">Smaller archive</option><option value="speed">Faster encoding</option><option value="balanced">Balanced</option></select></label>
+        </div>
+        <p id="insight-status" class="notice" role="status" hidden></p>
+      </section>
+      <div class="grid two">
+        <section class="card"><h2>File characteristics</h2><div id="file-intelligence" class="fine">Analysis is available after selecting a file.</div></section>
+        <section class="card"><h2>Byte distribution</h2><div id="byte-bars" class="fine">Frequency counts appear after analysis.</div></section>
+      </div>
+      <section class="card"><h2>Recommendation and predictions</h2><div id="ai-inspector" class="fine">Analyze or rank a file to view model outputs.</div></section>
+      <details class="card" id="audio-panel" hidden><summary>Audio forecast and residual</summary><div id="audio-forecast"></div></details>
+      <details class="card" id="neural-panel" hidden><summary>Neural next-byte diagnostic</summary><div id="neural-inspector"></div></details>
     </section>
-    <section class="card" aria-labelledby="workflow-title">
-      <h2 id="workflow-title">Training and MLOps monitoring</h2>
-      <p class="small">Reads existing Prefect run states. Uploading a file does not start training.</p>
-      <button id="load-workflows" class="secondary">Load recent Prefect runs</button>
-      <pre id="workflow-result" aria-live="polite">No training status loaded.</pre>
+    <section data-view="experiments" hidden>
+      <header class="page"><h1 tabindex="-1">Experiments</h1><p>Browse the methods, measured results, and limitations behind each experiment.</p></header>
+      <section class="card">
+        <div class="heading-row"><h2>Evidence browser</h2><button class="secondary" id="load-experiments" type="button">Refresh evidence</button></div>
+        <p id="experiments-result" role="status" class="fine">Select an experiment to inspect its evidence.</p>
+        <div class="grid two filters"><label>Category<select id="experiment-group"></select></label><label>Experiment<select id="experiment-select"></select></label></div>
+        <div id="experiment-detail"></div>
+      </section>
     </section>
-    <p class="small">Restoration checks the archive's stored SHA-256. For an archive created in this page, the browser also compares the restored bytes with the selected source file.</p>
+    <section data-view="mlops" hidden>
+      <header class="page"><h1 tabindex="-1">MLOps</h1><p>Review approved models and reported training operations.</p></header>
+      <section class="card"><div class="heading-row"><h2>Service and model</h2><button class="secondary" id="load-workflows" type="button">Refresh status</button></div><div id="model-status"></div></section>
+      <section class="card"><h2>Prefect runs</h2><p id="workflow-result" role="status" class="fine">Open this view to load the latest runs.</p><div id="workflow-runs"></div></section>
+      <section class="card"><h2>Publication and delivery</h2><div id="delivery-evidence"></div><p id="workflow-gaps" class="fine">External notification delivery and CI/CD evidence are unavailable through this service.</p></section>
+    </section>
+    <section data-view="help" hidden>
+      <header class="page"><h1 tabindex="-1">Settings &amp; Help</h1><p>Understand compression modes, compatibility, and verification.</p></header>
+      <section class="card">
+        <h2>Compression modes</h2>
+        <dl class="facts">
+          <div><dt>Fast</dt><dd>Use a fast traditional algorithm with raw storage as needed.</dd></div>
+          <div><dt>AI Balanced</dt><dd>Use the approved recommender when it is available.</dd></div>
+          <div><dt>Maximum</dt><dd>Build and verify a bounded set of complete archives, then keep the smallest measured result.</dd></div>
+          <div><dt>Manual</dt><dd>Inspect eligible algorithms and levels under Advanced options in Compress.</dd></div>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>File and archive behavior</h2>
+        <details open><summary>Why can an archive be larger?</summary><p>Archive metadata takes space. Video, images, PDFs, and other compressed formats often leave little for a lossless compressor to remove.</p></details>
+        <details><summary>What does verification check?</summary><p>Reading metadata reveals the claimed filename and checksum. Verification decodes the archive and checks recovered bytes against the stored size and checksum.</p></details>
+        <details><summary>How do learned decoders work?</summary><p>A learned archive requires its original decoder artifact. Ask the service operator to restore that approved or retained decoder if it is missing.</p></details>
+        <details><summary>Future media optimization concept</summary><p>A separate workflow could preview size and quality before saving a re-encoded copy. Lower-quality re-encoding discards information permanently and would require separate project approval.</p></details>
+      </section>
+    </section>
   </main>
-  <script>
-    'use strict';
-    const $ = id => document.getElementById(id);
-    let localArchive = null;
-    let localSource = null;
-    const buttons = ['analyze', 'recommend', 'compress', 'verify', 'restore', 'load-experiments', 'load-workflows'].map($);
-    const busy = value => buttons.forEach(button => { button.disabled = value; });
-    const show = (target, value, error = false) => {
-      target.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-      target.className = error ? 'error' : 'ok';
-    };
-    function renderJob(job) {
-      const lines = [`Job ${job.job_id}: ${job.status}`];
-      for (const event of job.events.slice(-40)) {
-        const duration = event.duration_ms === null ? '' : ` (${event.duration_ms.toFixed(3)} ms)`;
-        const details = Object.keys(event.details).length ? ` ${JSON.stringify(event.details)}` : '';
-        lines.push(`${event.started_utc} ${event.stage}: ${event.status}${duration}${details}`);
-      }
-      $('job-events').textContent = lines.join('\n');
-    }
-    function renderIntelligence(data) {
-      const f = data.features;
-      $('file-intelligence').textContent = `Detected type: ${data.detected_type}\nSize: ${data.size} bytes\nSample used: ${data.sampled_feature_bytes} bytes\nShannon entropy: ${data.entropy.toFixed(3)} bits per byte (higher means less predictable bytes)\nUnique-byte fraction: ${f.unique_byte_fraction.toFixed(3)}\nAdjacent equal fraction: ${f.adjacent_equal_fraction.toFixed(3)} (repeated neighboring bytes)\nPrintable fraction: ${f.printable_fraction.toFixed(3)}\nExisting compressed/container signature: ${data.likely_precompressed_container ? 'likely' : 'not detected'}\n${data.prediction_warning || ''}`;
-      const bars = $('byte-bars');
-      bars.replaceChildren();
-      const largest = Math.max(...data.byte_histogram, 1);
-      for (const index of [...data.byte_histogram.keys()].sort((a, b) => data.byte_histogram[b] - data.byte_histogram[a]).slice(0, 12)) {
-        if (!data.byte_histogram[index]) continue;
-        const row = document.createElement('p');
-        row.textContent = `Byte ${index}: ${data.byte_histogram[index]} `;
-        const bar = document.createElement('span');
-        bar.style.cssText = `display:inline-block;background:#3174ac;height:1em;width:${Math.max(1, data.byte_histogram[index] / largest * 55)}%;vertical-align:middle`;
-        row.append(bar);
-        bars.append(row);
-      }
-    }
-    function renderAi(result) {
-      if (!result) { $('ai-inspector').textContent = 'Approved model unavailable.'; return; }
-      const probabilities = Object.entries(result.classifier_probabilities || {});
-      $('ai-inspector').textContent = `Online inference only; upload does not retrain the model.\nPCA coordinates: ${JSON.stringify(result.pca_coordinates)}\nKMeans cluster: ${result.cluster}\nCluster distances: ${JSON.stringify(result.cluster_distances)}\nClassifier outputs (uncalibrated probabilities): ${JSON.stringify(probabilities)}\nPredicted complete archive bytes: ${JSON.stringify(result.predicted_archive_bytes)}\nPredicted encode milliseconds: ${JSON.stringify(result.predicted_encode_ms)}\nPredicted decode milliseconds: ${JSON.stringify(result.predicted_decode_ms)}\nRanked eligible codecs: ${JSON.stringify(result.top_codecs)}\nRanking scores (lower is favored): ${JSON.stringify(result.ranking_scores)}\nRanking objective: ${result.preference || 'size'}\nMatched association rules: ${JSON.stringify(result.association_rules || [])}\nAudio forecast: measured preview below when supported.\n${result.prediction_warning || ''}`;
-    }
-    function renderAudioForecast(preview) {
-      const panel = $('audio-forecast');
-      panel.replaceChildren();
-      if (!preview) { panel.textContent = 'Audio forecast: skipped for this file or no approved predictor is available.'; return; }
-      const description = document.createElement('p');
-      description.textContent = `Actual audio model ${preview.model_kind} (${preview.model_sha256.slice(0, 16)}…); first ${preview.sample_count} of ${preview.source_sample_count} PCM samples. Preview MAE: ${preview.preview_mae.toFixed(1)} PCM units. Predictions use previous actual samples.`;
-      panel.append(description);
-      if (!preview.sample_count) return;
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 640 220');
-      svg.setAttribute('width', '100%');
-      svg.setAttribute('aria-label', 'Measured waveform, model prediction and residual');
-      const bounds = [...preview.actual_samples, ...preview.predicted_samples, ...preview.residual_samples];
-      const lo = Math.min(...bounds), hi = Math.max(...bounds);
-      const span = Math.max(1, hi - lo);
-      for (const [samples, color, label] of [
-        [preview.actual_samples, '#154a83', 'Actual waveform'],
-        [preview.predicted_samples, '#dc6b21', 'Predicted waveform'],
-        [preview.residual_samples, '#31815a', 'Residual']]) {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        line.setAttribute('fill', 'none');
-        line.setAttribute('stroke', color);
-        line.setAttribute('stroke-width', '2');
-        line.setAttribute('points', samples.map((value, index) => `${10 + index * 620 / Math.max(1, samples.length - 1)},${205 - (value - lo) * 190 / span}`).join(' '));
-        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-        title.textContent = label;
-        line.append(title);
-        svg.append(line);
-      }
-      panel.append(svg);
-      const legend = document.createElement('p');
-      legend.textContent = 'Blue: actual waveform · Orange: predicted waveform · Green: residual';
-      panel.append(legend);
-    }
-    async function request(path, file, extra = {}) {
-      const body = new FormData();
-      body.append('file', file, file.name);
-      for (const [key, value] of Object.entries(extra)) body.append(key, value);
-      const monitored = ['/api/v1/analyze', '/api/v1/recommend', '/api/v1/compress',
-        '/api/v1/verify', '/api/v1/decompress'].includes(path);
-      const jobId = monitored ? crypto.randomUUID() : null;
-      let polling = true;
-      let pollingTask = null;
-      if (jobId) {
-        $('job-events').textContent = `Uploading request ${jobId}; backend stages will appear when the upload is parsed.`;
-        pollingTask = (async () => {
-          while (polling) {
-            try {
-              const status = await fetch(`/api/v1/jobs/${jobId}`);
-              if (status.ok) renderJob(await status.json());
-            } catch { /* A later poll may succeed while the service starts. */ }
-            await new Promise(resolve => setTimeout(resolve, 250));
-          }
-          const status = await fetch(`/api/v1/jobs/${jobId}`);
-          if (status.ok) renderJob(await status.json());
-        })();
-      }
-      let response;
-      try {
-        response = await fetch(path, { method: 'POST', body,
-          headers: jobId ? { 'X-Omni-Job-ID': jobId } : {} });
-      } finally {
-        polling = false;
-        if (pollingTask) await pollingTask;
-      }
-      if (!response.ok) {
-        let detail;
-        try { detail = (await response.json()).detail; } catch { detail = response.statusText; }
-        throw new Error(`${response.status}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`);
-      }
-      return response;
-    }
-    async function run(target, action) {
-      busy(true);
-      try { await action(); } catch (error) { show(target, error.message || String(error), true); }
-      finally { busy(false); }
-    }
-    function sourceFile() {
-      const file = $('source').files[0];
-      if (!file) throw new Error('Choose a source file first.');
-      return file;
-    }
-    function archiveFile() {
-      const file = $('archive').files[0] || localArchive;
-      if (!file) throw new Error('Choose an .omni archive first.');
-      return file;
-    }
-    function download(blob, filename) {
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.href = url;
-      link.download = filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
-    async function sha256(file) {
-      const bytes = await file.arrayBuffer();
-      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
-    }
-    $('source').addEventListener('change', () => { localArchive = null; localSource = null; $('archive').value = ''; renderAudioForecast(null); });
-    $('archive').addEventListener('change', () => { localArchive = null; localSource = null; });
-    $('analyze').addEventListener('click', () => run($('source-result'), async () => {
-      const data = await (await request('/api/v1/analyze', sourceFile())).json();
-      const codecs = $('codec');
-      codecs.replaceChildren(new Option('Automatic recommendation', 'auto'));
-      for (const name of data.eligible_codecs) {
-        const label = name.startsWith('text_neural_') ? `${name} (experimental, up to 64 KiB)` : name;
-        codecs.add(new Option(label, name));
-      }
-      show($('source-result'), data);
-      renderIntelligence(data);
-      renderAi(data.prediction);
-      renderAudioForecast(data.audio_forecast_preview);
-    }));
-    $('recommend').addEventListener('click', () => run($('source-result'), async () => {
-      const data = await (await request('/api/v1/recommend', sourceFile(), { preference: $('preference').value })).json();
-      show($('source-result'), data);
-      renderAi(data);
-    }));
-    $('compress').addEventListener('click', () => run($('source-result'), async () => {
-      const source = sourceFile();
-      const mode = $('mode').value;
-      const codec = mode === 'manual' ? $('codec').value : 'auto';
-      const saveHandle = source.size > 8 * 1024 * 1024 && window.showSaveFilePicker ?
-        await window.showSaveFilePicker({ suggestedName: `${source.name}.omni` }) : null;
-      $('source-result').textContent = 'Uploading and compressing. The server will return measured results when complete.';
-      $('source-result').className = 'running';
-      const response = await request('/api/v1/compress', source, { codec, mode, compare_zip: $('compare-zip').checked });
-      const report = JSON.parse(response.headers.get('X-Omni-Report'));
-      if (saveHandle) {
-        const writer = await saveHandle.createWritable();
-        let received = 0;
-        try {
-          for await (const chunk of response.body) {
-            await writer.write(chunk);
-            received += chunk.byteLength;
-            show($('source-result'), `Saving archive: ${received} of ${report.archive_bytes} bytes received.`);
-          }
-          if (received !== report.archive_bytes) throw new Error('Incomplete archive download.');
-          await writer.close();
-        } catch (error) { await writer.abort(); throw error; }
-        localArchive = null;
-        localSource = null;
-        show($('archive-result'), 'Archive saved. Select it below to verify or restore.');
-      } else {
-        localArchive = new File([await response.blob()], `${source.name}.omni`, { type: 'application/octet-stream' });
-        localSource = source;
-        download(localArchive, localArchive.name);
-        show($('archive-result'), `Ready to verify or restore ${localArchive.name}.`);
-      }
-      show($('source-result'), `Archive ready: ${source.name}.omni\nCodec: ${response.headers.get('X-Omni-Codec')}\nSize: ${report.archive_bytes} bytes\nEncode: ${response.headers.get('X-Omni-Encode-Ms')} ms\nVerify/decode: ${response.headers.get('X-Omni-Decode-Ms')} ms`);
-      const zip = report.zip_archive_bytes === null ? `ZIP: ${report.zip_status}` : `Measured ZIP: ${report.zip_archive_bytes} bytes`;
-      const prediction = report.prediction === null ? 'No applicable size prediction' : `Predicted ${report.prediction_codec} archive: ${Math.round(report.prediction)} bytes (model estimate)`;
-      const expansion = report.bytes_saved < 0 ? 'Warning: this archive is larger than the original.\n' : '';
-      show($('compression-report'), `Mode: ${report.mode}\nOriginal: ${report.original_bytes} bytes\nArchive: ${report.archive_bytes} bytes\nStored chunk data: ${report.compressed_chunk_bytes} bytes\nFrame overhead: ${report.frame_overhead_bytes} bytes\nHeader overhead: ${report.metadata_overhead_bytes} bytes\n${expansion}Saved: ${report.bytes_saved} bytes (${report.reduction_percent}%)\nCodec: ${report.selected_codec}, level ${report.level ?? 'default'}${report.raw_chunk_count === null ? '' : `; raw fallback on ${report.raw_chunk_count}/${report.chunk_count} chunks`}\n${prediction}\nShared decoder model: ${report.shared_model_bytes || 0} bytes\nLossless reconstruction verified: ${report.lossless_verified}\n${zip}\n${report.explanation}\n${report.trials.length ? 'Measured trials: ' + report.trials.map(t => `${t.codec}:${t.level ?? 'default'} ${t.archive_bytes} bytes`).join(', ') : ''}`);
-      $('neural-inspector').textContent = report.neural_inspector ? JSON.stringify(report.neural_inspector, null, 2) : 'Neural codec was not selected.';
-    }));
-    $('verify').addEventListener('click', () => run($('archive-result'), async () => {
-      const result = await (await request('/api/v1/verify', archiveFile())).json();
-      show($('archive-result'), result);
-    }));
-    $('restore').addEventListener('click', () => run($('archive-result'), async () => {
-      const selected = archiveFile();
-      const verification = await (await request('/api/v1/verify', selected)).json();
-      const saveHandle = verification.archive.original_size > 8 * 1024 * 1024 && window.showSaveFilePicker ?
-        await window.showSaveFilePicker({ suggestedName: verification.archive.filename }) : null;
-      const response = await request('/api/v1/decompress', selected);
-      if (saveHandle) {
-        const writer = await saveHandle.createWritable();
-        let received = 0;
-        try {
-          for await (const chunk of response.body) {
-            await writer.write(chunk);
-            received += chunk.byteLength;
-            show($('archive-result'), `Restoring: ${received} of ${verification.archive.original_size} bytes received.`);
-          }
-          if (received !== verification.archive.original_size) throw new Error('Incomplete restored download.');
-          await writer.close();
-        } catch (error) { await writer.abort(); throw error; }
-        show($('archive-result'), `Server verified and restored: ${verification.archive.filename}\nSHA-256: ${verification.archive.original_sha256}\nBytes: ${received}`);
-        return;
-      }
-      const restored = new File([await response.blob()], verification.archive.filename);
-      const digest = await sha256(restored);
-      if (digest !== verification.archive.original_sha256) throw new Error('Restored file hash differs from archive metadata.');
-      if (localSource && selected === localArchive && digest !== await sha256(localSource)) throw new Error('Restored file differs from the selected source.');
-      download(restored, restored.name);
-      show($('archive-result'), `Verified and downloaded: ${restored.name}\nSHA-256: ${digest}\nBytes: ${restored.size}`);
-    }));
-    $('load-experiments').addEventListener('click', () => run($('experiments-result'), async () => {
-      const response = await fetch('/api/v1/experiments');
-      if (!response.ok) throw new Error(`${response.status}: experiment results unavailable`);
-      const data = await response.json();
-      show($('experiments-result'), data);
-      const charts = $('experiment-charts');
-      charts.replaceChildren();
-      const makeBars = (title, values) => {
-        const section = document.createElement('section');
-        const heading = document.createElement('h3');
-        heading.textContent = title;
-        section.append(heading);
-        const maximum = Math.max(...values.map(([, value]) => value), 1);
-        for (const [label, value] of values) {
-          const row = document.createElement('p');
-          row.textContent = `${label}: ${Number(value).toFixed(3)} `;
-          const bar = document.createElement('span');
-          bar.style.cssText = `display:inline-block;background:#3174ac;height:1em;width:${Math.max(1, value / maximum * 55)}%;vertical-align:middle`;
-          row.append(bar);
-          section.append(row);
-        }
-        charts.append(section);
-      };
-      makeBars('PCA explained variance', data.pca_explained_variance_ratio.map((value, i) => [`PC ${i + 1}`, value]));
-      makeBars('Optimizer-training cluster counts', Object.entries(data.optimizer_cluster_counts));
-      makeBars('Validation accuracy and macro F1', [['Accuracy', data.validation_metrics.classification_accuracy], ['Macro F1', data.validation_metrics.classification_macro_f1]]);
-      if (data.published_experiments) {
-        const heading = document.createElement('h3');
-        heading.textContent = 'Measured experiments and operational checks';
-        charts.append(heading);
-        for (const [id, result] of Object.entries(data.published_experiments)) {
-          const label = document.createElement('h4');
-          label.textContent = id;
-          const details = document.createElement('details');
-          const summary = document.createElement('summary');
-          summary.textContent = 'Show measured results';
-          const output = document.createElement('pre');
-          output.textContent = JSON.stringify(result, null, 2);
-          details.append(summary, output);
-          charts.append(label, details);
-        }
-        for (const name of ['e01-archive-ratio.svg', 'e02-text-ratio.svg', 'e03-audio-forecast.svg', 'e03-audio-signal.svg', 'e04-classifier-accuracy.svg', 'e04-confusion.svg', 'e05-size-mae.svg', 'e05-size-scatter.svg', 'e06-pca-ablation.svg', 'e07-cluster-ablation.svg', 'e07-clusters.svg', 'e08-size-regret.svg', 'e09-rule-ablation.svg', 'e10-drift.svg', 'e12-retry-attempts.svg', 'e14-recommend-latency.svg', 'e14-compress-latency.svg', 'e15-archive-ratio.svg']) {
-          if (!data.published_experiments[name.slice(0, 3).toUpperCase()]) continue;
-          const plot = document.createElement('img');
-          plot.src = `/api/v1/experiment-plots/${name}`;
-          plot.alt = name.replaceAll('-', ' ').replace('.svg', '');
-          plot.style.cssText = 'display:block;max-width:100%;height:auto;margin:1rem 0';
-          charts.append(plot);
-        }
-      }
-    }));
-    $('load-workflows').addEventListener('click', () => run($('workflow-result'), async () => {
-      const response = await fetch('/api/v1/workflows');
-      if (!response.ok) throw new Error(`${response.status}: workflow status unavailable`);
-      show($('workflow-result'), await response.json());
-    }));
-    fetch('/ready').then(response => {
-      $('service').textContent = response.ok ? 'Model ready. Automatic recommendations are available.' : 'Model unavailable. Manual codec selection and archive restoration remain available.';
-    }).catch(() => { $('service').textContent = 'Service unavailable.'; });
-  </script>
 </body>
 </html>

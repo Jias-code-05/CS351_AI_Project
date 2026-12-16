@@ -1,0 +1,384 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "scope": "local bounded measurements on tracked files and generated controls",
+  "comparison": "complete v2 Maximum shortlist against ZIP Deflate level 9; v3 gzip uses per-frame raw fallback",
+  "rows": [
+    {
+      "file": "README.md",
+      "provenance": "tracked project file README.md",
+      "source_sha256": "295813f34d3f590dfb5b51d0cf1aea0aef5bd8e9f2cf47b8bd872d96674d29ce",
+      "original_bytes": 13000,
+      "zip_bytes": 5579,
+      "maximum_omni_bytes": 5578,
+      "maximum_payload_bytes": 5247,
+      "maximum_header_bytes": 331,
+      "maximum_codec": "bzip2",
+      "maximum_ms": 18.284,
+      "byte_exact": true,
+      "trials": [
+        {
+          "codec": "raw",
+          "level": null,
+          "archive_bytes": 13333,
+          "encode_ms": 0.135,
+          "verification_ms": 0.0947
+        },
+        {
+          "codec": "zstd",
+          "level": 1,
+          "archive_bytes": 6023,
+          "encode_ms": 2.9699,
+          "verification_ms": 0.6979
+        },
+        {
+          "codec": "zstd",
+          "level": 9,
+          "archive_bytes": 5762,
+          "encode_ms": 0.4332,
+          "verification_ms": 0.6292
+        },
+        {
+          "codec": "gzip",
+          "level": 1,
+          "archive_bytes": 6286,
+          "encode_ms": 0.4599,
+          "verification_ms": 0.3897
+        },
+        {
+          "codec": "gzip",
+          "level": 9,
+          "archive_bytes": 5811,
+          "encode_ms": 0.3948,
+          "verification_ms": 0.145
+        },
+        {
+          "codec": "bzip2",
+          "level": 9,
+          "archive_bytes": 5578,
+          "encode_ms": 1.3796,
+          "verification_ms": 0.4804
+        },
+        {
+          "codec": "lzma",
+          "level": 3,
+          "archive_bytes": 5842,
+          "encode_ms": 3.2211,
+          "verification_ms": 0.3861
+        },
+        {
+          "codec": "lzma",
+          "level": 6,
+          "archive_bytes": 5682,
+          "encode_ms": 5.9147,
+          "verification_ms": 0.4789
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "file": "CS351_Project_Statement_ML_Engineering.pdf",
+      "provenance": "tracked project file CS351_Project_Statement_ML_Engineering.pdf",
+      "source_sha256": "3f9649bce4b4d5fc19e57b5351973108dce01c9e59cf73d47e4cb6c935093084",
+      "original_bytes": 95277,
+      "zip_bytes": 61141,
+      "maximum_omni_bytes": 58936,
+      "maximum_payload_bytes": 58572,
+      "maximum_header_bytes": 364,
+      "maximum_codec": "lzma",
+      "maximum_ms": 56.019,
+      "byte_exact": true,
+      "trials": [
+        {
+          "codec": "raw",
+          "level": null,
+          "archive_bytes": 95643,
+          "encode_ms": 0.2184,
+          "verification_ms": 0.1816
+        },
+        {
+          "codec": "zstd",
+          "level": 1,
+          "archive_bytes": 62334,
+          "encode_ms": 0.3975,
+          "verification_ms": 0.5578
+        },
+        {
+          "codec": "zstd",
+          "level": 9,
+          "archive_bytes": 60860,
+          "encode_ms": 1.8435,
+          "verification_ms": 0.8329
+        },
+        {
+          "codec": "gzip",
+          "level": 1,
+          "archive_bytes": 63212,
+          "encode_ms": 1.6906,
+          "verification_ms": 0.6987
+        },
+        {
+          "codec": "gzip",
+          "level": 9,
+          "archive_bytes": 61341,
+          "encode_ms": 3.3392,
+          "verification_ms": 0.4247
+        },
+        {
+          "codec": "bzip2",
+          "level": 9,
+          "archive_bytes": 61290,
+          "encode_ms": 6.8171,
+          "verification_ms": 2.6794
+        },
+        {
+          "codec": "lzma",
+          "level": 3,
+          "archive_bytes": 59724,
+          "encode_ms": 11.7912,
+          "verification_ms": 2.7488
+        },
+        {
+          "codec": "lzma",
+          "level": 6,
+          "archive_bytes": 58936,
+          "encode_ms": 18.9267,
+          "verification_ms": 2.694
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "file": "training_loss.png",
+      "provenance": "tracked project file neural_assets/training_loss.png",
+      "source_sha256": "d2420b2131fda5d4692795825afdb6b52658b6c6a09a2b372e23688e3d961546",
+      "original_bytes": 53247,
+      "zip_bytes": 47269,
+      "maximum_omni_bytes": 46711,
+      "maximum_payload_bytes": 46372,
+      "maximum_header_bytes": 339,
+      "maximum_codec": "lzma",
+      "maximum_ms": 41.041,
+      "byte_exact": true,
+      "trials": [
+        {
+          "codec": "raw",
+          "level": null,
+          "archive_bytes": 53588,
+          "encode_ms": 0.2994,
+          "verification_ms": 0.2754
+        },
+        {
+          "codec": "zstd",
+          "level": 1,
+          "archive_bytes": 49699,
+          "encode_ms": 0.5083,
+          "verification_ms": 0.531
+        },
+        {
+          "codec": "zstd",
+          "level": 9,
+          "archive_bytes": 48220,
+          "encode_ms": 1.0058,
+          "verification_ms": 0.6641
+        },
+        {
+          "codec": "gzip",
+          "level": 1,
+          "archive_bytes": 47028,
+          "encode_ms": 1.1168,
+          "verification_ms": 0.5855
+        },
+        {
+          "codec": "gzip",
+          "level": 9,
+          "archive_bytes": 47494,
+          "encode_ms": 2.3371,
+          "verification_ms": 0.2967
+        },
+        {
+          "codec": "bzip2",
+          "level": 9,
+          "archive_bytes": 47470,
+          "encode_ms": 4.1418,
+          "verification_ms": 2.0966
+        },
+        {
+          "codec": "lzma",
+          "level": 3,
+          "archive_bytes": 46767,
+          "encode_ms": 10.0012,
+          "verification_ms": 2.0495
+        },
+        {
+          "codec": "lzma",
+          "level": 6,
+          "archive_bytes": 46711,
+          "encode_ms": 12.9289,
+          "verification_ms": 2.1134
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "file": "repeated-block.bin",
+      "provenance": "generated seed 351, repeated 24 KiB block",
+      "source_sha256": "4f8fd2ec99a9ddcd684d1fad0254f08fa6b7d0b950da23758b9b5085d3114844",
+      "original_bytes": 2555904,
+      "zip_bytes": 44194,
+      "maximum_omni_bytes": 25171,
+      "maximum_payload_bytes": 24829,
+      "maximum_header_bytes": 342,
+      "maximum_codec": "zstd",
+      "maximum_ms": 901.68,
+      "byte_exact": true,
+      "trials": [
+        {
+          "codec": "raw",
+          "level": null,
+          "archive_bytes": 2556250,
+          "encode_ms": 3.8526,
+          "verification_ms": 4.5191
+        },
+        {
+          "codec": "zstd",
+          "level": 1,
+          "archive_bytes": 25172,
+          "encode_ms": 1.8717,
+          "verification_ms": 10.3018
+        },
+        {
+          "codec": "zstd",
+          "level": 9,
+          "archive_bytes": 25171,
+          "encode_ms": 5.0292,
+          "verification_ms": 10.6258
+        },
+        {
+          "codec": "gzip",
+          "level": 1,
+          "archive_bytes": 51744,
+          "encode_ms": 5.865,
+          "verification_ms": 4.4343
+        },
+        {
+          "codec": "gzip",
+          "level": 9,
+          "archive_bytes": 44420,
+          "encode_ms": 23.3925,
+          "verification_ms": 4.1525
+        },
+        {
+          "codec": "bzip2",
+          "level": 9,
+          "archive_bytes": 146630,
+          "encode_ms": 664.3552,
+          "verification_ms": 66.2164
+        },
+        {
+          "codec": "lzma",
+          "level": 3,
+          "archive_bytes": 25774,
+          "encode_ms": 28.2259,
+          "verification_ms": 5.0624
+        },
+        {
+          "codec": "lzma",
+          "level": 6,
+          "archive_bytes": 25742,
+          "encode_ms": 55.8108,
+          "verification_ms": 4.8655
+        }
+      ],
+      "skipped": [],
+      "gzip_stream_comparison": {
+        "whole_gzip_archive_bytes": 44420,
+        "chunked_gzip_archive_bytes": 94908,
+        "chunked_header_bytes": 342,
+        "chunked_frame_bytes": 27,
+        "raw_chunks": 0,
+        "whole_header_bytes": 342
+      }
+    },
+    {
+      "file": "high-entropy.bin",
+      "provenance": "generated seed 352, independent high-entropy bytes",
+      "source_sha256": "ca1b274af7667b76d6863a1aa850acf308009053600fa4667484596b996fda0b",
+      "original_bytes": 2097283,
+      "zip_bytes": 2098053,
+      "maximum_omni_bytes": 2097627,
+      "maximum_payload_bytes": 2097283,
+      "maximum_header_bytes": 344,
+      "maximum_codec": "raw",
+      "maximum_ms": 1368.378,
+      "byte_exact": true,
+      "trials": [
+        {
+          "codec": "raw",
+          "level": null,
+          "archive_bytes": 2097627,
+          "encode_ms": 3.3254,
+          "verification_ms": 3.7004
+        },
+        {
+          "codec": "zstd",
+          "level": 1,
+          "archive_bytes": 2097686,
+          "encode_ms": 4.6882,
+          "verification_ms": 9.2522
+        },
+        {
+          "codec": "zstd",
+          "level": 9,
+          "archive_bytes": 2097685,
+          "encode_ms": 8.1953,
+          "verification_ms": 9.7736
+        },
+        {
+          "codec": "gzip",
+          "level": 1,
+          "archive_bytes": 2098283,
+          "encode_ms": 57.3633,
+          "verification_ms": 4.9371
+        },
+        {
+          "codec": "gzip",
+          "level": 9,
+          "archive_bytes": 2098283,
+          "encode_ms": 59.0268,
+          "verification_ms": 5.2989
+        },
+        {
+          "codec": "bzip2",
+          "level": 9,
+          "archive_bytes": 2107053,
+          "encode_ms": 170.1562,
+          "verification_ms": 97.8889
+        },
+        {
+          "codec": "lzma",
+          "level": 3,
+          "archive_bytes": 2097794,
+          "encode_ms": 462.5941,
+          "verification_ms": 4.5733
+        },
+        {
+          "codec": "lzma",
+          "level": 6,
+          "archive_bytes": 2097794,
+          "encode_ms": 460.06,
+          "verification_ms": 4.9082
+        }
+      ],
+      "skipped": [],
+      "gzip_stream_comparison": {
+        "whole_gzip_archive_bytes": 2098283,
+        "chunked_gzip_archive_bytes": 2097652,
+        "chunked_header_bytes": 342,
+        "chunked_frame_bytes": 27,
+        "raw_chunks": 3,
+        "whole_header_bytes": 342
+      }
+    }
+  ]
+}

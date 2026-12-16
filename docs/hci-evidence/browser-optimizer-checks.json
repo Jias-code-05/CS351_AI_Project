@@ -1,0 +1,23 @@
+{
+  "method": "Chromium with real FastAPI handlers via in-process test transport",
+  "viewport_sizes": [
+    "1440x960",
+    "390x844"
+  ],
+  "verified": [
+    "default compression",
+    "maximum and ZIP report",
+    "byte-exact recovered download",
+    "bad archive error",
+    "file analysis",
+    "manual adaptive neural codec",
+    "experiment navigation and pending E11",
+    "unconfigured Prefect state",
+    "keyboard entry and mobile layout",
+    "audio forecast preview with test decoder",
+    "counted stream save",
+    "AI Balanced compression and real classification, regression, cluster and association ranking outputs"
+  ],
+  "counted_stream_bytes": 871,
+  "model_scope": "Real integrated optimizer trained on isolated generated QA fixtures; approved project optimizer unavailable."
+}

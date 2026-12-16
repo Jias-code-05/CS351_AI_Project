@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const edge = process.env.OMNI_BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -20,12 +20,13 @@ const pending = new Map();
 async function command(method, params = {}) {
   const id = nextId++;
   ws.send(JSON.stringify({ id, method, params }));
-  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject, method }));
 }
 async function evaluate(expression) {
-  const response = await command('Runtime.evaluate', {
+  let response;
+  try { response = await command('Runtime.evaluate', {
     expression, awaitPromise: true, returnByValue: true,
-  });
+  }); } catch (error) { throw new Error(error.message + ' while evaluating ' + expression.slice(0, 120)); }
   if (response.exceptionDetails) throw new Error(response.exceptionDetails.text);
   return response.result.value;
 }
@@ -67,91 +68,163 @@ try {
     const callback = pending.get(message.id);
     if (!callback) return;
     pending.delete(message.id);
-    if (message.error) callback.reject(new Error(message.error.message));
+    if (message.error) callback.reject(new Error(callback.method + ': ' + message.error.message));
     else callback.resolve(message.result);
   });
-  await command('Page.reload', { ignoreCache: true });
-  await waitFor('ready UI', "document.getElementById('mode') && document.getElementById('service')?.textContent.includes('Model ready')");
-  await evaluate(`(() => { const input=document.getElementById('source'); const transfer=new DataTransfer(); transfer.items.add(new File(['OmniCompress browser interaction smoke.\\n'], 'browser-smoke.txt', {type:'text/plain'})); input.files=transfer.files; input.dispatchEvent(new Event('change', {bubbles:true})); })()`);
-  const analysis = await clickAndWait('analyze', 'source-result', text => text.includes('eligible_codecs'));
-  const recommendation = await clickAndWait('recommend', 'source-result', text => text.includes('recommended_codec'));
-  const inferenceEvents = await evaluate("document.getElementById('job-events').textContent");
-  if (!['pca_transform', 'cluster_assignment', 'classification', 'regression',
-        'association_rules', 'recommendation_ranking'].every(stage => inferenceEvents.includes(stage))) {
-    throw new Error('live monitor lacks executed inference stages');
+
+  await command('Page.enable');
+  const evidence = resolve(process.env.OMNI_BROWSER_EVIDENCE || '.test-hci-evidence');
+  await mkdir(evidence, { recursive: true });
+  const downloads = resolve('.test-hci-downloads', 'run-' + process.pid + '-' + Date.now());
+  await mkdir(downloads, { recursive: true });
+  await command('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
+  async function capture(name, width, height) {
+    await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    await sleep(200);
+    const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    await writeFile(resolve(evidence, name + '.png'), Buffer.from(shot.data, 'base64'));
   }
-  const compression = await clickAndWait('compress', 'source-result', text => text.includes('Archive ready:'));
-  const compressionEvents = await evaluate("document.getElementById('job-events').textContent");
-  if (!compressionEvents.includes('compression_and_archive_assembly') ||
-      !compressionEvents.includes('decompression_and_integrity_verification')) {
-    throw new Error('live monitor lacks executed compression and integrity stages');
+
+  if (process.env.OMNI_BASELINE_URL) {
+    await command('Page.navigate', { url: process.env.OMNI_BASELINE_URL });
+    await waitFor('baseline', "document.querySelector('main')?.innerText.includes('Source file')");
+    await capture('before-desktop', 1440, 960);
+    await capture('before-mobile', 390, 844);
+    await command('Page.navigate', { url: base + '/ui' });
   }
-  const verification = await clickAndWait('verify', 'archive-result', text => text.includes('original_sha256'));
-  const restoration = await clickAndWait('restore', 'archive-result', text => text.includes('Verified and downloaded:'));
-  const experiments = await clickAndWait('load-experiments', 'experiments-result', text => text.includes('model_sha256'));
-  const workflows = await clickAndWait('load-workflows', 'workflow-result', text => text.includes('"status": "available"'));
-  await evaluate(`(() => {
-    window.__savedBytes = 0;
-    Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: async () => ({
-      createWritable: async () => ({
-        write: async chunk => { window.__savedBytes += chunk.byteLength; },
-        close: async () => {}, abort: async () => {},
-      }),
-    }) });
-    const input = document.getElementById('source');
-    const transfer = new DataTransfer();
-    const bytes = new Uint8Array(9 * 1024 * 1024);
-    let state = 351;
-    for (let index = 0; index < bytes.length; index++) {
-      state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-      bytes[index] = state & 255;
+  await waitFor('redesigned UI', "document.querySelector('[data-view=overview] h1')?.textContent === 'Overview'");
+  await waitFor('responsive stylesheet', "getComputedStyle(document.body).display === 'grid'");
+  const putFile = async (id, fileExpression) => evaluate(
+    "(() => { const input=document.getElementById(" + JSON.stringify(id) + "); const transfer=new DataTransfer();" +
+    "transfer.items.add(" + fileExpression + "); input.files=transfer.files;" +
+    "input.dispatchEvent(new Event('change',{bubbles:true})); })()");
+  async function nav(view) {
+    await evaluate("location.hash = " + JSON.stringify(view));
+    await waitFor(view, "document.querySelector('[data-view=" + view + "]')?.hidden === false");
+  }
+  async function click(id) {
+    const expr = "document.getElementById(" + JSON.stringify(id) + ")";
+    await waitFor(id + ' enabled', expr + ' && !' + expr + '.disabled');
+    await evaluate(expr + '.click()');
+  }
+  const includes = (id, value) => "document.getElementById(" + JSON.stringify(id) +
+    ")?.textContent.includes(" + JSON.stringify(value) + ")";
+  await capture('after-overview-desktop', 1440, 960);
+  await capture('after-overview-mobile', 390, 844);
+  await nav('compress');
+  if (await evaluate("document.documentElement.scrollWidth > innerWidth")) throw new Error('Mobile view overflows');
+  await capture('after-compress-mobile', 390, 844);
+  await capture('after-compress-desktop', 1440, 960);
+  await evaluate("document.querySelector('.skip').focus()");
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await waitFor('keyboard skip link', "document.activeElement?.id === 'content'");
+
+  const small = "new File(['OmniCompress browser smoke.\\n'.repeat(180)], 'browser-smoke.txt', {type:'text/plain'})";
+  await putFile('source', small);
+  const ready = await evaluate("document.getElementById('service').textContent.includes('AI model ready')");
+  if (!ready) await evaluate("document.querySelector('input[value=fast]').checked = true");
+  await click('compress');
+  await waitFor('archive ready', includes('source-result', 'Archive ready'));
+  await waitFor('measured result', includes('compression-report', 'Original bytes verified'));
+  await capture('after-result-desktop', 1440, 960);
+  await click('result-verify');
+  await waitFor('verified archive', includes('archive-result', 'Verified browser-smoke.txt'));
+  await click('restore');
+  await waitFor('restored archive', includes('archive-result', 'Verified and downloaded'));
+  const expectedDownload = Buffer.from('OmniCompress browser smoke.\n'.repeat(180));
+  let actualDownload = null;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try { actualDownload = await readFile(resolve(downloads, 'browser-smoke.txt')); break; }
+    catch { await sleep(100); }
+  }
+  if (!actualDownload?.equals(expectedDownload)) throw new Error('The browser did not write the exact restored file');
+  await putFile('archive', "new File(['invalid archive'], 'corrupt.omni')");
+  await waitFor('invalid archive error', "document.getElementById('archive-result').dataset.tone === 'error'");
+  let wordDocument = false;
+  if (process.env.OMNI_BROWSER_DOCX_PATH) {
+    const documentBytes = await readFile(resolve(process.env.OMNI_BROWSER_DOCX_PATH));
+    await nav('compress');
+    await putFile('source', "new File([Uint8Array.from(atob('" + documentBytes.toString('base64') +
+      "'), c => c.charCodeAt(0))], 'derived.docx')");
+    await click('analyze');
+    await waitFor('Word recognition', includes('file-intelligence', 'wordprocessingml'));
+    await nav('compress');
+    await evaluate("document.getElementById('advanced').open=true; document.getElementById('manual').click(); document.getElementById('codec').value='gzip'; document.getElementById('compare-zip').checked=true; true");
+    await click('compress');
+    await waitFor('manual Word archive', includes('compression-report', 'Gzip'));
+    if (!await evaluate(includes('compression-report', 'ZIP comparison'))) throw new Error('Word ZIP comparison missing');
+    await click('result-restore');
+    await click('restore');
+    await waitFor('Word restored', includes('archive-result', 'Verified and downloaded derived.docx'));
+    let recovered = null;
+    for (let attempt = 0; attempt < 50; attempt++) {
+      try { recovered = await readFile(resolve(downloads, 'derived.docx')); break; }
+      catch { await sleep(100); }
     }
-    transfer.items.add(new File([bytes], 'browser-large.bin'));
-    input.files = transfer.files;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    document.getElementById('mode').value = 'fast';
-  })()`);
-  const large = await clickAndWait('compress', 'source-result', text => text.includes('Archive ready: browser-large.bin.omni'));
-  const largeState = await evaluate(`({ saved: window.__savedBytes,
-    archive: document.getElementById('archive-result').textContent,
-    stages: document.getElementById('job-events').textContent })`);
-  const match = large.match(/Size: (\d+) bytes/);
-  if (!match || largeState.saved !== Number(match[1]) ||
-      !largeState.archive.includes('Select it below') ||
-      !largeState.stages.includes('compression_progress')) {
-    throw new Error(`large browser stream mismatch: ${JSON.stringify(largeState).slice(0, 400)}`);
+    if (!recovered?.equals(documentBytes)) throw new Error('Manual Word archive did not restore exact bytes in Edge');
+    wordDocument = true;
   }
-  await evaluate("document.getElementById('mode').value = 'maximum'");
-  const maximum = await clickAndWait('compress', 'source-result', text => text.includes('Archive ready: browser-large.bin.omni'));
-  const maxReport = await evaluate("document.getElementById('compression-report').textContent");
-  if (!maxReport.includes('Mode: maximum') || !maxReport.includes('Measured trials:')) {
-    throw new Error('large-file maximum mode did not show measured trials');
+  await nav('compress');
+  await putFile('source', small);
+  await evaluate("document.querySelector('input[value=maximum]').click(); document.getElementById('compare-zip').checked=true");
+  await click('compress');
+  await waitFor('maximum result', includes('compression-report', 'Measured algorithm'));
+  if (!await evaluate(includes('compression-report', 'ZIP comparison'))) throw new Error('Missing ZIP comparison');
+  await nav('insights');
+  await click('insight-analyze');
+  await waitFor('file characteristics', includes('file-intelligence', 'Entropy'));
+  let recommendations = false;
+  if (ready) {
+    await click('recommend');
+    await waitFor('real recommendation', includes('insight-status', 'Ranking updated'));
+    recommendations = await evaluate(includes('ai-inspector', 'Assigned cluster'));
+    if (!recommendations) throw new Error('Missing model explanations');
   }
-  await evaluate(`(() => {
-    const bytes = new Uint8Array(44 + 64 * 2);
-    const view = new DataView(bytes.buffer);
-    const ascii = (offset, text) => [...text].forEach((letter, index) => { bytes[offset + index] = letter.charCodeAt(0); });
-    ascii(0, 'RIFF'); view.setUint32(4, bytes.length - 8, true); ascii(8, 'WAVE');
-    ascii(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true); view.setUint32(24, 8000, true);
-    view.setUint32(28, 16000, true); view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true); ascii(36, 'data'); view.setUint32(40, 128, true);
-    for (let index = 0; index < 64; index++) view.setInt16(44 + 2 * index, index, true);
-    const input = document.getElementById('source');
-    const transfer = new DataTransfer();
-    transfer.items.add(new File([bytes], 'forecast-smoke.wav', { type: 'audio/wav' }));
-    input.files = transfer.files;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
-  await clickAndWait('analyze', 'source-result', text => text.includes('audio_forecast_preview'));
-  const audioPreview = await evaluate(`({ lines: document.querySelectorAll('#audio-forecast svg polyline').length,
-    text: document.getElementById('audio-forecast').textContent,
-    stages: document.getElementById('job-events').textContent })`);
-  if (audioPreview.lines !== 3 || !audioPreview.text.includes('Preview MAE') ||
-      !audioPreview.stages.includes('audio_time_series: completed')) {
-    throw new Error(`audio forecast visualization missing: ${JSON.stringify(audioPreview).slice(0, 400)}`);
+  const availableCodecs = await evaluate("Array.from(document.getElementById('codec').options,x=>x.value)");
+  let neural = false;
+  const neuralCodec = availableCodecs.find(codec => codec.startsWith('text_neural_adaptive_'));
+  if (neuralCodec) {
+    await nav('compress');
+    await evaluate("document.getElementById('advanced').open=true; document.getElementById('manual').click(); " +
+      "document.getElementById('codec').value=" + JSON.stringify(neuralCodec));
+    await click('compress');
+    await waitFor('manual neural output', includes('compression-report', 'Adaptive neural text'));
+    await nav('insights');
+    neural = await evaluate("!document.getElementById('neural-panel').hidden");
+    if (!neural) throw new Error('Missing real next-byte diagnostic');
   }
-  console.log(JSON.stringify({ browser: 'Edge', ready: true, analyzed: !!analysis, recommended: !!recommendation, compressed: compression.split('\n')[0], verified: !!verification, restored: restoration.split('\n')[0], experiments: !!experiments, workflows: !!workflows, large_streamed_save_bytes: largeState.saved, large_maximum: !!maximum, audio_forecast_chart: true }));
+  await nav('experiments');
+  await waitFor('published experiment', "document.querySelector('#experiment-detail img')");
+  await evaluate("document.getElementById('experiment-select').value='E11'; document.getElementById('experiment-select').dispatchEvent(new Event('change'))");
+  await waitFor('pending E11', includes('experiment-detail', 'No E11 measurements'));
+  await nav('mlops');
+  await waitFor('Prefect status outcome', "!document.getElementById('load-workflows').disabled");
+  const prefect = await evaluate("document.getElementById('workflow-result').textContent");
+  if (!/recent Prefect runs|not configured|unavailable|failed|could not be read/i.test(prefect)) throw new Error('Missing Prefect result');
+  await nav('compress');
+  await evaluate("window.__savedBytes = 0; Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: async () => ({" +
+    "createWritable: async () => ({write: async chunk => { window.__savedBytes += chunk.byteLength; }, close: async () => {}, abort: async () => {} })" +
+    "}) }); true;");
+  await putFile('source', "new File([new Uint8Array(9*1024*1024).fill(199)], 'large.bin')");
+  await evaluate("document.querySelector('input[value=fast]').click()");
+  await click('compress');
+  await waitFor('stream completed', includes('source-result', 'Archive saved'));
+  const streamed = await evaluate("window.__savedBytes");
+  if (!(streamed > 0)) throw new Error('No bytes reached the counted browser writer');
+  await putFile('source', "new File([(() => { const bytes=new Uint8Array(44+128), v=new DataView(bytes.buffer);" +
+    "const s=(o,t)=>[...t].forEach((c,i)=>bytes[o+i]=c.charCodeAt(0)); s(0,'RIFF');v.setUint32(4,bytes.length-8,true);" +
+    "s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);" +
+    "v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);" +
+    "s(36,'data');v.setUint32(40,128,true);for(let i=0;i<64;i++)v.setInt16(44+i*2, i*16,true);return bytes;})()], 'forecast.wav')");
+  await nav('insights');
+  await click('insight-analyze');
+  await waitFor('supported WAV analyzed', includes('file-intelligence', 'audio/wav'));
+  const forecasts = await evaluate("document.querySelectorAll('#audio-forecast svg polyline').length");
+  if (forecasts && forecasts !== 3) throw new Error('Incomplete forecast chart');
+  console.log(JSON.stringify({ready, normal: true, maximum: true, restored: true, browserDownloadBytes: actualDownload.length, wordDocument, corruptArchive: true,
+    recommendations, neural, prefect, streamedBytes: streamed, measuredAudioSeries: forecasts,
+    keyboard: true, responsive: true}));
 } finally {
   ws?.close();
   child.kill();

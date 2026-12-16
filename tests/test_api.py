@@ -34,6 +34,25 @@ class ApiTests(unittest.TestCase):
                          "/api/v1/verify", "/api/v1/decompress"):
             self.assertIn(endpoint, response.text)
 
+    def test_hci_assets_model_metadata_and_reference_evidence(self):
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from app import main
+
+        for asset in ("product.js", "product.css", "evidence.js"):
+            self.assertEqual(self.client.get(f"/ui/assets/{asset}").status_code, 200)
+        models = self.client.get("/api/v1/models").json()
+        self.assertEqual(models["max_upload_bytes"], main.MAX_UPLOAD)
+        self.assertIn("gzip", models["codec_levels"])
+        evidence = self.client.get("/api/v1/evidence")
+        self.assertEqual(evidence.status_code, 200, evidence.text[:300])
+        self.assertIn("E16", evidence.json()["published_experiments"])
+        with patch.object(main, "_REFERENCE_REPORT", Path("missing-hci-evidence-directory")):
+            unavailable = self.client.get("/api/v1/evidence")
+        self.assertEqual(unavailable.status_code, 503)
+        self.assertIn("unavailable", unavailable.json()["detail"])
+
     def test_manual_archive_round_trip_over_http(self):
         data = b"Entertainment and Media\n" * 200
         analyzed = self.client.post("/api/v1/analyze", files={"file": ("note.txt", data)})

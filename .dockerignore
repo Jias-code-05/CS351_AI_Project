@@ -11,7 +11,10 @@ incoming
 .ruff_cache
 __pycache__
 *.pyc
-artifacts
+artifacts/**
+!artifacts/experiments/
+!artifacts/experiments/report/
+!artifacts/experiments/report/**
 data
 tests
 CS351_Project_Statement_ML_Engineering.pdf

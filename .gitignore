@@ -13,6 +13,8 @@ __pycache__/
 .test-*/
 .test-*.png
 .test-*.log
+.test-*.docx
+incoming/*.zip
 *.egg-info/
 .env
 data/raw/

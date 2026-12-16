@@ -22,6 +22,7 @@ import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import job_status as jobs
@@ -153,6 +154,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(title="OmniCompress AI", version="0.1.0", lifespan=lifespan,
               max_body_size=MAX_UPLOAD + 1024 * 1024)
 app.add_middleware(UploadLimitMiddleware)
+app.mount("/ui/assets", StaticFiles(directory=Path(__file__).parent / "static"), name="ui-assets")
 
 
 @app.get("/ui", include_in_schema=False)
@@ -898,7 +900,68 @@ async def _verify_impl(file: UploadFile, job_id: str):
 def models(request: Request):
     return {"tabular_model_ready": request.app.state.bundle is not None,
             "approved_encoders": request.app.state.encoder_names,
-            "retained_decoders": request.app.state.decoder_names}
+            "retained_decoders": request.app.state.decoder_names,
+            "max_upload_bytes": MAX_UPLOAD,
+            "in_memory_bytes": MAX_IN_MEMORY,
+            "approved_model_sha256": (request.app.state.manifest_metadata or {}).get("sha256"),
+            "codec_levels": {name: get_codec(name).levels for name in codec_names()},
+            "decoder_model_sha256": {name: get_codec(name).model_sha256
+                                     for name in request.app.state.decoder_names
+                                     if hasattr(get_codec(name), "model_sha256")}}
+
+
+# The committed Phase 4.5 evidence can be inspected without loading a local model.
+_REFERENCE_MODEL = "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e"
+_REFERENCE_REPORT = (Path(__file__).resolve().parent.parent / "artifacts" / "experiments"
+                     / "report" / _REFERENCE_MODEL[:16])
+
+
+def _published_experiments(directory: Path, digest: str):
+    report_path = directory / "e01-e03-results.json"
+    published = None
+    if report_path.is_file():
+        candidate = json.loads(report_path.read_text(encoding="utf-8"))
+        if candidate.get("model_sha256") == digest:
+            published = candidate["experiments"]
+    comparisons_path = report_path.with_name("e04-e05-results.json")
+    if comparisons_path.is_file():
+        candidate = json.loads(comparisons_path.read_text(encoding="utf-8"))
+        if candidate.get("model_sha256") == digest:
+            published = {**(published or {}), "E04": candidate["E04"], "E05": candidate["E05"]}
+    for filename, ids in (("e06-e07-e10-results.json", ("E06", "E07", "E10")),
+                          ("e08-e09-results.json", ("E08", "E09"))):
+        path = report_path.with_name(filename)
+        if path.is_file():
+            candidate = json.loads(path.read_text(encoding="utf-8"))
+            if candidate.get("model_sha256") == digest:
+                published = {**(published or {}), **{key: candidate[key] for key in ids}}
+    for identifier, filename in (("E12", "e12-prefect-reliability.json"),
+                                 ("E13", "e13-decoder-recovery.json"),
+                                 ("E14", "e14-service-latency.json"),
+                                 ("E15", "e15-neural-pilot.json"),
+                                 ("E16", "e16-practical.json")):
+        path = report_path.with_name(filename)
+        if path.is_file():
+            candidate = json.loads(path.read_text(encoding="utf-8"))
+            if candidate.get("model_sha256") == digest:
+                published = {**(published or {}), identifier: candidate}
+    scalability = report_path.with_name("e16-scalability.json")
+    if published and "E16" in published and scalability.is_file():
+        measurements = json.loads(scalability.read_text(encoding="utf-8"))
+        if isinstance(measurements, list) and all(row.get("byte_exact") is True for row in measurements):
+            published["E16"]["scalability"] = measurements
+    return published
+
+
+@app.get("/api/v1/evidence")
+def reference_evidence():
+    if not _REFERENCE_REPORT.is_dir():
+        raise HTTPException(503, detail="committed experiment evidence unavailable")
+    published = _published_experiments(_REFERENCE_REPORT, _REFERENCE_MODEL)
+    if not published:
+        raise HTTPException(503, detail="committed experiment evidence unavailable")
+    return {"model_sha256": _REFERENCE_MODEL, "source": "committed Phase 4.5 evidence",
+            "published_experiments": published}
 
 
 @app.get("/api/v1/experiments")
@@ -912,39 +975,7 @@ def experiments(request: Request):
     clusters = Counter(int(value) for value in bundle.clusters.predict(bundle.train_pcs))
     report_root = Path(os.getenv("OMNI_EXPERIMENT_DIR", str(
         Path(os.environ["OMNI_MODEL_MANIFEST"]).parent.parent / "experiments" / "report")))
-    report_path = report_root / metadata["sha256"][:16] / "e01-e03-results.json"
-    published = None
-    if report_path.is_file():
-        candidate = json.loads(report_path.read_text(encoding="utf-8"))
-        if candidate.get("model_sha256") == metadata["sha256"]:
-            published = candidate["experiments"]
-    comparisons_path = report_path.with_name("e04-e05-results.json")
-    if comparisons_path.is_file():
-        candidate = json.loads(comparisons_path.read_text(encoding="utf-8"))
-        if candidate.get("model_sha256") == metadata["sha256"]:
-            published = {**(published or {}), "E04": candidate["E04"], "E05": candidate["E05"]}
-    for filename, ids in (("e06-e07-e10-results.json", ("E06", "E07", "E10")),
-                          ("e08-e09-results.json", ("E08", "E09"))):
-        path = report_path.with_name(filename)
-        if path.is_file():
-            candidate = json.loads(path.read_text(encoding="utf-8"))
-            if candidate.get("model_sha256") == metadata["sha256"]:
-                published = {**(published or {}), **{key: candidate[key] for key in ids}}
-    for identifier, filename in (("E12", "e12-prefect-reliability.json"),
-                                 ("E13", "e13-decoder-recovery.json"),
-                                 ("E14", "e14-service-latency.json"),
-                                 ("E15", "e15-neural-pilot.json"),
-                                 ("E16", "e16-practical.json")):
-        path = report_path.with_name(filename)
-        if path.is_file():
-            candidate = json.loads(path.read_text(encoding="utf-8"))
-            if candidate.get("model_sha256") == metadata["sha256"]:
-                published = {**(published or {}), identifier: candidate}
-    scalability = report_path.with_name("e16-scalability.json")
-    if published and "E16" in published and scalability.is_file():
-        measurements = json.loads(scalability.read_text(encoding="utf-8"))
-        if isinstance(measurements, list) and all(row.get("byte_exact") is True for row in measurements):
-            published["E16"]["scalability"] = measurements
+    published = _published_experiments(report_root / metadata["sha256"][:16], metadata["sha256"])
     return {"model_sha256": metadata["sha256"],
             "source_partitions": metadata["source_partitions"],
             "validation_metrics": metadata["validation_metrics"],
@@ -956,15 +987,25 @@ def experiments(request: Request):
             "association_rules": bundle.rules, "published_experiments": published}
 
 
-@app.get("/api/v1/experiment-plots/{name}", include_in_schema=False)
-def experiment_plot(request: Request, name: str):
-    if name not in {"e01-archive-ratio.svg", "e02-text-ratio.svg", "e03-audio-forecast.svg",
+_EXPERIMENT_PLOTS = {"e01-archive-ratio.svg", "e02-text-ratio.svg", "e03-audio-forecast.svg",
                     "e03-audio-signal.svg", "e04-classifier-accuracy.svg", "e04-confusion.svg",
                     "e05-size-mae.svg", "e05-size-scatter.svg", "e06-pca-ablation.svg",
                     "e07-cluster-ablation.svg", "e07-clusters.svg", "e08-size-regret.svg",
                     "e09-rule-ablation.svg", "e10-drift.svg", "e12-retry-attempts.svg",
                     "e14-recommend-latency.svg", "e14-compress-latency.svg",
-                    "e15-archive-ratio.svg"}:
+                    "e15-archive-ratio.svg"}
+
+
+@app.get("/api/v1/evidence/plots/{name}", include_in_schema=False)
+def reference_plot(name: str):
+    if name not in _EXPERIMENT_PLOTS or not (_REFERENCE_REPORT / name).is_file():
+        raise HTTPException(404, detail="experiment plot unavailable")
+    return FileResponse(_REFERENCE_REPORT / name, media_type="image/svg+xml")
+
+
+@app.get("/api/v1/experiment-plots/{name}", include_in_schema=False)
+def experiment_plot(request: Request, name: str):
+    if name not in _EXPERIMENT_PLOTS:
         raise HTTPException(404, detail="unknown experiment plot")
     _bundle(request)
     metadata = request.app.state.manifest_metadata
