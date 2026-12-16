@@ -6,9 +6,9 @@
 
 The application has seven views: Overview, Compress, Restore, AI Insights, Experiments, MLOps, and Settings & Help. The interface uses real API events and evidence. [AI Insights](docs/hci-evidence/final/after-insights-desktop.png) · [Neural Studio](docs/hci-evidence/final/after-neural-studio-desktop.png) · [Experiments](docs/hci-evidence/final/after-experiments-desktop.png) · [MLOps](docs/hci-evidence/final/after-mlops-desktop.png) · [Mobile view](docs/hci-evidence/final/after-insights-mobile.png) · [HCI task protocol](docs/hci_evaluation.md).
 
-**Current verification:** The exact `latest` commit `7b1a9e5` passed 60 tests, Ruff, release integrity validation, both Docker image builds, six traditional/learned/neural byte-exact archives before and after restart, and the full Edge seven-view journey from a clean clone without private files or the ignored registry. Edge at 100% zoom also passed the neural studio, bounded two-file processing and exact browser download/restore. A separate 256 KiB opt-in neural archive restored byte-exact through a default-limit Docker API. The configured upload cap is 256 MiB; the largest recorded browser upload is 9 MiB. Two real Gmail completion/failure notifications were accepted by SMTP, and the user confirmed both arrived. A local warm-image E11 timing comparison ran; the final GitHub Actions run and human usability study remain unverified. The academic verdict is **NOT PASSING**. See [requirements](REQUIREMENTS_MATRIX.md), [audit](AUDIT_REPORT.md), and [progress](PROJECT_PROGRESS.md).
+**Current verification:** The published `latest` commit `20717d0` passed GitHub CI #4. Its Docker deployment run failed on an unretried startup connection reset, and the earlier model-training run failed in experiment report generation because two scripts expected an outdated model return shape. Targeted repairs pass locally: 63 tests, Ruff, release integrity, 186-source corpus validation, report generation, and isolated Docker deployment with six byte-exact archives before and after restart. The repaired workflows have not yet run on GitHub. The previously verified Edge journey, Gmail inbox receipt and local E11 evidence remain valid. A human usability study and the student's academic report remain outstanding. The academic verdict is **NOT PASSING**. See [requirements](REQUIREMENTS_MATRIX.md), [audit](AUDIT_REPORT.md), and [progress](PROJECT_PROGRESS.md).
 
-## Quick start after the owner publishes this branch
+## Quick start
 
 Install Python 3.14 and Docker Desktop with Linux containers, then run in PowerShell:
 
@@ -110,9 +110,9 @@ Large-file browser downloads use direct save when supported; the fallback can bu
 
 ## Delivery and group information
 
-The configured repository remote is [CS351_AI_Project](https://github.com/Jias-code-05/CS351_AI_Project). The owner will publish the integrated branch. Local Docker deployment is verified; the new Actions workflow defines an ephemeral runner deployment and exact restore smoke, but has not run on the integrated commit. Follow [deployment instructions](docs/deployment.md) after publication and record actual run links and outcomes.
+The configured repository remote is [CS351_AI_Project](https://github.com/Jias-code-05/CS351_AI_Project). The owner published `latest`; CI #4 passed, while the first deployment and training workflows failed for the reasons in the audit. Local Docker deployment is verified. The repaired workflows await an owner push and actual runner checks; follow [deployment instructions](docs/deployment.md) and record the new run links and outcomes.
 
-After the final local commit, the owner can publish it with:
+After the repair commit, the owner can publish it with:
 
 ```powershell
 git status --short
@@ -120,7 +120,7 @@ git branch --show-current
 git push -u origin latest
 ```
 
-The push triggers CI and **Local Docker deployment verification** for the changed release files on `latest`. Open the repository Actions tab and record the actual run URLs, commit and uploaded smoke JSON before marking remote CI or deployment verified. The training workflow is only needed when a fresh training demonstration is intended; the packaged approved model already serves the application. A manual workflow dispatch is available only after its workflow file also exists on the repository default branch. These publication commands have not been executed by this agent.
+The push triggers CI, **Local Docker deployment verification**, and **Model training** because both workflow files changed. Open the repository Actions tab and record each new run URL, commit and uploaded artifacts before marking either repaired workflow verified. The packaged approved model already serves the application; the new training run is a separate academic gate. A manual workflow dispatch is available only after its workflow file also exists on the repository default branch. These publication commands have not been executed by this agent.
 
 Notifications default to structured local logs. Optional SMTP uses variables in [.env.example](.env.example); keep values in ignored `.env` or a secret store. Two isolated Prefect flows sent real Gmail completion and failure messages; SMTP accepted both, and the user confirmed inbox receipt. Discord is optional.
 

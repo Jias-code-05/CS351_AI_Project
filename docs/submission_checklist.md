@@ -21,9 +21,9 @@ This checklist separates locally verified work from tasks that require the team'
 ## Team and external completion
 
 - [ ] Team fills verified names, registration numbers and actual responsibilities in [CONTRIBUTIONS.md](../CONTRIBUTIONS.md) and its own academic report.
-- [ ] Team publishes the integrated branch to the configured GitHub repository and confirms the intended default branch. The user said they will perform the push.
-- [ ] GitHub Actions checks, training and image workflows run on the integrated commit; record links, run IDs, commit SHA and outcomes.
-- [ ] The new ephemeral-runner local deployment workflow runs after publication; record its URL, commit, smoke results and outcome. Public hosting is outside the agreed scope.
+- [x] Team published `latest` at `20717d0`; the owner will push the local repair commit. Confirm the intended default branch separately if manual dispatch is needed.
+- [ ] CI #4 passed on `20717d0`; Model training #2 failed in report generation. Rerun the repaired training workflow and record its URL, commit, logs and artifacts.
+- [ ] Ephemeral-runner deployment #1 failed before archive smoke at a connection reset. Rerun the bounded-readiness repair and record its URL, commit, readiness/smoke JSON and diagnostics. Public hosting is outside scope.
 - [x] The latest neural/batch code was tested from a clean clone of `7b1a9e5`: 60 tests, Docker startup and restart smokes, and Edge passed.
 - [ ] E11 GitHub runner timing is recorded if claiming CI/CD speed. The existing local sample measures warm-image startup only.
 - [ ] Consenting users perform the HCI task protocol; record actual completion, time, errors and comments. No participant or SUS results exist yet.

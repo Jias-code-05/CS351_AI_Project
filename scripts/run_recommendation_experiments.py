@@ -31,7 +31,7 @@ def _rank(scores: dict[str, float]) -> list[str]:
 
 
 def _baseline_context(bundle, case, global_medians: dict) -> dict:
-    pcs, _, base = bundle._base(case.features)
+    pcs, _, base, _ = bundle._base(case.features)
     _, indices = bundle.neighbors.kneighbors(pcs, n_neighbors=min(5, len(bundle.train_cases)))
     neighbors = [bundle.train_cases[int(index)] for index in indices[0]]
     probabilities = dict(zip(bundle.classifier.classes_,
@@ -108,7 +108,7 @@ def run(registry: Path, data_root: Path, output_root: Path) -> Path:
     for case in cases:
         if case.split not in ("validation", "test"):
             continue
-        _, cluster, _ = bundle._base(case.features)
+        _, cluster, _, _ = bundle._base(case.features)
         tokens = _rule_tokens(case.features, cluster, bundle.entropy_cut)
         for index, rule in enumerate(bundle.rules):
             if rule["antecedent"] in tokens:

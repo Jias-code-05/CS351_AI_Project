@@ -1,6 +1,12 @@
 # OmniCompress AI session handover
 
-## Final local code verification, 2026-12-16
+## GitHub Actions repair awaiting owner push, 2026-12-16
+
+Active branch `latest` contains local repairs for the user-reported Actions failures; do not push on the user's behalf. CI #4 at `20717d0` passed. Deployment #1 at `20717d0` failed on a `curl` connection reset at `/ready`; the curl command did not retry resets. No runner container logs existed, so the underlying reset cause is unconfirmed. Training #2 at `1ba7262` failed during report generation because four experiment-script sites expected three values from `IntegratedBundle._base`, which returns four. The user provided the exact traceback. No training quality gate was weakened, and no approved model or pointer changed.
+
+The deployment workflow now polls API model readiness, direct Prefect health and API-to-Prefect connectivity for a bounded 150 seconds before both smokes. It uploads readiness JSON and Compose status/health/logs even on failure. Training now retains a stage log and runs when its workflow file changes. Both workflows use `actions/upload-artifact@v6`. Local isolated Compose on ports 18080/14200 reached readiness in 37.62 seconds initially and 12.73 seconds after restart; six archives restored byte-exact and corrupt input was rejected twice. E04/E05, E06/E07/E10 and E08/E09 report scripts completed against the approved local model with ignored output. Final local gate: 63 tests, Ruff, release integrity, 186-source corpus validation and YAML parsing passed. The original local API/Prefect were restored and checked ready. See `PROJECT_PROGRESS.md` and `AUDIT_REPORT.md` for exact commands and limits. **Overall verdict: NOT PASSING** until the owner pushes and the repaired training/deployment runs succeed; update the matrix with actual new run URLs/results.
+
+## Earlier final local code verification, 2026-12-16
 
 Active branch `latest` is at code commit `7b1a9e5`, ahead of `origin/latest`; the user will push. A clean clone of this exact commit without private `.env`, raw corpus or ignored development registry passed 60 tests, Ruff, UI syntax and 17-file release hash verification. Both Docker images built from that clone; API and Prefect started from the committed approved model bundle. Six traditional/learned/neural archives restored byte for byte and corrupt archives were rejected before and after a container restart. Edge at 100% zoom passed seven views, neural studio, two-file batch, exact download/restore, keyboard and mobile checks. The isolated clone containers were stopped. A bounded secret scan inspected 256 tracked files and 28 commits and found no defined markers. Exact commands and limits are at the top of `PROJECT_PROGRESS.md`.
 

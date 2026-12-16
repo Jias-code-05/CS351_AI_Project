@@ -43,7 +43,7 @@ def _classification(model, cases: list[Case], bundle) -> dict:
     truth, predicted, regrets, top3 = [], [], [], []
     by_media = defaultdict(lambda: {"truth": [], "predicted": [], "regrets": []})
     for case in cases:
-        _, _, base = bundle._base(case.features)
+        _, _, base, _ = bundle._base(case.features)
         vector = bundle._classifier_row(base, case.features)
         probabilities = dict(zip(model.classes_, model.predict_proba(vector)[0]))
         eligible = sorted(case.outcomes, key=lambda codec: (-probabilities.get(codec, 0), codec))
@@ -77,7 +77,7 @@ def _classification(model, cases: list[Case], bundle) -> dict:
 def _regression_rows(cases: list[Case], bundle):
     matrix, targets, codecs, media = [], {name: [] for name in ("size", "encode", "decode")}, [], []
     for case in cases:
-        _, _, base = bundle._base(case.features)
+        _, _, base, _ = bundle._base(case.features)
         for codec, outcome in case.outcomes.items():
             if codec not in bundle.codecs:
                 continue

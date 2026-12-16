@@ -12,6 +12,7 @@ on:
       - 'neural_assets/**'
       - 'omnicompress/**'
       - 'scripts/smoke_release.py'
+      - 'scripts/wait_deployment.py'
       - 'scripts/release_model.py'
       - 'Dockerfile*'
       - 'docker-compose.yml'
@@ -28,6 +29,7 @@ jobs:
       OMNI_MODEL_DIR: ./release/registry
       OMNI_API_PORT: '18080'
       PREFECT_PORT: '14200'
+      COMPOSE_PROJECT_NAME: omni-runner-${{ github.run_id }}
       OPENBLAS_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v6
@@ -49,21 +51,31 @@ jobs:
         run: docker compose --profile orchestration up -d --no-build prefect api
       - name: Verify readiness and exact archive restoration
         run: |
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:18080/ready
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:14200/api/health
+          python -m scripts.wait_deployment --api-url http://127.0.0.1:18080 --prefect-url http://127.0.0.1:14200 --timeout 150 --output artifacts/operational-smoke/runner-readiness.json
           python -m scripts.smoke_release --base-url http://127.0.0.1:18080 --output artifacts/operational-smoke/runner-deployment.json
       - name: Verify restart recovery
         run: |
           docker compose --profile orchestration restart api prefect
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:18080/ready
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:14200/api/health
+          python -m scripts.wait_deployment --api-url http://127.0.0.1:18080 --prefect-url http://127.0.0.1:14200 --timeout 150 --output artifacts/operational-smoke/runner-restart-readiness.json
           python -m scripts.smoke_release --base-url http://127.0.0.1:18080 --output artifacts/operational-smoke/runner-restart.json
-      - uses: actions/upload-artifact@v4
+      - name: Capture deployment diagnostics
+        if: always()
+        run: |
+          mkdir -p artifacts/operational-smoke/diagnostics
+          docker compose --profile orchestration ps --all > artifacts/operational-smoke/diagnostics/compose-status.txt 2>&1 || true
+          docker compose --profile orchestration logs --no-color --timestamps --tail=300 api prefect > artifacts/operational-smoke/diagnostics/container-logs.txt 2>&1 || true
+          ids="$(docker compose --profile orchestration ps -q api prefect 2>/dev/null || true)"
+          if [ -n "$ids" ]; then
+            docker inspect --format '{{.Name}} state={{.State.Status}} exit={{.State.ExitCode}} health={{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' $ids > artifacts/operational-smoke/diagnostics/container-health.txt 2>&1 || true
+          fi
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: local-deployment-${{ github.sha }}
-          path: artifacts/operational-smoke/runner-*.json
-          if-no-files-found: warn
+          path: |
+            artifacts/operational-smoke/runner-*.json
+            artifacts/operational-smoke/diagnostics/**
+          if-no-files-found: error
       - name: Stop temporary runner deployment
         if: always()
         run: docker compose --profile orchestration down
