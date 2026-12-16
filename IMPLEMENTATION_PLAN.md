@@ -1,5 +1,14 @@
 # Implementation plan
 
+## Final submission phase, 2026-12-16
+
+Baseline: clean `hci-integration` at `fd008bf`, 58 local tests passing, approved model pointer `103a41e4...`, healthy local API/Prefect Compose. The official three-page CS351 PDF confirms local Docker deployment is a valid deployment target; public hosting is not specified. The public GitHub repository currently remains at `1dbf11d` with one failed CI run and no publicly readable failure log. The user will push the final branch.
+
+1. **Mandatory reproducibility and deployment:** distribute a minimal integrity-checked copy of the approved model and all retained decoders, keep the original registry untouched, bind Compose ports to loopback, add Windows startup/shutdown and a fresh-clone demonstration path. Run a real container smoke on the distributed model.
+2. **Mandatory CI/CD and E11:** replace the obsolete SSH host deployment with an ephemeral runner Docker Compose deployment and byte-exact smoke, keep training as an explicit/path-triggered quality-gated workflow, validate locally, and measure comparable manual/automated local deployment tasks. Remote Actions status stays pending until user publication.
+3. **Major product work:** profile neural fixed/adaptive compression at bounded sizes; optimize only with decoder compatibility, benchmark real throughput and choose a supported limit. Evaluate automatic neural eligibility against the frozen optimizer without weakening gates. Add safe multiple-file handling before considering a combined-folder archive. Improve real progress/cancellation and neural discoverability within the existing pages.
+4. **Final verification:** full tests, Docker, Edge at 100%, fresh clone, PDF/matrix reconciliation, documentation and exact publication/start commands. Keep the overall academic verdict open until mandatory remote checks execute.
+
 1. **Foundation:** inspect environment and statement; create package, tests and traceability. Acceptance: tests run on Python 3.11.
 2. **Lossless core:** traditional codecs, raw fallback and bounded versioned archive. Acceptance: exact round trips, corrupt input rejection, resource limits.
 3. **Learned codecs:** trained text probability models and trained audio predictor with deterministic entropy/residual coding. Acceptance: independent test data and old-artifact decoding.

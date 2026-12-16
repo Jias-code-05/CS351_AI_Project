@@ -1,0 +1,77 @@
+{
+  "models": [
+    {
+      "codec": "text_zero_ffd227785d31ccad",
+      "kind": "text",
+      "sha256": "ffd227785d31ccada059f83d10f3e1912a30c2612d238e078e8a740ad1c13dc7",
+      "state": "candidate"
+    },
+    {
+      "codec": "text_bigram_c686e6a33cfbc0b5",
+      "kind": "text",
+      "sha256": "c686e6a33cfbc0b50ade8b70cd06f28cbb5aaaf33ceae606d66e1f4bc57f0f10",
+      "state": "candidate"
+    },
+    {
+      "codec": "audio_persistence_a1aef1e71dfaa68b",
+      "kind": "audio",
+      "sha256": "a1aef1e71dfaa68b1295c0557e13e46fe8a68e195d864472dfd60dc3dcdc5971",
+      "state": "approved"
+    },
+    {
+      "codec": "audio_trained_e5205ca8de322c9b",
+      "kind": "audio",
+      "sha256": "e5205ca8de322c9bc1da39b9dd406887bd254f7081aa2d8a35793c21c14c47f9",
+      "state": "candidate"
+    },
+    {
+      "codec": "text_zero_4cffb0c34ff041d9",
+      "kind": "text",
+      "sha256": "4cffb0c34ff041d9fbb6a451c60b443bec46a2628c42fb575d80da0334d64b71",
+      "state": "approved"
+    },
+    {
+      "codec": "text_bigram_bc4e4fb9b752eed7",
+      "kind": "text",
+      "sha256": "bc4e4fb9b752eed77137e5a439088101a222ab1efc013eb49af1d571f9acc29a",
+      "state": "approved"
+    },
+    {
+      "codec": "audio_trained_0c095ff511a53e8c",
+      "kind": "audio",
+      "sha256": "0c095ff511a53e8cb28e699f84241e504ef06bdcc810573efb09d26cb7bf4242",
+      "state": "approved"
+    },
+    {
+      "codec": "text_zero_647dcba09b37532e",
+      "kind": "text",
+      "sha256": "647dcba09b37532e9108bf8af8084ac881d1ec82da7b24e04bd91ca28b0516d1",
+      "state": "approved"
+    },
+    {
+      "codec": "text_bigram_952d71db7d2d84e3",
+      "kind": "text",
+      "sha256": "952d71db7d2d84e3ea239b14475f36d562a91c777de90417a93a40cd2c0a1aec",
+      "state": "approved"
+    },
+    {
+      "codec": "audio_trained_e20759a1e24e5139",
+      "kind": "audio",
+      "sha256": "e20759a1e24e5139c49e5461d4bf0acf5b743323e67e1f4cb22be6bc902a55be",
+      "state": "approved"
+    },
+    {
+      "codec": "text_neural_2a228cbc2672e63e",
+      "kind": "neural_fixed",
+      "sha256": "2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602",
+      "state": "approved"
+    },
+    {
+      "codec": "text_neural_adaptive_2a228cbc2672e63e",
+      "kind": "neural_adaptive",
+      "sha256": "2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602",
+      "state": "approved"
+    }
+  ],
+  "schema": 1
+}

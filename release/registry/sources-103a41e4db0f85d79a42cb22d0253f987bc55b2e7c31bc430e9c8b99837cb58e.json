@@ -1,0 +1,1865 @@
+{
+  "schema": 2,
+  "sources": [
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:arthur-conan-doyle_the-hound-of-the-baskervilles",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/arthur-conan-doyle_the-hound-of-the-baskervilles/tree/fee16ecc2adbcbcfcb877ce61002c9cf7d21b45b/src/epub/text",
+      "sha256": "84da27d0dab230862199aabf39054cf7aa30124b2c452c085251be63135ff52b",
+      "size": 323320,
+      "source_id": "books/arthur-conan-doyle_the-hound-of-the-baskervilles.txt",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:bram-stoker_dracula",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/bram-stoker_dracula/tree/e12bd01d16d938f8e0889e83584226fc7d42002d/src/epub/text",
+      "sha256": "656e8972d7c469fa35d691d2482ab3ff0aeb821dae59d2b99da42023536ad548",
+      "size": 848577,
+      "source_id": "books/bram-stoker_dracula.txt",
+      "split": "test"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:charles-dickens_a-christmas-carol",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/charles-dickens_a-christmas-carol/tree/c869b75c7c9c89bb5dcc26cfea1f819dd57709f2/src/epub/text",
+      "sha256": "04fd9f156210f6a95a5346edf8753b28fd28ecb9ebc6e91aa0e50175bcdbaaa8",
+      "size": 161253,
+      "source_id": "books/charles-dickens_a-christmas-carol.txt",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:charlotte-bronte_jane-eyre",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/charlotte-bronte_jane-eyre/tree/6a2cb554ef80e6fd0882dcecab4fc06ce2298526/src/epub/text",
+      "sha256": "b70ac7f1832e015bf49c11a926757a06d404518c77c267390d164c571d63a5d2",
+      "size": 1043743,
+      "source_id": "books/charlotte-bronte_jane-eyre.txt",
+      "split": "validation"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:edgar-allan-poe_short-fiction",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/edgar-allan-poe_short-fiction/tree/e6c92d42e9835729b12ab9ad5a822abb38c91f02/src/epub/text",
+      "sha256": "8ffdb17ab4ac46c2b0a616b412030f87228fa35e58735224c7d3dc2364141b50",
+      "size": 1843956,
+      "source_id": "books/edgar-allan-poe_short-fiction.txt",
+      "split": "test"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:emily-bronte_wuthering-heights",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/emily-bronte_wuthering-heights/tree/69a0452a15a67f9c0f3119efe53115adb269d738/src/epub/text",
+      "sha256": "6db4c8864a018a2756be4277db4483a9089fe1e9d4f8ac5c27468793a994f68c",
+      "size": 660554,
+      "source_id": "books/emily-bronte_wuthering-heights.txt",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:h-g-wells_the-time-machine",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/h-g-wells_the-time-machine/tree/fbd98543d4195ffdd8dbb90facb4309223bcb147/src/epub/text",
+      "sha256": "4d31b4b0fc85e2bf38c1fe3cb686140c1c8b4603731273b558242866b53da1ef",
+      "size": 180502,
+      "source_id": "books/h-g-wells_the-time-machine.txt",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:herman-melville_moby-dick",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/herman-melville_moby-dick/tree/3303b6a7dccbcb9e341819ba4cc840b38b36907f/src/epub/text",
+      "sha256": "1e98dc70893432955dfcda74cf6a71c58e63387ee928bb9a8b47e93aebbbc97f",
+      "size": 1215311,
+      "source_id": "books/herman-melville_moby-dick.txt",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:jack-london_white-fang",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/jack-london_white-fang/tree/6a17d530b78c1813aa37b4931c25eec9ac0cf69c/src/epub/text",
+      "sha256": "738807aa294be4e4d5fab706bf65f1cdbcabab681be9cffeefd7d2b4df58f84b",
+      "size": 399803,
+      "source_id": "books/jack-london_white-fang.txt",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:james-joyce_dubliners",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/james-joyce_dubliners/tree/cc85bb3d5856d30fbac8899e2f22e83c02f41f6b/src/epub/text",
+      "sha256": "3e16e28d9cda7d2942dd3e854aa81a912ed5d2bd37bff10ae12e85796b3459df",
+      "size": 377357,
+      "source_id": "books/james-joyce_dubliners.txt",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:jane-austen_pride-and-prejudice",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/jane-austen_pride-and-prejudice/tree/91ffbebc833e7e4d06730afbb81a6024dc92e7cc/src/epub/text",
+      "sha256": "ff0292d6e50f58611bf0cad7b66bd54ddff505edb6b914aea285928816945c72",
+      "size": 692740,
+      "source_id": "books/jane-austen_pride-and-prejudice.txt",
+      "split": "validation"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:louisa-may-alcott_little-women",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/louisa-may-alcott_little-women/tree/279cdbb9a6885afd1b1321d8c1b687d6448199cf/src/epub/text",
+      "sha256": "3a0e037dafcd6d90b2d252e05825523564eea34955ee1a6989a4aa97e2fcac03",
+      "size": 1034075,
+      "source_id": "books/louisa-may-alcott_little-women.txt",
+      "split": "test"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:mark-twain_the-adventures-of-huckleberry-finn",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/mark-twain_the-adventures-of-huckleberry-finn/tree/bc5d473a5c0b7191279372c6ea87ed1a4501389c/src/epub/text",
+      "sha256": "b41995231f2c627e1272c44ce69793205e38b450cf717c3f2b090eaa9766ad71",
+      "size": 580963,
+      "source_id": "books/mark-twain_the-adventures-of-huckleberry-finn.txt",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:mary-shelley_frankenstein",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/mary-shelley_frankenstein/tree/ada1de28360d7392f761c68af9fea2bc9bb4f3a5/src/epub/text",
+      "sha256": "e02726b85bd70d4c205db817b53c0eca3717a4cc274a61012f20c5f5371f3358",
+      "size": 438561,
+      "source_id": "books/mary-shelley_frankenstein.txt",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:oscar-wilde_the-picture-of-dorian-gray",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/oscar-wilde_the-picture-of-dorian-gray/tree/fddca514b83fea1926433e29546e1f814f7d1068/src/epub/text",
+      "sha256": "ed9d5bf6ae1ed317b53c419e8ebe91e3c70c7e3c8ed31714263629c2ec07aac6",
+      "size": 435935,
+      "source_id": "books/oscar-wilde_the-picture-of-dorian-gray.txt",
+      "split": "test"
+    },
+    {
+      "dataset": "Standard Ebooks source",
+      "family_id": "standardebooks:robert-louis-stevenson_treasure-island",
+      "license": "Original English work: believed public domain; Standard Ebooks contributions CC0 1.0",
+      "origin_url": "https://github.com/standardebooks/robert-louis-stevenson_treasure-island/tree/5fcd77dc7a3814c11d258ad2364b9303c387b687/src/epub/text",
+      "sha256": "43d8b3df2b453ae5f36737cb39dcffd8489342bbd3317822e52058a6086ce76a",
+      "size": 369510,
+      "source_id": "books/robert-louis-stevenson_treasure-island.txt",
+      "split": "validation"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:alice29.txt",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "7467306ee0feed4971260f3c87421154a05be571d944e9cb021a5713700c38f0",
+      "size": 152089,
+      "source_id": "canterbury/alice29.txt",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:asyoulik.txt",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "eaa3526fe53859f34ecdf255712f9ecf0b2c903451d4755b2edaa2e2599cb0fc",
+      "size": 125179,
+      "source_id": "canterbury/asyoulik.txt",
+      "split": "test"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:cp.html",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "e0cd21cef5b6c4069461e949be100080c3ce887de6f1dd8626c480528efaaf61",
+      "size": 24603,
+      "source_id": "canterbury/cp.html",
+      "split": "test"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:fields.c",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "85d73e354cc50cec76cb5a50537cf8dc035f8cbb8480f9e1cbe2f7d6c23393c7",
+      "size": 11150,
+      "source_id": "canterbury/fields.c",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:grammar.lsp",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "1b0805dfc0ae706b35aac2bb4e15f02485efd24dda5dbd29de7b2f84d1a88c15",
+      "size": 3721,
+      "source_id": "canterbury/grammar.lsp",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:kennedy.xls",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "9af47239ca29dfe20e633f80bbbb9a4cc9783d0803d7b2b5626f42e4c3790420",
+      "size": 1029744,
+      "source_id": "canterbury/kennedy.xls",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:lcet10.txt",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "5314ba1dbb03f471df88bec6cd120a938ef60d0fd3511c5c1dce61bf7463245f",
+      "size": 426754,
+      "source_id": "canterbury/lcet10.txt",
+      "split": "validation"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:plrabn12.txt",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "07e2e0b461af78c7c647cb53dab39de560198e16f799b4516eccf0fbd69f764c",
+      "size": 481861,
+      "source_id": "canterbury/plrabn12.txt",
+      "split": "validation"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:ptt5",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "0ec3a75089bb52342813496b17e51377bc9eba3cb519a444d67025354841d650",
+      "size": 513216,
+      "source_id": "canterbury/ptt5",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:sum",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "ee5733cd76ecc2f9d8ff156adc3c02a7a851051dcf43a2d56ff4ee4ff606bdb3",
+      "size": 38240,
+      "source_id": "canterbury/sum",
+      "split": "validation"
+    },
+    {
+      "dataset": "Canterbury Corpus",
+      "family_id": "canterbury:xargs.1",
+      "license": "research benchmark; redistribution terms not established",
+      "origin_url": "https://github.com/nabcouwer/cantrbry/archive/refs/heads/master.zip",
+      "sha256": "c58aeb5d2d1e12751d47e7412b45784405fc30a5671b03d480fa05776e183619",
+      "size": 4227,
+      "source_id": "canterbury/xargs.1",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/0_george_0.wav",
+      "sha256": "228ab63fccdf262d2e05817b6ec918b15e7d9e4bfb6bb20183c46ae088405240",
+      "size": 4812,
+      "source_id": "fsdd/0_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/0_jackson_0.wav",
+      "sha256": "eea86018ce1730baaf7f5dd6ec88c1f727dd90203521a9115b489310a248ea05",
+      "size": 10340,
+      "source_id": "fsdd/0_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/0_lucas_0.wav",
+      "sha256": "1d942e79c200ae1f84618314f2669d9c154718276b38ccf341630635073f7c06",
+      "size": 10210,
+      "source_id": "fsdd/0_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/0_nicolas_0.wav",
+      "sha256": "527b1d27c2b931204b24995f035580dd248b908978a27756b4698ce0aa7e1aa8",
+      "size": 7044,
+      "source_id": "fsdd/0_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/0_theo_0.wav",
+      "sha256": "d5833196a91e5da8703a8afe1f944cbf0d0bae55e5af6a4eb7e92e62070bf280",
+      "size": 6328,
+      "source_id": "fsdd/0_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/0_yweweler_0.wav",
+      "sha256": "c2d53137898d6d32ae86e9703676bcaf595080a1f4e2e3efa5ede5a49f54b6a5",
+      "size": 6250,
+      "source_id": "fsdd/0_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/1_george_0.wav",
+      "sha256": "c652e9243c5cc350063be17ebb3629ae971f2059234aa33cfec3a57ae7668efd",
+      "size": 9140,
+      "source_id": "fsdd/1_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/1_jackson_0.wav",
+      "sha256": "b3739400f793620875bb7849bfd8629dc6b2966ed6bda8276aa14178a612f13a",
+      "size": 8320,
+      "source_id": "fsdd/1_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/1_lucas_0.wav",
+      "sha256": "3be94e884747e17a3004d7c30c95cc5c9da2bf6fc3a280db5ae72822824a398b",
+      "size": 6088,
+      "source_id": "fsdd/1_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/1_nicolas_0.wav",
+      "sha256": "d57a29689b0abf1ab609ab401dd4053dbc18c317a4ed9ebed6a9aa034e9bab0a",
+      "size": 5902,
+      "source_id": "fsdd/1_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/1_theo_0.wav",
+      "sha256": "a856fff7bcb68328a76b269c0d8b1d4269c28ac7e3d6725fe9da5bdd05405b55",
+      "size": 3816,
+      "source_id": "fsdd/1_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/1_yweweler_0.wav",
+      "sha256": "625069e417d9f504ab6f67a1be608f28ad35fa46ae0233adf438994d442e228b",
+      "size": 6754,
+      "source_id": "fsdd/1_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/2_george_0.wav",
+      "sha256": "64e86e8aec57533dfa5b9054ca3f93f7b7da98fb41e2e1da7c9eabfb9c86792a",
+      "size": 5330,
+      "source_id": "fsdd/2_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/2_jackson_0.wav",
+      "sha256": "214bac0c813b584410e3cb8cace2673d256b3fd735810bd516b2bfd0c2298620",
+      "size": 8024,
+      "source_id": "fsdd/2_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/2_lucas_0.wav",
+      "sha256": "1cc45214f58b07f3188a0474060cf04c600123d1bc05c9889f81a24e77edab2f",
+      "size": 6038,
+      "source_id": "fsdd/2_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/2_nicolas_0.wav",
+      "sha256": "e55aea8bd4d83d0ae4de1b5a4b67a613f17aa00406cd726c352a061001308beb",
+      "size": 5756,
+      "source_id": "fsdd/2_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/2_theo_0.wav",
+      "sha256": "226a6abb912b3f1039a66f472748fb155cff0da00f3f2a7c091b74f937803a29",
+      "size": 3950,
+      "source_id": "fsdd/2_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/2_yweweler_0.wav",
+      "sha256": "0d14dff97f0783d0dbbed08cd2b407dad98dda9d25e4ebf84a6bcbdb18c62d60",
+      "size": 4442,
+      "source_id": "fsdd/2_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/3_george_0.wav",
+      "sha256": "ab3ce6f5af0eb27f47f1d405c205fbb35776954b3e5beada8449e218fbf30b81",
+      "size": 8002,
+      "source_id": "fsdd/3_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/3_jackson_0.wav",
+      "sha256": "5152a17feb7dba43cfabdb4284262004da3038d5c02a6a5282e851b7ad2bb2e2",
+      "size": 7816,
+      "source_id": "fsdd/3_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/3_lucas_0.wav",
+      "sha256": "584600a1e1377935ca416db7e788c4f27888561c112c2a9a67f86919059e5417",
+      "size": 9908,
+      "source_id": "fsdd/3_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/3_nicolas_0.wav",
+      "sha256": "5da068172b180b74cd8ed019d131679249387b0199cb972992adf18e21f1d82d",
+      "size": 5332,
+      "source_id": "fsdd/3_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/3_theo_0.wav",
+      "sha256": "d58347dea5ba78c84cff98c0cdc8bc133bff7d4ac379ab53f47cdadff566a9b8",
+      "size": 3906,
+      "source_id": "fsdd/3_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/3_yweweler_0.wav",
+      "sha256": "66455971b9f17337df4e48d10ca2a9fb483605ab42588d7ece2c13b5d652e107",
+      "size": 6314,
+      "source_id": "fsdd/3_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/4_george_0.wav",
+      "sha256": "caf634cb0b03955ce98239bb9ae9660445f9021049b3211ad6dc09a1765efca3",
+      "size": 7026,
+      "source_id": "fsdd/4_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/4_jackson_0.wav",
+      "sha256": "e0febd48e7cf7cfdca949d0d07769e0fc708fb2e8e7648691fa7e6ed7a5b1ded",
+      "size": 7460,
+      "source_id": "fsdd/4_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/4_lucas_0.wav",
+      "sha256": "4adf59a713041d3c672d4cfed07953d53f8d15fa060f17e1a8385cae3a115382",
+      "size": 6810,
+      "source_id": "fsdd/4_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/4_nicolas_0.wav",
+      "sha256": "dc6ae853b163bebf1774701a4f7e6e27bbace3472ba3628ec2d61b2e6ab1d0c7",
+      "size": 5030,
+      "source_id": "fsdd/4_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/4_theo_0.wav",
+      "sha256": "4b96496d35d799b61b8341ac42161907b0a4dac68564310016396d9c6cffebe4",
+      "size": 4424,
+      "source_id": "fsdd/4_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/4_yweweler_0.wav",
+      "sha256": "bb9eaa256fdcf0e5e07b4c0367a021896655398d33fda6da91b44a97fcbb27c7",
+      "size": 6602,
+      "source_id": "fsdd/4_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/5_george_0.wav",
+      "sha256": "573faed14e5b9037ca124a040d87aea6bdb1852d47a106eba099cdd36701f34b",
+      "size": 9004,
+      "source_id": "fsdd/5_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/5_jackson_0.wav",
+      "sha256": "070af5213084191c4de1156125bb792c28cea2728798043283e3def0dadd55b4",
+      "size": 6832,
+      "source_id": "fsdd/5_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/5_lucas_0.wav",
+      "sha256": "266bab64975aebcb2f8e734cb8f4721ef362fb506190c35bd7a31c4bd9e418a2",
+      "size": 9648,
+      "source_id": "fsdd/5_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/5_nicolas_0.wav",
+      "sha256": "808a05f646857095e97450f6824440c271c5a17029d24065a7ff27ea7813f61d",
+      "size": 5508,
+      "source_id": "fsdd/5_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/5_theo_0.wav",
+      "sha256": "a5c0beb43ad7e0236d927481d98b6f6bb1b21fbbd7bc26e7f42fcdf6d5f307d5",
+      "size": 4898,
+      "source_id": "fsdd/5_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/5_yweweler_0.wav",
+      "sha256": "8850c7830e4a4427c1c53c6f4dad91debc90ec08f9ac104621d66e684a7cae76",
+      "size": 4894,
+      "source_id": "fsdd/5_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/6_george_0.wav",
+      "sha256": "a5afa6e3dad8290335c2883434d51f45d425fe33d545d784c21f1f677712abbb",
+      "size": 8354,
+      "source_id": "fsdd/6_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/6_jackson_0.wav",
+      "sha256": "fe7705fdfaddc378d72c479664ab8aacd53fa78a99c3d130ad74b1ff40212595",
+      "size": 13290,
+      "source_id": "fsdd/6_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/6_lucas_0.wav",
+      "sha256": "199e9f44ea8c5ce3556bb8bda78e831dccc383ee1acb4c5bc22531f67d79e968",
+      "size": 7796,
+      "source_id": "fsdd/6_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/6_nicolas_0.wav",
+      "sha256": "48d22b265d86c14e6b4462f51122834bc66e99e3966e95f2279a9d07ffcb9e95",
+      "size": 3488,
+      "source_id": "fsdd/6_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/6_theo_0.wav",
+      "sha256": "f65b8fe10ffcce1e1c407c1ae1adf33af6980f1f278e481ca13f8d4bfe58a30c",
+      "size": 7900,
+      "source_id": "fsdd/6_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/6_yweweler_0.wav",
+      "sha256": "69f807440b59477df6645a02f0758e9e4f141846aa161a71a7fa4da024e94950",
+      "size": 5350,
+      "source_id": "fsdd/6_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/7_george_0.wav",
+      "sha256": "645dc7b2bd40ca8bddb2b580de6877ddffaf041a94b72a87ab9274d5345581a0",
+      "size": 10306,
+      "source_id": "fsdd/7_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/7_jackson_0.wav",
+      "sha256": "bd4f5fa8db9a8a8d14a88236da314cd38fce2370cc406181b2485e03437d55d3",
+      "size": 6958,
+      "source_id": "fsdd/7_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/7_lucas_0.wav",
+      "sha256": "d3dbe5d28532c1ba3a47b099477a9e0bc9697017b1d1d4458091fe54be014ee1",
+      "size": 10642,
+      "source_id": "fsdd/7_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/7_nicolas_0.wav",
+      "sha256": "615dc2a2ba6e915521151479bbec3724bd1f5e0c839bb57b693c45f897a174a3",
+      "size": 6002,
+      "source_id": "fsdd/7_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/7_theo_0.wav",
+      "sha256": "3074f5a5db8a3588bc8616c5888fa25bbac2c71728d14a6b413baf89d779ef70",
+      "size": 6900,
+      "source_id": "fsdd/7_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/7_yweweler_0.wav",
+      "sha256": "1ade92413c587002f728dd262068ace084088a62a216c0003d300c0d3913ade6",
+      "size": 7026,
+      "source_id": "fsdd/7_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/8_george_0.wav",
+      "sha256": "ad8f7a9a1212a3a46e64a8e8a81d050043503f57305ba8b8d1f3b45e78a3a7c5",
+      "size": 8488,
+      "source_id": "fsdd/8_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/8_jackson_0.wav",
+      "sha256": "25172d71c574ee504094d4b704efa478a253d29ee7da562ce6ec4800ffdb6eaf",
+      "size": 5596,
+      "source_id": "fsdd/8_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/8_lucas_0.wav",
+      "sha256": "154cfd07257bb8488778969d694b770d6648bdc793761335115ecd2a0239de53",
+      "size": 18330,
+      "source_id": "fsdd/8_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/8_nicolas_0.wav",
+      "sha256": "8e2af922d9417b55344ab3ff7d14148c77551c877d5a5543103a6dc07625bc12",
+      "size": 3760,
+      "source_id": "fsdd/8_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/8_theo_0.wav",
+      "sha256": "24b8f7da347f041d1c5ddfa2e19984f12844b2a05ac6270de5856452092ec21f",
+      "size": 5840,
+      "source_id": "fsdd/8_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/8_yweweler_0.wav",
+      "sha256": "ef1973bb1d3111d6b251aee38ea7afe93a987fff84b2861729648f90acfa47b3",
+      "size": 5108,
+      "source_id": "fsdd/8_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:george",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/9_george_0.wav",
+      "sha256": "2a9e54630a64239890f4716445dfa949236841b76e2f880f38cd0c5e28a997e9",
+      "size": 8422,
+      "source_id": "fsdd/9_george_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:jackson",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/9_jackson_0.wav",
+      "sha256": "6b25bbf21f65cf5a6c9713ecf05b5d34641bbcfaac56b9d4d694f65758e12ff0",
+      "size": 9698,
+      "source_id": "fsdd/9_jackson_0.wav",
+      "split": "test"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:lucas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/9_lucas_0.wav",
+      "sha256": "6508d1d8403fdaceb221968cd0090a422645493bc24a049dda75a04b6387495c",
+      "size": 8218,
+      "source_id": "fsdd/9_lucas_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:nicolas",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/9_nicolas_0.wav",
+      "sha256": "44e8eb48a33839ac22c10c702963fbb53463858187a721f3addbacfe0e5cf14b",
+      "size": 6714,
+      "source_id": "fsdd/9_nicolas_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:theo",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/9_theo_0.wav",
+      "sha256": "2a30491b41495dd457c496dc80c7f4066b28a8eb8bc4c57c100f4a7fa2a2e8ef",
+      "size": 6202,
+      "source_id": "fsdd/9_theo_0.wav",
+      "split": "validation"
+    },
+    {
+      "dataset": "Free Spoken Digit Dataset",
+      "family_id": "fsdd:speaker:yweweler",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "origin_url": "https://raw.githubusercontent.com/Jakobovski/free-spoken-digit-dataset/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings/9_yweweler_0.wav",
+      "sha256": "3a5c85a22f6646a4fd5f51b486bb647c86dbb17b13339fd8a22ed1b307749bca",
+      "size": 5798,
+      "source_id": "fsdd/9_yweweler_0.wav",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:baby-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/baby-lossless.png",
+      "sha256": "9d41d594b2e4dcc6de58f56816aa737cf84109444725f5c36b84e6987d2f016c",
+      "size": 308431,
+      "source_id": "images/gb82/baby-lossless.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:bulb-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/bulb-lossless.png",
+      "sha256": "ab3222efef146df66c5e2895118eb0b520889c9cb417afb13b0948427946223c",
+      "size": 261957,
+      "source_id": "images/gb82/bulb-lossless.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:city-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/city-lossless.png",
+      "sha256": "92950cec34adafe5a2d8ca5c247ec04df1a8de508f602ef683c838e1e2804aa7",
+      "size": 493085,
+      "source_id": "images/gb82/city-lossless.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:dog-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/dog-lossless.png",
+      "sha256": "cd3e7fbbd2499ddeef208a97fe3f1f3e8d53f9ae7edc63d492a5003503ad8077",
+      "size": 509814,
+      "source_id": "images/gb82/dog-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:flowers-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/flowers-lossless.png",
+      "sha256": "3718d228fbc85a2bc6040b83358b51b67ca68e3521337bf18e2e1b43c7c30c72",
+      "size": 642193,
+      "source_id": "images/gb82/flowers-lossless.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:girl-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/girl-lossless.png",
+      "sha256": "8f0623b15409d6b4b7c1cfa8950b2b608d0bd1a7eb5f382573dd1d7b30b21bcf",
+      "size": 346567,
+      "source_id": "images/gb82/girl-lossless.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:grass-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/grass-lossless.png",
+      "sha256": "b49986dad608edadf1b2071359ac6d18de55751864df407b215ea9bb00a92079",
+      "size": 588758,
+      "source_id": "images/gb82/grass-lossless.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:guitar-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/guitar-lossless.png",
+      "sha256": "24e1cf12a305c4de4881477f9dff26fda9e49c8a312d5a97fa23cdd8cc25d75d",
+      "size": 330506,
+      "source_id": "images/gb82/guitar-lossless.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:haze-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/haze-lossless.png",
+      "sha256": "160eb5004cfa03cdf72c726f24f65d747cf67e932ce7b668e03d8d296b4737a2",
+      "size": 255485,
+      "source_id": "images/gb82/haze-lossless.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:house-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/house-lossless.png",
+      "sha256": "68e92e972c8445fccc600723bb883b3511a09d3a2b54a615da53a3b2dcbc27db",
+      "size": 222749,
+      "source_id": "images/gb82/house-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:mc",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/mc1-lossless.png",
+      "sha256": "edb8eb09a2325201158e857834c0f3fc6ca23addd8b4cfe1fe901e514e6c2617",
+      "size": 373154,
+      "source_id": "images/gb82/mc1-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:mc",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/mc2-lossless.png",
+      "sha256": "eb31c7ac79246536c41e4ec455178b768cab5652e5c1d861f0b8762c80392a98",
+      "size": 209495,
+      "source_id": "images/gb82/mc2-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:mc",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/mc3-lossless.png",
+      "sha256": "e72a0e99d14da94db8450d02e534a2c4d244aa5fe4d03844829fb3990aea7943",
+      "size": 149578,
+      "source_id": "images/gb82/mc3-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:mies-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/mies-lossless.png",
+      "sha256": "36f36e711d23b81923711510a46027a8e263b2e08828f24cc7cffaebeea81cb5",
+      "size": 699121,
+      "source_id": "images/gb82/mies-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:night-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/night-lossless.png",
+      "sha256": "4ce7ff45f98595f3c7d782e2e6abd97bacb88f284ffe170dbe33a25bcca62082",
+      "size": 254247,
+      "source_id": "images/gb82/night-lossless.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:nyc-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/nyc-lossless.png",
+      "sha256": "6ec0c4198550338e2707019e032644c3337dec5b21cece5406fed4be369a1790",
+      "size": 413503,
+      "source_id": "images/gb82/nyc-lossless.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:path-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/path-lossless.png",
+      "sha256": "12cc3e74ca3a4ff2e2fff105dfaa575c361f1028d91fd3a8ea7260631461c768",
+      "size": 498033,
+      "source_id": "images/gb82/path-lossless.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:pixel-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/pixel-lossless.png",
+      "sha256": "212c7b26c48f67b3aefafeb7403622be45f4831149d4b8644ad4007ee77e51fa",
+      "size": 251901,
+      "source_id": "images/gb82/pixel-lossless.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:prudential-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/prudential-lossless.png",
+      "sha256": "4eb79a990611369371d79487e4dbb40ce5c53e08aa3149bcc8e15ebe68c5ab11",
+      "size": 393210,
+      "source_id": "images/gb82/prudential-lossless.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:rain-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/rain-lossless.png",
+      "sha256": "0efb4acbd4e177966da578024a952fe2ace2fb6cf2ca9f21a2c6d8dd6166fa2f",
+      "size": 266527,
+      "source_id": "images/gb82/rain-lossless.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:reflect-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/reflect-lossless.png",
+      "sha256": "d92a2c4ff015ae41e2cb2efd28677ab21647073cc7e8b4f15218862e931731d8",
+      "size": 402082,
+      "source_id": "images/gb82/reflect-lossless.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:sand-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/sand-lossless.png",
+      "sha256": "464e9852a5109144a2437b0fe51a8ce27fc35558443a3603989bb1eeb42699b8",
+      "size": 780261,
+      "source_id": "images/gb82/sand-lossless.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:sumac-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/sumac-lossless.png",
+      "sha256": "9b5246aa6d3c348c895ab01643c17ee5108d469beb4013f79fca8ae96743e5da",
+      "size": 551330,
+      "source_id": "images/gb82/sumac-lossless.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:sunset-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/sunset-lossless.png",
+      "sha256": "55b92efdce2a51e9e2a6fb2c1030ff8741ed085597a7fa20aba260aec4889eaa",
+      "size": 256319,
+      "source_id": "images/gb82/sunset-lossless.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82",
+      "family_id": "gb82:waves-lossless",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82/waves-lossless.png",
+      "sha256": "fc1c9d77021fb17c7c5b79e9b9520a64ef3f3418cefaf408209ae838ab320b6f",
+      "size": 505656,
+      "source_id": "images/gb82/waves-lossless.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:codec_wiki",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/codec_wiki.png",
+      "sha256": "19c10346e6fed9f7af6b1f956bc38cad9edaa99ecd3844cc9fa1389741caf840",
+      "size": 197711,
+      "source_id": "images/gb82-sc/codec_wiki.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:gmessages",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/gmessages.png",
+      "sha256": "1617c01d1279e23c298d99665949c0ddd5b111e71dbff01a1dd524b9dc46e702",
+      "size": 249815,
+      "source_id": "images/gb82-sc/gmessages.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:graph",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/graph.png",
+      "sha256": "2f1ba6a3c196a9baea7ac09f791e2847417e13de5770e6dcf975583406f0224e",
+      "size": 24510,
+      "source_id": "images/gb82-sc/graph.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:gui",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/gui.png",
+      "sha256": "56e9e6c763f89b225a5a631ce01db6b02b6932074ce359a02f69eec1c92b7d43",
+      "size": 75534,
+      "source_id": "images/gb82-sc/gui.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:imac_dark",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/imac_dark.png",
+      "sha256": "65e923d93a3c9860994746af89664287103c8750463e708a285ac67e9713308b",
+      "size": 898796,
+      "source_id": "images/gb82-sc/imac_dark.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:imac_g3",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/imac_g3.png",
+      "sha256": "3b0d3eb1d6156bff4e71d6a4a8e087466a993478d095e51a14b93115ffa1918f",
+      "size": 689345,
+      "source_id": "images/gb82-sc/imac_g3.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:imessage",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/imessage.png",
+      "sha256": "6d2382c65856978bf2e6cc57a452c61c5c6b1eb9ed6ac4376e996f68e6df9b16",
+      "size": 320433,
+      "source_id": "images/gb82-sc/imessage.png",
+      "split": "test"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:terminal",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/terminal.png",
+      "sha256": "1c9deabfbe43dfff391123ea0f008ab08d75e19da4a0dad59af521ccce2a1beb",
+      "size": 103007,
+      "source_id": "images/gb82-sc/terminal.png",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:windows",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/windows.png",
+      "sha256": "ad97c2edba541839397b4cbcfa73df8986f8364eb5f2ebb617d83eae056b778b",
+      "size": 434442,
+      "source_id": "images/gb82-sc/windows.png",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Imazen Codec Corpus gb82-sc",
+      "family_id": "gb82-sc:windows95",
+      "license": "CC0 1.0 Universal (dataset LICENSE file verified)",
+      "origin_url": "https://raw.githubusercontent.com/imazen/codec-corpus/370c70db1afef36792b0234814801e5d9a0968b4/gb82-sc/windows95.png",
+      "sha256": "ef88ea90dd22a8adbad1e7e9d91d9a92b8209dbd8db8b4ee1e171c51f87e10b8",
+      "size": 12636,
+      "source_id": "images/gb82-sc/windows95.png",
+      "split": "validation"
+    },
+    {
+      "dataset": "Blender Open Movies",
+      "family_id": "blender:big-buck-bunny",
+      "license": "Big Buck Bunny: (c) 2008 Blender Foundation | bigbuckbunny.org, CC BY 3.0",
+      "origin_url": "https://media.w3.org/2010/05/bunny/trailer.ogv",
+      "sha256": "dcbe6f2ea404a52d4b2f6fc91f274874e69be1671a1097eb3dc19f28f7c6e40f",
+      "size": 4360399,
+      "source_id": "videos/big-buck-bunny-trailer.ogv",
+      "split": "validation"
+    },
+    {
+      "dataset": "Blender Open Movies",
+      "family_id": "blender:elephants-dream",
+      "license": "Making of Elephants Dream: (c) 2006 Blender Foundation / Netherlands Media Art Institute, CC BY 2.5",
+      "origin_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Making_of_Elephants_Dream_20_seconds.ogv",
+      "sha256": "cd8c80edf247f06c18ffd28e6267da24545c56b914be2cc7cdd26d5214bb5c45",
+      "size": 1182461,
+      "source_id": "videos/elephants-dream-documentary-clip.ogv",
+      "split": "optimizer_train"
+    },
+    {
+      "dataset": "Blender Open Movies",
+      "family_id": "blender:sintel",
+      "license": "Sintel: (c) Blender Foundation | durian.blender.org, CC BY 3.0",
+      "origin_url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+      "sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254",
+      "size": 4372373,
+      "source_id": "videos/sintel-trailer.mp4",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "Blender Open Movies",
+      "family_id": "blender:tears-of-steel",
+      "license": "Tears of Steel: (c) Blender Foundation / Mango Open Movie Project, CC BY 3.0",
+      "origin_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/VP9_low_bitrate_test_ToS.webm",
+      "sha256": "7cc82f5d4064f9d373aa4a618cae0027cdab5c0ba016d94826367fdb1e0f8ee8",
+      "size": 852395,
+      "source_id": "videos/tears-of-steel-vp9-clip.webm",
+      "split": "test"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "76b1561d48f7a54f4f29ba96d8d84b6caefe534244dd652395c45c9f64f09a3e",
+      "size": 101644,
+      "source_id": "yesno/0_0_0_0_1_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "f07da08673af3c291345041fc24decd9bb41f0c8a0aa5108a663505502c06f61",
+      "size": 108204,
+      "source_id": "yesno/0_0_0_1_0_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "4858fab097d4f24b2deb30a66312ef575a6e23b102cce69a5be2e2320d1a881e",
+      "size": 97804,
+      "source_id": "yesno/0_0_0_1_0_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "bbc3372707d3d37492ec239d35a19c41b8055e5400c0fbb54fa91f6bc04585b3",
+      "size": 97164,
+      "source_id": "yesno/0_0_1_0_0_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "2a5b2afa7e0f0ec6e4ad32218c347093562392c77f4b82ecccbf7c75320c9c51",
+      "size": 96364,
+      "source_id": "yesno/0_0_1_0_0_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "1da8e0b76faa5273afc0861093a8add24ab3333c936762d54ac4d933f220b71f",
+      "size": 100844,
+      "source_id": "yesno/0_0_1_0_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "8d656f27145fafa90d48f3d438b4a55ab0e725cac9214b7653831db42a05e996",
+      "size": 99564,
+      "source_id": "yesno/0_0_1_0_1_0_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "6d49c419e385a42c3089a5e0c4d86cce6de6bcd090d994822b87bcb928717b55",
+      "size": 108204,
+      "source_id": "yesno/0_0_1_0_1_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "632db86b94cce8bde06ecb693fbfff73be738d833bc5fff364a59df55f7e6a7b",
+      "size": 99884,
+      "source_id": "yesno/0_0_1_0_1_0_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "bb92df408df8882ec52c57c6c21edc5389248a1d3ba592f917f0f2bb3364b3c3",
+      "size": 93324,
+      "source_id": "yesno/0_0_1_1_0_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "72603e692dbac1c78f78b9d95422a0cb03a02f6153a6a9d5be6437eb1802938a",
+      "size": 95404,
+      "source_id": "yesno/0_0_1_1_0_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "d382cfba8b7821835f62c7c81d8b509e3e3a597cde62a190d690bc477201cb99",
+      "size": 109004,
+      "source_id": "yesno/0_0_1_1_0_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "c5d949a9658c8ff8f7f2d35f5666988642475f6e4b044c10a9c360b997aeb7a7",
+      "size": 96844,
+      "source_id": "yesno/0_0_1_1_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "cfe50bd648617bf266a792f66ba54b1af77ca2a6419c406ef1660b3c62505d2a",
+      "size": 101004,
+      "source_id": "yesno/0_0_1_1_1_0_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "61c436d5399ac38812a524ae8eb3457c96f273b3343e09dfe6d9a0fabf86b210",
+      "size": 102444,
+      "source_id": "yesno/0_0_1_1_1_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "0fc8e37d0f102284216b9db33a9064499fdb27b4399bc5f6142997ff0d0d9407",
+      "size": 93644,
+      "source_id": "yesno/0_0_1_1_1_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "ba8d69dda3b2b34b7bec79fbce56fae5c881b5e0e19433f8803f2d46857dadfe",
+      "size": 101164,
+      "source_id": "yesno/0_0_1_1_1_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "31195b228d3bdad31c704c4b777bf062dead88468d080dd83b3cf32212addd59",
+      "size": 98764,
+      "source_id": "yesno/0_1_0_0_0_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "5101b8290dae472ece7d0c56e96a18129778b3243d7e5b74d0ad653010c893c9",
+      "size": 89324,
+      "source_id": "yesno/0_1_0_0_0_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "67706b705cd719324556e14a347170c69e389b7a3d2875de60a9ecada537d0f8",
+      "size": 89964,
+      "source_id": "yesno/0_1_0_0_1_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "13d3a5663c772a839f99f01b688486935ec6be6806fc521a3f97b4d12017fcda",
+      "size": 105644,
+      "source_id": "yesno/0_1_0_0_1_0_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "070c5e53f43fa18735db6c14b700df29193248de3ea8a19cbb89d8504f35db28",
+      "size": 89324,
+      "source_id": "yesno/0_1_0_1_0_0_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "1fb4796f3f4e637b7f268bd05e109f28edb3d052703c72d01935909b177e523e",
+      "size": 90764,
+      "source_id": "yesno/0_1_0_1_1_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "043252393e6ad023b2ed0155a8c541f29fd6ba76bab5aed6a107bb689d6e8acd",
+      "size": 111724,
+      "source_id": "yesno/0_1_0_1_1_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "562678920ad4608b756a5b1da41577ee3d78a5025f23a96ab9cd6a942fe8248f",
+      "size": 98604,
+      "source_id": "yesno/0_1_1_0_0_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "67afbe5deb1df3676548d095db77591c9369d667f25766ae6b5c48b101b89a5a",
+      "size": 92684,
+      "source_id": "yesno/0_1_1_0_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "33019554b682260f4548bfbac8ed2504ef57a2c29af9bb547c142429962b89ff",
+      "size": 94604,
+      "source_id": "yesno/0_1_1_1_0_0_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "189bf6e8b04a7df58a91ebb403c4a3da4c4b8eeaf8dca45117bf774c04b8057f",
+      "size": 96684,
+      "source_id": "yesno/0_1_1_1_0_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "df0546da8c840d8341c183716a1a704b3efd54b27d4ea563f8c0823f5462b591",
+      "size": 94764,
+      "source_id": "yesno/0_1_1_1_0_1_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "22dcd720b7dd8fa88d6a3365614f4551a5eda3af7a791d171c05a64c72dcbb3d",
+      "size": 96364,
+      "source_id": "yesno/0_1_1_1_1_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "49efacf77f3adfdbde7c70b83ee232ff76d827025d36f46e4859bb1e9c398ad3",
+      "size": 98924,
+      "source_id": "yesno/0_1_1_1_1_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "86057c6518e52be93b8299d16f859d3ca41b9728935f8c4a6975a3cd159c9378",
+      "size": 107244,
+      "source_id": "yesno/1_0_0_0_0_0_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "091743d28bbd01242dbd5112ee633b6b7c6fa78e3d407a697ed26e3976d0c363",
+      "size": 107884,
+      "source_id": "yesno/1_0_0_0_0_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "08a41a4ace068153136e5f39fa7c35ef9d4a9deb7de29d3ab1dc3e8fc0f1cc8b",
+      "size": 100364,
+      "source_id": "yesno/1_0_0_0_0_0_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "833511b3c933310e9a4a7fb60f170fbdb4087eb3e9372e62767cccb4c8e155ad",
+      "size": 99724,
+      "source_id": "yesno/1_0_0_0_1_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "e8a4743af0deedb2c6331fc87be89973df63fb2e7327787bab848773c77040da",
+      "size": 98444,
+      "source_id": "yesno/1_0_0_1_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "07b7bc7f3ed054ccdd7d362891cefd1d529665363aab0db09ffd79940db3ea86",
+      "size": 79084,
+      "source_id": "yesno/1_0_1_0_1_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "38cc33fc1fbdb43098af171b86b8f9df2897d67bb95526f9901405dcb481e3d2",
+      "size": 95404,
+      "source_id": "yesno/1_0_1_1_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "dbabdf28aed8250ba9e4cb32503b572586c54637b3c6b9acaf5d9ff3935fe6ee",
+      "size": 95724,
+      "source_id": "yesno/1_0_1_1_1_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "f9356f85a9494a8258daa0d855d66b1acbe8cc6e37228711a0bb06c4b2fa8732",
+      "size": 102764,
+      "source_id": "yesno/1_0_1_1_1_1_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "2b428108c44aed14400ecea2f2d4ef5c0e589e089f02f6e8a45a1e44cac27965",
+      "size": 97324,
+      "source_id": "yesno/1_1_0_0_0_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "3560ba3fb9764da8bdb9ccd2e014b9389afacc2912f52e63e825356b18fad4c3",
+      "size": 98924,
+      "source_id": "yesno/1_1_0_0_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "c1615a48d71e6ffbd5b897e5ec0838feca7a9cd9185d53f866135aa99ce8aee4",
+      "size": 91564,
+      "source_id": "yesno/1_1_0_0_1_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "c9a620735a8d3916d48cd7e91b8531f582562f605787c26d95361b458e460216",
+      "size": 98284,
+      "source_id": "yesno/1_1_0_0_1_0_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "01282816b4b0baff21fc54efeed07630deb8eb066440b23b390ef124e4f8973c",
+      "size": 98924,
+      "source_id": "yesno/1_1_0_0_1_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "f4574d510addbdb66c97831f8e78b2c369f6105ba0e6ede465f38f9f3858a29c",
+      "size": 87724,
+      "source_id": "yesno/1_1_0_1_0_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "9a74d731cc3062a138497f2a027ae39dff08c79a65db9900ebe2f0d21cc698a5",
+      "size": 96204,
+      "source_id": "yesno/1_1_0_1_0_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "b0252ae18dd8a75ba3d7b77589c36843c0fa676db0b8e5305461bcec06b15be8",
+      "size": 98284,
+      "source_id": "yesno/1_1_0_1_1_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "155d5392f9fd45c47db45b262b8c8e2133a9ce6749c25b3ddd5fea66171a9317",
+      "size": 93964,
+      "source_id": "yesno/1_1_0_1_1_0_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "6bb9a63ec5dc01e3da37c4c5c1e05d53284a2722bd7b5ab83ad5b0c96e1f6f5b",
+      "size": 99404,
+      "source_id": "yesno/1_1_0_1_1_1_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "dcacd3b5c776cace91662f5f1dd89f28b6ca10cb6629ea963a9d14bfac115e74",
+      "size": 96684,
+      "source_id": "yesno/1_1_1_0_0_0_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "701dacb48f8f2b18606ed8ce124ec1c48ecab068dbbcab0c58786a7f5048c42e",
+      "size": 101644,
+      "source_id": "yesno/1_1_1_0_0_1_0_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "918d67882bcc49dc54ff986f5580758381c5985b9708e6a8da7388658028de8a",
+      "size": 91404,
+      "source_id": "yesno/1_1_1_0_0_1_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "0555b03cc2eca68cf487b83ba7a5d623f4df89ddafdb07cc44c3f3c3c1bf0b17",
+      "size": 97164,
+      "source_id": "yesno/1_1_1_0_1_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "378313edf162f6ee0fbb570f939e96b191664bbcc5b85aee8d8a6f6fd6f7c59e",
+      "size": 99564,
+      "source_id": "yesno/1_1_1_0_1_0_1_1.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "332673850f614ed94f504afaa122c788f7dfd14913af3c33094d4e6c07dfda2a",
+      "size": 107564,
+      "source_id": "yesno/1_1_1_1_0_0_1_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "419259a28d1eca7d47d2280fd2d4c7d358d1552c1bfa62325abf30a7a0bc368b",
+      "size": 86444,
+      "source_id": "yesno/1_1_1_1_0_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "96c9fc0e9e0679fb931c8215ca778187595b8d715c1c9340a36996a154fc4bbd",
+      "size": 98284,
+      "source_id": "yesno/1_1_1_1_1_0_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "b82d3cd0352124ab52c1a87e186456189fd0caa0f833a2137e6683615dbff8f5",
+      "size": 105324,
+      "source_id": "yesno/1_1_1_1_1_1_0_0.wav",
+      "split": "codec_train"
+    },
+    {
+      "dataset": "OpenSLR SLR1 YESNO",
+      "family_id": "yesno:one-shared-speaker",
+      "license": "no formal license; free use stated by OpenSLR",
+      "origin_url": "https://openslr.trmal.net/resources/1/waves_yesno.tar.gz",
+      "sha256": "95c2da84e4c018790f8a99e6aa0188c6f01dc437c39756ee1568f8751a152bfc",
+      "size": 103404,
+      "source_id": "yesno/1_1_1_1_1_1_1_1.wav",
+      "split": "codec_train"
+    }
+  ]
+}

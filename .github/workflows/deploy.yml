@@ -1,102 +1,69 @@
-name: Production deployment
+name: Local Docker deployment verification
+
 on:
   workflow_dispatch:
-    inputs:
-      training_run_id:
-        description: 'Successful training workflow run for this exact commit'
-        required: true
-        type: string
+  push:
+    branches: [main, master]
+    paths:
+      - '.github/workflows/deploy.yml'
+      - 'app/**'
+      - 'artifacts/experiments/report/**'
+      - 'release/**'
+      - 'neural_assets/**'
+      - 'omnicompress/**'
+      - 'scripts/smoke_release.py'
+      - 'scripts/release_model.py'
+      - 'Dockerfile*'
+      - 'docker-compose.yml'
+      - 'requirements-*.lock.txt'
+
 permissions:
   contents: read
-  packages: write
-  actions: read
-concurrency:
-  group: omni-production
-  cancel-in-progress: false
+
 jobs:
-  deploy:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+  deploy-smoke:
     runs-on: ubuntu-latest
-    environment: production
+    timeout-minutes: 30
+    env:
+      OMNI_MODEL_DIR: ./release/registry
+      OMNI_API_PORT: '18080'
+      PREFECT_PORT: '14200'
+      OPENBLAS_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
-      - name: Verify code and ML gates
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-api.lock.txt
+      - name: Verify immutable release model and run gates
         run: |
-          python -m pip install -r requirements-api.lock.txt
-          python -m ruff check app datasets features ml monitoring omnicompress pipelines scripts tests
-          python -m unittest discover -s tests -v
-      - name: Download and revalidate evaluated model artifact
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TRAINING_RUN_ID: ${{ inputs.training_run_id }}
+          python -m scripts.release_model verify
+          python -m ruff check .
+          python -m unittest discover -s tests -q
+          manifest="$(python scripts/validate_artifact.py release/registry)"
+          echo "OMNI_CONTAINER_MANIFEST=/models/$manifest" >> "$GITHUB_ENV"
+      - name: Build API and Prefect images
+        run: docker compose --profile orchestration build api prefect
+      - name: Deploy locally on the runner
+        run: docker compose --profile orchestration up -d --no-build prefect api
+      - name: Verify readiness and exact archive restoration
         run: |
-          [[ "$TRAINING_RUN_ID" =~ ^[0-9]+$ ]]
-          gh run download "$TRAINING_RUN_ID" -n "evaluated-model-${GITHUB_SHA}" -D approved
-          manifest="$(python scripts/validate_artifact.py approved)"
-          echo "MODEL_MANIFEST=$manifest" >> "$GITHUB_ENV"
-          gh run download "$TRAINING_RUN_ID" -n "multimedia-experiments-${GITHUB_SHA}" -D experiments
-      - name: Build immutable image
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:18080/ready
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:14200/api/health
+          python -m scripts.smoke_release --base-url http://127.0.0.1:18080 --output artifacts/operational-smoke/runner-deployment.json
+      - name: Verify restart recovery
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
-          docker build -t "$image" .
-      - name: Verify downloaded model loads inside the image
-        run: |
-          set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
-          docker run -d --name omni-deploy-check --publish 127.0.0.1:18080:8000 \
-            --mount "type=bind,src=$PWD/approved,dst=/models,readonly" \
-            -e "OMNI_MODEL_MANIFEST=/models/$MODEL_MANIFEST" \
-            -e 'OMNI_DECODER_DIR=/models/decoders' "$image"
-          trap 'docker rm -f omni-deploy-check >/dev/null 2>&1 || true' EXIT
-          for attempt in {1..20}; do
-            if curl --fail --silent http://127.0.0.1:18080/ready >/dev/null; then break; fi
-            sleep 2
-          done
-          curl --fail --silent --show-error http://127.0.0.1:18080/ready >/dev/null
-          curl --fail --silent --show-error http://127.0.0.1:18080/ui >/dev/null
-      - name: Publish verified immutable image
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
-          docker push "$image"
-      - name: Update running host and smoke test
-        env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
-          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          set -euo pipefail
-          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9.:-]+$ ]]
-          [[ "$DEPLOY_USER" =~ ^[A-Za-z0-9_-]+$ ]]
-          [[ "$DEPLOY_PORT" =~ ^[0-9]{2,5}$ ]]
-          [[ "$MODEL_MANIFEST" =~ ^tabular-[0-9a-f]{64}\.json$ ]]
-          install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
-          [[ -d experiments/report ]] || { echo 'experiment report absent from training run' >&2; exit 2; }
-          ssh -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-            'test -d /srv/omni/models && test -w /srv/omni/models && test -d /srv/omni/experiments && test -w /srv/omni/experiments'
-          docker save "$image" | gzip -1 | ssh -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" 'gunzip | docker load'
-          scp -o StrictHostKeyChecking=yes "approved/$MODEL_MANIFEST" \
-            "approved/${MODEL_MANIFEST%.json}.joblib" \
-            "$DEPLOY_USER@$DEPLOY_HOST:/srv/omni/models/"
-          scp -r -o StrictHostKeyChecking=yes approved/decoders \
-            "$DEPLOY_USER@$DEPLOY_HOST:/srv/omni/models/"
-          scp -r -o StrictHostKeyChecking=yes experiments/report/. \
-            "$DEPLOY_USER@$DEPLOY_HOST:/srv/omni/experiments/"
-          scp -o StrictHostKeyChecking=yes "approved/sources-${MODEL_MANIFEST#tabular-}" \
-            "$DEPLOY_USER@$DEPLOY_HOST:/srv/omni/models/"
-          ssh -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-            "bash -s -- '$image' '$DEPLOY_PORT' '/models/$MODEL_MANIFEST'" \
-            < scripts/remote_deploy.sh
+          docker compose --profile orchestration restart api prefect
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:18080/ready
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:14200/api/health
+          python -m scripts.smoke_release --base-url http://127.0.0.1:18080 --output artifacts/operational-smoke/runner-restart.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-deployment-${{ github.sha }}
+          path: artifacts/operational-smoke/runner-*.json
+          if-no-files-found: warn
+      - name: Stop temporary runner deployment
+        if: always()
+        run: docker compose --profile orchestration down

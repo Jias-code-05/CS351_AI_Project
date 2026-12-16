@@ -1,2 +1,4 @@
 # Neural codec originals are byte-exact fixtures.
 neural_assets/samples*/original.txt -text -diff
+# Release model and decoder artifacts are integrity-checked byte for byte.
+release/registry/** -text -diff

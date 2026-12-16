@@ -3,7 +3,7 @@ services:
     build: .
     image: omnicompress-api:local
     ports:
-      - "${OMNI_API_PORT:-8000}:8000"
+      - "127.0.0.1:${OMNI_API_PORT:-8000}:8000"
     environment:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
@@ -13,7 +13,7 @@ services:
       OMNI_EXPERIMENT_DIR: /experiments
       OMNI_PREFECT_API_URL: http://prefect:4200/api
     volumes:
-      - ./artifacts/registry:/models:ro
+      - ${OMNI_MODEL_DIR:-./artifacts/registry}:/models:ro
       - ./artifacts/experiments/report:/experiments:ro
     restart: unless-stopped
   prefect:
@@ -24,7 +24,7 @@ services:
     image: omnicompress-worker:local
     command: ["prefect", "server", "start", "--host", "0.0.0.0"]
     ports:
-      - "${PREFECT_PORT:-4200}:4200"
+      - "127.0.0.1:${PREFECT_PORT:-4200}:4200"
     environment:
       PREFECT_HOME: /prefect
       PREFECT_UI_STATIC_DIRECTORY: /prefect/ui

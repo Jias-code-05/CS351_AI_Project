@@ -1,0 +1,114 @@
+{
+  "artifact": "tabular-103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e.joblib",
+  "audio_forecast_test": {
+    "audio_persistence": {
+      "mae": 700.9419743962619,
+      "rmse": 1320.1601771172463,
+      "samples": 41947
+    },
+    "audio_trained": {
+      "mae": 546.242496483658,
+      "rmse": 1010.959677990337,
+      "samples": 41947
+    }
+  },
+  "benchmark_csv": "artifacts\\experiments\\integrated-benchmarks-103a41e4db0f85d7.csv",
+  "decoder_artifacts": {
+    "audio_persistence": {
+      "codec": "audio_persistence_a1aef1e71dfaa68b",
+      "kind": "audio",
+      "model_version": "1",
+      "path": "A:\\Wajeha\\Desktop\\OmniCompress-AI\\artifacts\\registry\\decoders\\audio-a1aef1e71dfaa68b1295c0557e13e46fe8a68e195d864472dfd60dc3dcdc5971.json",
+      "sha256": "a1aef1e71dfaa68b1295c0557e13e46fe8a68e195d864472dfd60dc3dcdc5971"
+    },
+    "audio_trained": {
+      "codec": "audio_trained_e20759a1e24e5139",
+      "kind": "audio",
+      "model_version": "1",
+      "path": "A:\\Wajeha\\Desktop\\OmniCompress-AI\\artifacts\\registry\\decoders\\audio-e20759a1e24e5139c49e5461d4bf0acf5b743323e67e1f4cb22be6bc902a55be.json",
+      "sha256": "e20759a1e24e5139c49e5461d4bf0acf5b743323e67e1f4cb22be6bc902a55be"
+    },
+    "text_bigram": {
+      "codec": "text_bigram_952d71db7d2d84e3",
+      "kind": "text",
+      "model_version": "1",
+      "path": "A:\\Wajeha\\Desktop\\OmniCompress-AI\\artifacts\\registry\\decoders\\text-952d71db7d2d84e3ea239b14475f36d562a91c777de90417a93a40cd2c0a1aec.json",
+      "sha256": "952d71db7d2d84e3ea239b14475f36d562a91c777de90417a93a40cd2c0a1aec"
+    },
+    "text_zero": {
+      "codec": "text_zero_647dcba09b37532e",
+      "kind": "text",
+      "model_version": "1",
+      "path": "A:\\Wajeha\\Desktop\\OmniCompress-AI\\artifacts\\registry\\decoders\\text-647dcba09b37532e9108bf8af8084ac881d1ec82da7b24e04bd91ca28b0516d1.json",
+      "sha256": "647dcba09b37532e9108bf8af8084ac881d1ec82da7b24e04bd91ca28b0516d1"
+    }
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4"
+  },
+  "feature_schema_version": 1,
+  "gate": {
+    "basis": "validation only",
+    "drift": {
+      "comparison_sources": 36,
+      "drifted_features": [],
+      "reference_sources": 37,
+      "status": "evaluated"
+    },
+    "policy_version": 4,
+    "status": "passed",
+    "thresholds": {
+      "drift_pvalue": 0.01,
+      "max_classification_drop": 0.05,
+      "max_drifted_features": 3,
+      "max_mae_multiplier": 1.05,
+      "max_mean_size_regret": 0.25,
+      "min_classification_accuracy": 0.5,
+      "min_classification_macro_f1": 0.5
+    }
+  },
+  "repetitions": 2,
+  "seed": "omni-four-v1",
+  "sha256": "103a41e4db0f85d79a42cb22d0253f987bc55b2e7c31bc430e9c8b99837cb58e",
+  "source_partitions": {
+    "codec_train": 87,
+    "optimizer_train": 37,
+    "test": 26,
+    "validation": 36
+  },
+  "test_metrics": {
+    "classification_accuracy": 0.5769230769230769,
+    "classification_macro_f1": 0.5542929292929293,
+    "decode_baseline_mae": 482.2304764062501,
+    "decode_mae": 377.15355530655154,
+    "decode_rmse": 2063.3217354262633,
+    "encode_baseline_mae": 243.78172156250002,
+    "encode_mae": 188.1733755532663,
+    "encode_rmse": 928.7599556469337,
+    "majority_accuracy": 0.0,
+    "recommendation_mean_size_regret": 0.007142691081617956,
+    "recommendation_median_size_regret": 0.0003445125642909108,
+    "size_baseline_mae": 201514.29375,
+    "size_mae": 54413.951463388745,
+    "size_rmse": 116850.52240611907,
+    "sources": 26
+  },
+  "validation_metrics": {
+    "classification_accuracy": 0.5277777777777778,
+    "classification_macro_f1": 0.5482683982683982,
+    "decode_baseline_mae": 220.77102801724135,
+    "decode_mae": 180.2870310764302,
+    "decode_rmse": 944.6162085980928,
+    "encode_baseline_mae": 116.49362521551723,
+    "encode_mae": 89.72727283314497,
+    "encode_rmse": 395.2837293003985,
+    "majority_accuracy": 0.1388888888888889,
+    "recommendation_mean_size_regret": 0.04718921958368798,
+    "recommendation_median_size_regret": 0.0009780528143826794,
+    "size_baseline_mae": 184247.7025862069,
+    "size_mae": 100954.13648388264,
+    "size_rmse": 499688.6130056433,
+    "sources": 36
+  }
+}
