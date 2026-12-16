@@ -13,7 +13,7 @@ The application has seven views: Overview, Compress, Restore, AI Insights, Exper
 Install Python 3.14 and Docker Desktop with Linux containers, then run in PowerShell:
 
 ```powershell
-git clone --branch hci-integration https://github.com/Jias-code-05/CS351_AI_Project.git
+git clone --branch latest https://github.com/Jias-code-05/CS351_AI_Project.git
 cd CS351_AI_Project
 .\scripts\setup.ps1 -Python python
 .\.venv-api\Scripts\python.exe -m scripts.release_model verify
@@ -117,10 +117,10 @@ After the final local commit, the owner can publish it with:
 ```powershell
 git status --short
 git branch --show-current
-git push -u origin hci-integration
+git push -u origin latest
 ```
 
-The push triggers CI and **Local Docker deployment verification** for the changed release files on `hci-integration`. Open the repository Actions tab and record the actual run URLs, commit and uploaded smoke JSON before marking remote CI or deployment verified. The training workflow is only needed when a fresh training demonstration is intended; the packaged approved model already serves the application. A manual workflow dispatch is available only after its workflow file also exists on the repository default branch. These publication commands have not been executed by this agent.
+The push triggers CI and **Local Docker deployment verification** for the changed release files on `latest`. Open the repository Actions tab and record the actual run URLs, commit and uploaded smoke JSON before marking remote CI or deployment verified. The training workflow is only needed when a fresh training demonstration is intended; the packaged approved model already serves the application. A manual workflow dispatch is available only after its workflow file also exists on the repository default branch. These publication commands have not been executed by this agent.
 
 Notifications default to structured local logs. Optional SMTP uses variables in [.env.example](.env.example); keep values in ignored `.env` or a secret store. Two isolated Prefect flows sent real Gmail completion and failure messages; SMTP accepted both, and the user confirmed inbox receipt. Discord is optional.
 
