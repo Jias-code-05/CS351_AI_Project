@@ -54,16 +54,18 @@ jobs:
           python scripts/validate_artifact.py artifacts/registry 2>&1 | tee -a artifacts/operational-smoke/runner-training.log
       - name: Install verified neural codecs for manual experiments
         run: |
+          set -euo pipefail
           python -m scripts.install_neural neural_assets/best.onq \
             --decoder-dir artifacts/registry/decoders \
             --sha256 2a228cbc2672e63e514e34249266821c85e503ba1eba80cf6af3beb037cb7602 \
-            --approve
+            --approve 2>&1 | tee -a artifacts/operational-smoke/runner-training.log
       - name: Generate measured experiment reports
         run: |
-          python -m scripts.run_experiments
-          python -m scripts.run_model_comparisons
-          python -m scripts.run_ablations
-          python -m scripts.run_recommendation_experiments
+          set -euo pipefail
+          python -m scripts.run_experiments 2>&1 | tee -a artifacts/operational-smoke/runner-training.log
+          python -m scripts.run_model_comparisons 2>&1 | tee -a artifacts/operational-smoke/runner-training.log
+          python -m scripts.run_ablations 2>&1 | tee -a artifacts/operational-smoke/runner-training.log
+          python -m scripts.run_recommendation_experiments 2>&1 | tee -a artifacts/operational-smoke/runner-training.log
       - uses: actions/upload-artifact@v6
         with:
           name: evaluated-model-${{ github.sha }}
