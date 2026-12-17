@@ -2,128 +2,67 @@
 
 **An Adaptive Machine Learning Framework for Lossless Multimedia Compression and Intelligent Storage Optimization**
 
-**Domain:** Entertainment & Media. OmniCompress AI builds byte-exact `.omni` archives, recommends eligible codecs from an approved model, and shows measured compression results. Already compressed media can expand; no universal savings rate is promised.
+CS351 Artificial Intelligence · Entertainment & Media
 
-The application has seven views: Overview, Compress, Restore, AI Insights, Experiments, MLOps, and Settings & Help. The interface uses real API events and evidence. [AI Insights](docs/hci-evidence/final/after-insights-desktop.png) · [Neural Studio](docs/hci-evidence/final/after-neural-studio-desktop.png) · [Experiments](docs/hci-evidence/final/after-experiments-desktop.png) · [MLOps](docs/hci-evidence/final/after-mlops-desktop.png) · [Mobile view](docs/hci-evidence/final/after-insights-mobile.png) · [HCI task protocol](docs/hci_evaluation.md).
+OmniCompress AI stores files in versioned, byte-exact `.omni` archives and recommends an eligible compression method using a validated multimedia model. Different media favor different codecs, and an archive can be larger than its source; the interface separates predicted savings from measured archive size.
 
-**Current verification:** The published `latest` commit `20717d0` passed GitHub CI #4. Its Docker deployment run failed on an unretried startup connection reset, and the earlier model-training run failed in experiment report generation because two scripts expected an outdated model return shape. Targeted repairs pass locally: 63 tests, Ruff, release integrity, 186-source corpus validation, report generation, and isolated Docker deployment with six byte-exact archives before and after restart. The repaired workflows have not yet run on GitHub. The previously verified Edge journey, Gmail inbox receipt and local E11 evidence remain valid. A human usability study and the student's academic report remain outstanding. The academic verdict is **NOT PASSING**. See [requirements](REQUIREMENTS_MATRIX.md), [audit](AUDIT_REPORT.md), and [progress](PROJECT_PROGRESS.md).
+## What the system includes
 
-## Quick start
+- **Compression:** raw fallback, Gzip, Bzip2, LZMA and Zstandard; trained zero-order and bigram arithmetic text coding; a trained PCM WAV residual codec; optional fixed and adaptive neural text coding.
+- **Seven integrated ML tasks:** codec classification, archive-size and timing regression, PCA, KMeans clustering, nearest-neighbor recommendation, association rules and audio time-series prediction. Source families are separated before model fitting and validation.
+- **Product:** a seven-view, same-origin FastAPI interface for analysis, recommendation, compression, verification, restoration, experiments and operations. Bounded batch processing creates independently verified archives for up to 20 files.
+- **MLOps:** Prefect ingestion, feature engineering, training, evaluation, retries, quality gates, versioned models and optional email; automated ML tests, Docker Compose and three GitHub Actions workflows. Failed runs notify when an external backend is configured; routine successful runs require an explicit email opt-in.
+- **Compatibility:** bounded v1/v2/v3 archive decoders, immutable decoder hashes and a committed approved model bundle for a fresh-clone demonstration.
 
-Install Python 3.14 and Docker Desktop with Linux containers, then run in PowerShell:
+The neural codec uses a causal MLP with 16-byte context, 192 hidden units and 839,104 parameters. Its 1,180,716-byte trained artifact is served with CPU inference; the teammate-reported GPU training is documented separately from independently verified model properties. Fixed and adaptive modes retain distinct payload versions. The default manual neural input limit is 64 KiB, with a tested 256 KiB opt-in. The approved automatic recommender does not select neural methods without validated cost and quality evidence. See [architecture](docs/architecture.md) and [neural evaluation](docs/neural_integration.md).
+
+## Run locally
+
+Prerequisites: Python **3.14**, Docker Desktop with Linux containers (or Docker Engine with Compose), Git and PowerShell on Windows. Inference does not require an NVIDIA GPU or retraining. The API and Prefect worker have separate pinned dependencies in [API lockfile](requirements-api.lock.txt) and [worker lockfile](requirements-worker.lock.txt).
 
 ```powershell
-git clone --branch latest https://github.com/Jias-code-05/CS351_AI_Project.git
+git clone --branch main https://github.com/Jias-code-05/CS351_AI_Project.git
 cd CS351_AI_Project
 .\scripts\setup.ps1 -Python python
 .\.venv-api\Scripts\python.exe -m scripts.release_model verify
 .\scripts\start-local.ps1
 ```
 
-Open the `/ui` URL printed by the startup script. It chooses loopback port 8000 or 18080 when 8000 is busy; Prefect is on loopback port 4200 by default. The checked-in approved model bundle is mounted read-only, so no training or private credentials are required for a first demonstration. Use `.\scripts\stop-local.ps1` to stop the containers while preserving models and Prefect state. For troubleshooting and the equivalent Compose commands, see [local deployment](docs/deployment.md).
-
-## Capabilities
-
-- **Lossless archives:** v1/v2 historical decoders and v3 independent 1 MiB streaming frames. Decoders validate bounds, versions, hashes, framing, and trailing bytes. Learned archives identify immutable decoder artifacts by hash.
-- **Compression:** raw, Gzip, Bzip2, LZMA, Zstandard; trained zero-order and bigram text arithmetic codecs; a trained fixed-point mono 16-bit PCM WAV predictor; manual fixed and adaptive neural text codecs from the supplied GPU-trained model. Neural codecs default to 64 KiB, with a verified but slower opt-in 256 KiB limit.
-- **Modes:** Fast prioritizes time, AI Balanced uses the approved recommender, Maximum measures complete candidate archives and selects the smallest tested result, and Advanced permits manual codec/level choice. The optional ZIP baseline is reported only when measured.
-- **Multiple files:** the browser can process up to 20 selected files (8 MiB each, 32 MiB total) into separate verified archives, then verify and restore several archives with individual download buttons. Folder paths and one combined archive are not supported yet.
-- **Seven ML tasks:** codec classification, size/encode/decode regression, PCA, KMeans clustering, nearest-neighbor recommendation ranking, association-rule evaluation, and audio time-series prediction. Source families are partitioned before training. Upload inference does not retrain models.
-- **Operations:** FastAPI, real backend job events, Prefect training and quality gates, Docker Compose, GitHub workflow definitions, and local SMTP notification checks.
-
-```mermaid
-flowchart LR
-  File[Source file] --> API[FastAPI]
-  API --> Features[Features and signatures]
-  Features --> Model[Approved seven-task model]
-  Model --> Choice[Eligible codec choice]
-  Choice --> Archive[Versioned archive and immutable decoder hash]
-  Archive --> Verify[Bounded decode and SHA-256 verification]
-  API --> UI[Seven-view product interface]
-  Prefect[Prefect training and gates] --> Registry[Approved model and decoder registry]
-  Registry --> API
-```
-
-## Windows and Linux setup
-
-Use Python 3.14. The API and Prefect worker use separate pinned environments because their FastAPI dependencies differ. Docker Desktop or a Docker Engine is needed for Compose. See [API dependencies](requirements-api.lock.txt) and [worker dependencies](requirements-worker.lock.txt).
+Open the `/ui` URL printed by the startup script. It binds API and Prefect to loopback; the API uses port 8000 or 18080 when 8000 is occupied, and Prefect normally uses 4200. The startup script selects the committed, hash-checked `release/registry` when a development registry is absent. To stop while preserving Prefect state:
 
 ```powershell
-.\scripts\setup.ps1 -Python python
-$env:OPENBLAS_NUM_THREADS = '1'
-.\.venv-api\Scripts\python.exe -m unittest discover -s tests -q
-.\.venv-api\Scripts\ruff.exe check .
-```
-
-On Linux, run `bash scripts/setup.sh`, then use `.venv-api/bin/python` and `.venv-worker/bin/python`.
-
-The approved model and retained decoder registry are also packaged in committed `release/registry`; `python -m scripts.release_model verify` checks its file set and SHA-256 values. The raw corpus and development registry remain ignored local directories. A fresh clone can start AI Balanced without retraining. To acquire the pinned corpus and train a new model, follow the source/license notes in [ML testing](docs/ml_testing.md) and run:
-
-```powershell
-.\.venv-api\Scripts\python.exe scripts/acquire_pilot.py --output-root data/raw
-.\.venv-api\Scripts\python.exe scripts/acquire_images.py --output-root data/raw --cache .datasets-cache/codec-corpus
-.\.venv-api\Scripts\python.exe scripts/acquire_videos.py --output-root data/raw
-.\.venv-api\Scripts\python.exe scripts/acquire_books.py --output-root data/raw --cache .datasets-cache/standardebooks
-.\.venv-api\Scripts\python.exe scripts/acquire_audio.py --output-root data/raw
-.\.venv-worker\Scripts\python.exe -m pipelines.training_flow --input-root data/raw --output-root artifacts/registry --repetitions 2
-.\.venv-api\Scripts\python.exe scripts/validate_artifact.py artifacts/registry
-```
-
-Acquisition downloads third-party data under `data/raw/`; redistribution terms must be checked before sharing it. The current 186-source approved model was trained previously and was not retrained during UI verification. The pointer `artifacts/registry/current.json` names its immutable manifest.
-
-To run the local API with an available approved model:
-
-```powershell
-$manifestName = (Get-Content artifacts/registry/current.json | ConvertFrom-Json).manifest
-$env:OMNI_MODEL_MANIFEST = (Resolve-Path "artifacts/registry/$manifestName").Path
-$env:OMNI_DECODER_DIR = (Resolve-Path artifacts/registry/decoders).Path
-$env:OMNI_EXPERIMENT_DIR = (Resolve-Path artifacts/experiments/report).Path
-$env:OMNI_PREFECT_API_URL = 'http://127.0.0.1:4200/api'
-.\.venv-api\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Open `http://127.0.0.1:8000/ui`. `/ready` returns 503 when the approved model is absent; manual traditional compression and committed historical experiment evidence remain available.
-
-## Docker and Prefect
-
-Use the local startup script. It selects a validated development registry when present, otherwise the committed release bundle, starts API and Prefect on loopback, and waits for both to be ready. It chooses port 18080 if 8000 is occupied:
-
-```powershell
-.\scripts\start-local.ps1
-.\.venv-api\Scripts\python.exe -m scripts.smoke_release --base-url http://127.0.0.1:18080
 .\scripts\stop-local.ps1
 ```
 
-Use the URL printed by the startup script in the smoke command. The API mounts the selected model registry and experiment reports. Its image also includes committed reports for the evidence fallback. The browser script needs Microsoft Edge; set `OMNI_BROWSER_PATH` if it is installed elsewhere. For a representative DOCX browser check, provide a legally usable local file through `OMNI_BROWSER_DOCX_PATH`. Final approved-model screenshots are under [HCI evidence](docs/hci-evidence/final/). See [architecture](docs/architecture.md), [API](docs/api.md), [ML testing](docs/ml_testing.md), and [deployment](docs/deployment.md) for training and operations.
+Linux setup uses `bash scripts/setup.sh`, `.venv-api/bin/python` and the same Docker Compose files. [Deployment instructions](docs/deployment.md) cover explicit ports, Compose commands, the optional privately configured [.env.example](.env.example) notifications and troubleshooting. Keep real `.env` values out of Git.
 
-For neural text, choose an eligible UTF-8 file in Compress, open Advanced options, select either fixed or adaptive neural text, and compress. AI Insights has an expandable Neural Compression Studio with actual model properties, teammate-reported training history and a real next-byte diagnostic after neural compression. The standard encoder limit is 64 KiB; for a slower manual 256 KiB experiment, set `$env:OMNI_NEURAL_ENCODE_LIMIT_BYTES = '262144'` before `start-local.ps1`. The decoder always accepts such archives after returning to the default. Automatic modes do not select neural because the approved optimizer was not trained and gated on neural candidates. A 1 MiB CPU case timed out at 90 seconds. See [neural evidence](docs/neural_integration.md).
-
-For several files, use the **Compress several files** card on Compress and the **Restore several archives** card on Restore. The batch workflow accepts up to 20 files, 8 MiB each and 32 MiB total, and gives each result its own verified download button. Folder paths and a combined multi-file archive are not supported; folder drops are refused so paths cannot be silently lost. Long-running server operations do not yet have a reliable cancellation protocol.
-
-## Experiments and limits
-
-The frozen pilot used 87 codec-training, 37 optimizer-training, 36 validation, and 26 test source files, with 629 measured source/codec rows. Validation accuracy was 0.528 and macro F1 was 0.548 under policy v4; final-test accuracy was 0.577. See [experiment evidence](artifacts/experiments/report/103a41e4db0f85d7/) and [method notes](docs/ml_testing.md). E16 compared five held-out or derived files: Maximum beat ZIP on two and lost on three. The generated DOCX and the user's original Word document are distinct; the latter was unavailable. A 32 MiB high-entropy HTTP input expanded by 637 bytes in its verified v3 archive.
-
-Use `python -m scripts.run_experiments` and `python -m scripts.run_model_comparisons` for E01–E05; `python -m scripts.run_ablations` and `python -m scripts.run_recommendation_experiments` for E06–E10; and `python -m scripts.run_e16` for the practical comparison. E11 now reports a four-trial warm-image local Docker comparison; GitHub runner timing remains pending. The [neural pilot](docs/neural_integration.md) and [decoder recovery guide](docs/decoder_recovery.md) explain model overhead and historical compatibility.
-
-Large-file browser downloads use direct save when supported; the fallback can buffer the file. Maximum checks its time budget between trials, so an individual codec call may exceed it. Aggregate disk reservation and multi-worker load remain unverified. Neural models are never forced into automatic selection.
-
-## Delivery and group information
-
-The configured repository remote is [CS351_AI_Project](https://github.com/Jias-code-05/CS351_AI_Project). The owner published `latest`; CI #4 passed, while the first deployment and training workflows failed for the reasons in the audit. Local Docker deployment is verified. The repaired workflows await an owner push and actual runner checks; follow [deployment instructions](docs/deployment.md) and record the new run links and outcomes.
-
-After the repair commit, the owner can publish it with:
+## Verify the installation
 
 ```powershell
-git status --short
-git branch --show-current
-git push -u origin latest
+$env:OPENBLAS_NUM_THREADS = '1'
+.\.venv-api\Scripts\python.exe -m unittest discover -s tests -q
+.\.venv-api\Scripts\ruff.exe check .
+.\.venv-api\Scripts\python.exe -m scripts.release_model verify
+.\.venv-api\Scripts\python.exe -m scripts.smoke_release --base-url http://127.0.0.1:8000
 ```
 
-The push triggers CI, **Local Docker deployment verification**, and **Model training** because both workflow files changed. Open the repository Actions tab and record each new run URL, commit and uploaded artifacts before marking either repaired workflow verified. The packaged approved model already serves the application; the new training run is a separate academic gate. A manual workflow dispatch is available only after its workflow file also exists on the repository default branch. These publication commands have not been executed by this agent.
+Use the API port printed by `start-local.ps1` in the last command. The smoke checks readiness, Prefect connectivity, recommendation eligibility, six traditional/learned/neural archives, byte-for-byte restoration and corrupt archive rejection. The `/ready` route reports an unavailable approved model as HTTP 503 rather than claiming readiness. The browser check is `node scripts/smoke_browser_ui.mjs` with Microsoft Edge installed; its final desktop/mobile [screenshots](docs/hci-evidence/final/) and [HCI evaluation](docs/hci_evaluation.md) are saved.
 
-Notifications default to structured local logs. Optional SMTP uses variables in [.env.example](.env.example); keep values in ignored `.env` or a secret store. Two isolated Prefect flows sent real Gmail completion and failure messages; SMTP accepted both, and the user confirmed inbox receipt. Discord is optional.
+## GitHub Actions and evidence
 
-Group member names, registration numbers, and individual responsibilities must be verified by the team in [CONTRIBUTIONS.md](CONTRIBUTIONS.md) before submission. The academic report is maintained separately by the team. No identities or percentages are inferred from Git history.
+At commit **`7d7219d`**, [CI](https://github.com/Jias-code-05/CS351_AI_Project/actions/workflows/ci.yml), [Model training](https://github.com/Jias-code-05/CS351_AI_Project/actions/workflows/train.yml) and [local Docker deployment verification](https://github.com/Jias-code-05/CS351_AI_Project/actions/workflows/deploy.yml) succeeded on both `main` and `latest`. The public job pages mark acquisition, source validation, Prefect training and quality gates, artifact validation, experiment reports, exact archive smoke and restart recovery successful. The deployment is temporary on the GitHub runner; the supported persistent target is local Docker, not public hosting. [Verification record](docs/verification.md) lists all six run URLs, durations, artifact metadata and the limit on anonymous log/artifact access.
 
-Use the [submission checklist](docs/submission_checklist.md) to track the remaining external evidence.
+The committed approved model used 186 source files and 629 measured source/codec rows. Validation codec accuracy/macro F1 were **0.528/0.548**; archive-size MAE was **100,954 bytes** versus **184,248** for a per-codec median baseline. Bzip2 beat the learned text codecs on all 11 new independent books. The trained audio codec was smallest on 9/10 held-out recordings from one unseen speaker family. In a five-file practical comparison, Maximum-mode Omni beat ZIP twice and lost three times. The local E11 startup script averaged 9.277 seconds versus 8.838 seconds for the comparable scripted manual path; no speed gain is claimed. Methods, limitations and raw data are in [experiments](docs/experiments.md).
+
+## Limits and submission material
+
+The frozen optimizer's final-test set was viewed during development, some promotion thresholds followed validation observations, and independent media cohorts are small. PCA, clustering and the one association rule are integrated but did not show an independent recommendation gain. Neural text is much slower on CPU and is manual only. Batch processing produces separate archives; combined folders, path restoration and reliable long-job cancellation are not implemented. Local SMTP completion and failure messages reached the configured inbox, but the secret-free GitHub training runner does not establish email delivery. No human usability study, public service host or off-machine decoder recovery test is claimed.
+
+The academic report is prepared separately by the team. The [requirements matrix](REQUIREMENTS_MATRIX.md) and [final audit](AUDIT_REPORT.md) distinguish verified software work from report and evidence limits. The three-page [official project statement](CS351_Project_Statement_ML_Engineering.pdf), [API reference](docs/api.md), [archive format](docs/archive_format.md), [ML testing](docs/ml_testing.md) and [decoder recovery guide](docs/decoder_recovery.md) are included.
+
+| Team member | Registration number |
+| --- | --- |
+| Wajeha Umer | 2024659 |
+| Muhammad Saad | 2024447 |
+| Zeeshan Ali | 2024686 |
+| Qasim Asghar | 2024437 |

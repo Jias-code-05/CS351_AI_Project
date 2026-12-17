@@ -2,10 +2,26 @@ import os
 import unittest
 from unittest.mock import MagicMock, patch
 
-from pipelines.notifications import _message, _notify
+from pipelines.notifications import _message, _notify, on_failure, on_success
 
 
 class NotificationTests(unittest.TestCase):
+    def test_flow_callbacks_email_failures_by_default_and_success_only_on_opt_in(self):
+        flow = MagicMock(name="training")
+        flow.name = "training"
+        flow_run = MagicMock()
+        flow_run.id = "run-351"
+        with (patch.dict(os.environ, {"OMNI_NOTIFICATION_ON_SUCCESS": "false"}),
+              patch("pipelines.notifications._notify") as notify):
+            on_success(flow, flow_run, None)
+            notify.assert_not_called()
+            on_failure(flow, flow_run, None)
+            notify.assert_called_once_with("failed", "run-351", flow_name="training")
+        with (patch.dict(os.environ, {"OMNI_NOTIFICATION_ON_SUCCESS": "true"}),
+              patch("pipelines.notifications._notify") as notify):
+            on_success(flow, flow_run, None)
+            notify.assert_called_once_with("completed", "run-351", flow_name="training")
+
     def test_unconfigured_notification_is_explicit(self):
         with patch.dict(os.environ, {"OMNI_NOTIFICATION_BACKEND": "log"}):
             with self.assertLogs("omnicompress.prefect", level="INFO") as logs:

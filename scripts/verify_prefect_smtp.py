@@ -58,10 +58,16 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=False)
     capture = _Records()
     logger.addHandler(capture)
+    previous_success_setting = os.environ.get("OMNI_NOTIFICATION_ON_SUCCESS")
+    os.environ["OMNI_NOTIFICATION_ON_SUCCESS"] = "true"
     try:
         completed = success_flow(return_state=True)
         failed = failure_flow(return_state=True)
     finally:
+        if previous_success_setting is None:
+            os.environ.pop("OMNI_NOTIFICATION_ON_SUCCESS", None)
+        else:
+            os.environ["OMNI_NOTIFICATION_ON_SUCCESS"] = previous_success_setting
         logger.removeHandler(capture)
 
     runs = [

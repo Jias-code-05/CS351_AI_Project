@@ -1,23 +1,27 @@
-# Automated ML checks and deployment gate
+# Automated ML testing and promotion
 
-The project uses a small, explicit testing stack as the course statement's **equivalent ML testing framework**: source and schema checks in `datasets/manifest.py` and `scripts/validate_corpus.py`, SciPy Kolmogorov–Smirnov drift checks in `monitoring/quality.py`, scikit-learn performance metrics in `ml/integrated.py`, and automated unit tests under `tests/`. No DeepChecks package is installed. Equivalence here refers to the required behaviors, not an endorsement or feature parity with DeepChecks.
+The project uses explicit data, drift, performance and artifact checks as the CS351 statement's *equivalent ML testing framework*. It does not install or claim DeepChecks feature parity.
 
-| Required behavior | Implemented check | Failure effect |
+| Required behavior | Implementation | Failure behavior |
 | --- | --- | --- |
-| Data integrity | SHA-256 rehash on acquisition/inventory, bounded source sizes, provenance fields, exact archive reconstruction flags | Acquisition, corpus validation or training fails |
-| Leakage prevention | Family- and exact-content-disjoint four-way partitions; approximate normalized text grouping; speaker-family grouping | `scripts.validate_corpus` or Prefect validation fails |
-| Distribution drift | KS tests over 12 file features between optimizer training and validation; controlled five-feature shift test | More than three raw p<0.01 flags block promotion |
-| Performance | Validation accuracy/macro-F1 floors, majority comparison, per-codec median size/time baselines, recommendation size regret | Prefect quality task fails before model/decoder promotion |
-| Artifact integrity | Model and decoder hashes, policy version, source split inventory and finite metrics in `scripts.validate_artifact` | Training artifact is rejected; deploy workflow stops |
-| CI/CD barrier | `train.yml` runs acquisition, corpus validation, Prefect gate and artifact validation; `ci.yml` verifies the committed approved release bundle; `deploy.yml` starts API and Prefect on an ephemeral runner, tests exact restore and restart | Failed step stops later jobs/steps; integrated GitHub runner execution remains pending |
+| Source integrity and provenance | `datasets/manifest.py`, `scripts/validate_corpus.py`; SHA-256, file bounds, origin/license fields | Acquisition or training stops |
+| Leakage control | Four family-disjoint partitions, exact hash and approximate text grouping, shared-speaker and film-family grouping | Validation fails before model fitting or promotion |
+| Drift | SciPy KS feature checks and a controlled five-feature shift in E10 | Too many flagged features block candidate approval |
+| Model quality | Validation accuracy, macro F1, size/timing MAE baselines and recommendation regret in `monitoring/quality.py` | A failed policy-v4 gate cannot update the approved pointer |
+| Reproducibility and compatibility | Model/decoder SHA-256, source manifests, schema versions, historical decode tests | Artifact loading or archive recovery fails explicitly |
+| CI/CD | [CI](../.github/workflows/ci.yml), [training](../.github/workflows/train.yml) and [deployment](../.github/workflows/deploy.yml) | Each failing command stops its job; successful runs and remaining inspection limits are in [verification](verification.md) |
 
-The controlled shift experiment (`scripts.run_ablations`) actually invokes `enforce_integrated_gates` and confirms rejection. The first 186-source candidate also failed drift and was never promoted. This is evidence of local gate behavior. **GitHub Actions has not run**, so the remote barrier remains unverified. Production's raw-p KS rule does not correct for 12 correlated feature tests; the experiment runner reports Benjamini–Hochberg results as a diagnostic. The 0.50 accuracy/F1 floors were set after validation performance had been observed and are engineering thresholds rather than predeclared scientific criteria.
+The approved local study used 186 sources: 87 codec training, 37 optimizer training, 36 validation and 26 final test. It contains 629 measured source/codec rows. The initial 186-source candidate failed drift and was not promoted. A controlled shift later caused a deterministic quality-gate rejection. These are positive checks of the failure path. The unadjusted KS threshold over correlated features has not been calibrated for false positives. The 0.50 validation accuracy/macro-F1 floors were chosen after validation performance had been observed, and final-test outcomes were viewed during development; do not describe these as pre-registered scientific criteria.
 
-Local reproduction:
+Run the local non-training checks with:
 
 ```powershell
+$env:OPENBLAS_NUM_THREADS = '1'
 .\.venv-api\Scripts\python.exe -m unittest discover -s tests -q
-.\.venv-api\Scripts\python.exe -m scripts.validate_corpus --root data/raw
+.\.venv-api\Scripts\ruff.exe check .
+.\.venv-api\Scripts\python.exe -m scripts.release_model verify
+.\.venv-worker\Scripts\python.exe -m scripts.validate_corpus --root data/raw
 .\.venv-api\Scripts\python.exe scripts/validate_artifact.py artifacts/registry
-.\.venv-api\Scripts\python.exe -m scripts.run_ablations
 ```
+
+The last two commands need the separately acquired local corpus/development registry and are unnecessary for normal installation from `release/registry`. [Experiments](experiments.md) gives measured model comparisons, including negative ablation results. [Architecture](architecture.md) explains the seven tasks and partition boundaries.

@@ -111,7 +111,10 @@ def _notify(event: str, run_id: str, *, flow_name: str = "OmniCompress training"
 
 
 def on_success(flow, flow_run, state) -> None:
-    _notify("completed", str(flow_run.id), flow_name=getattr(flow, "name", "OmniCompress training"))
+    # Routine training runs can be frequent. Keep their completion in Prefect,
+    # and require an explicit opt-in before sending an external notification.
+    if os.getenv("OMNI_NOTIFICATION_ON_SUCCESS", "false").strip().lower() in {"1", "true", "yes"}:
+        _notify("completed", str(flow_run.id), flow_name=getattr(flow, "name", "OmniCompress training"))
 
 
 def on_failure(flow, flow_run, state) -> None:

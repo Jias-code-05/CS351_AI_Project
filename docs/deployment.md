@@ -1,10 +1,6 @@
-# Local deployment and verification
+# Local Docker deployment
 
-The supported delivery target is a local Docker host. No public hosting is required by the CS351 statement. The owner published `latest`; CI #4 passed, while the first runner deployment failed at an unretried connection reset during readiness. The local repair awaits a new Actions run.
-
-## Start on Windows from a clone
-
-Install Docker Desktop with Linux containers and Python 3.14. The committed `release/registry` contains the approved model, source manifest, and retained immutable decoders; raw training data and private `.env` values are not included. Use `python -m scripts.release_model verify` to check the complete file set and SHA-256 digests before serving it.
+The supported persistent installation is local Docker Compose. The FastAPI UI/API and Prefect server bind to `127.0.0.1` by default. The approved model and retained decoders are in the 17-file, 3,118,587-byte `release/registry` bundle and are mounted read-only; raw corpus acquisition and training are not required to start the product. Verify the bundle before use:
 
 ```powershell
 .\scripts\setup.ps1 -Python python
@@ -12,19 +8,31 @@ Install Docker Desktop with Linux containers and Python 3.14. The committed `rel
 .\scripts\start-local.ps1
 ```
 
-The startup script chooses `artifacts/registry` if an approved development registry exists, otherwise `release/registry`. It builds and starts the API and Prefect containers, then waits for both to respond. It prints the URL; it uses loopback port 8000, or 18080 when 8000 is occupied. Set `OMNI_API_PORT` and `PREFECT_PORT` before starting if other ports are needed. The Compose service uses `OMNI_MODEL_DIR` as a read-only `/models` mount. It does not change the model pointer or the frozen weights.
+`start-local.ps1` checks Docker availability, chooses an available local API port (8000, then 18080), validates the selected model pointer, starts the API and Prefect containers, and waits for model and Prefect readiness. It prints the actual `/ui` and Prefect URLs. `artifacts/registry` takes precedence when a valid local development registry is present; otherwise it uses `release/registry`. To select the distributable bundle explicitly, run `.\scripts\start-local.ps1 -ModelDir ./release/registry`. Stop without deleting the Prefect volume with `.\scripts\stop-local.ps1`.
+
+An equivalent explicit Compose configuration for a clean clone is:
 
 ```powershell
+$env:OMNI_MODEL_DIR = './release/registry'
+$manifestName = (Get-Content release/registry/current.json | ConvertFrom-Json).manifest
+$env:OMNI_CONTAINER_MANIFEST = "/models/$manifestName"
+$env:OMNI_API_PORT = '18080'
+$env:PREFECT_PORT = '14200'
+docker compose --profile orchestration build api prefect
+docker compose --profile orchestration up -d --no-build prefect api
+.\.venv-api\Scripts\python.exe -m scripts.wait_deployment --api-url http://127.0.0.1:18080 --prefect-url http://127.0.0.1:14200 --timeout 150
 .\.venv-api\Scripts\python.exe -m scripts.smoke_release --base-url http://127.0.0.1:18080
-.\scripts\stop-local.ps1
+docker compose --profile orchestration down
 ```
 
-Use the port printed by the startup script in the smoke command. The smoke checks model readiness, the UI, experiment evidence, Prefect availability and recommendation eligibility. It creates six archives (Gzip, learned zero-order text, learned bigram text, trained audio and both neural text modes), verifies and restores each byte for byte, and checks corrupt archive rejection. `stop-local.ps1` removes containers but preserves the approved bundle and Prefect volume. The API and Prefect published ports are bound to `127.0.0.1`.
+Use an unused `COMPOSE_PROJECT_NAME` and free ports for an isolated verification. The readiness script requires `/ready`, direct Prefect `/api/health` and the API's `/api/v1/workflows` connectivity; it tolerates transient resets, refusals and HTTP 503 within a bounded deadline and exits nonzero if services remain unavailable. The smoke creates, verifies and byte-exactly restores six archives and rejects a corrupt archive. Docker `api` and `prefect` have container health checks; the Prefect state is in a named volume.
 
-## Fresh-clone and runner evidence
+The [deployment workflow](../.github/workflows/deploy.yml) performs this on a temporary GitHub runner, repeats readiness and exact smoke after container restart, uploads readiness/smoke JSON plus Compose status and bounded logs, and then tears down the temporary services. It **does not** host a persistent or public production site. Both `main` and `latest` deployment jobs at `7d7219d` are publicly marked successful; [verification](verification.md) records the run URLs, steps, durations and artifact metadata. The artifact ZIP contents require a signed-in download and were not anonymously inspected during reconciliation.
 
-A clean clone of final code commit `7b1a9e5`, with no `.env`, raw corpus or ignored model registry, passed 60 tests, Ruff, JavaScript syntax checks and release integrity validation. It built both images, served the approved release model through the API and Prefect, passed the six-archive exact smoke before and after container restart, and passed the Edge seven-view, neural, batch, keyboard and mobile journey at 100% zoom. The cloned containers were stopped without removing the Prefect volume. Sanitized evidence is under the ignored `.test-final-release/artifacts/operational-smoke/` directory.
+Optional SMTP configuration uses safe names in [`.env.example`](../.env.example). Put real credentials only in ignored `.env` or an operator secret store. The `trainer` service reads them through Compose; ordinary API/Prefect startup does not require them. No secrets are embedded in the release bundle, Docker images or example file.
 
-`.github/workflows/deploy.yml` builds the images on an ephemeral GitHub runner, starts both services on loopback, waits up to 150 seconds for API model readiness and both Prefect paths, runs the release smoke, restarts both containers, then repeats readiness and smoke. It uploads readiness/smoke JSON plus Compose status, health and bounded logs even on failure. CI #4 passed on `20717d0`; deployment #1 failed at a reset before its first smoke. An isolated local reproduction on the same 18080/14200 ports passed before and after restart, but the corrected runner workflow has **not** run. A push to `latest` triggers CI, training and deployment for the changed workflow files. [GitHub's manual workflow dispatch rule](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) requires the workflow file on the repository default branch, so branch push is the publication path until the owner updates that branch. Record new workflow run URLs, commit, results and attached artifacts after the owner pushes.
+With SMTP configured, failed training flows send email. Successful flows remain visible in Prefect but do not send email by default, avoiding a message after every routine training run. Set `OMNI_NOTIFICATION_ON_SUCCESS=true` in the private `.env` only if completion email is desired. The isolated `scripts.verify_prefect_smtp` check temporarily opts in so it can verify one completion and one failure message without changing the normal policy.
 
-The approved model was trained on Python 3.14. Its serialized optimizer requires the compatible pinned environment. The local benchmark and clean-clone checks do not establish public availability, off-host recovery, human usability or GitHub runner success. See [progress](../PROJECT_PROGRESS.md), [requirements](../REQUIREMENTS_MATRIX.md) and [audit](../AUDIT_REPORT.md).
+Rebuild the trainer image before the next containerized training run so the updated callback is used: `docker compose --profile training build trainer`. An already built worker image still contains its earlier notification code until rebuilt.
+
+If readiness times out, check `docker compose --profile orchestration ps --all` and `docker compose --profile orchestration logs --tail=200 api prefect`. A failed model hash or missing approved manifest should remain an explicit readiness failure; do not bypass validation. The [archive format](archive_format.md) and [decoder recovery](decoder_recovery.md) documents explain compatibility and backups.
